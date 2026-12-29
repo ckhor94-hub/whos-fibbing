@@ -97,7 +97,6 @@
   .segmented{display:inline-flex;width:fit-content;max-width:100%;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
   .segmented button{min-height:40px;border:0;background:transparent;border-radius:999px;padding:8px 16px;font-weight:800;color:var(--grey)}
   .segmented button[aria-pressed="true"]{background:var(--ink);color:#ffffff}
-  .mode-note{font-size:.9rem;color:var(--grey);margin:0;font-weight:600}
   .rule{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:14px;background:#ffffff}
   .rule .strip{background:var(--pink-strip);padding:8px 16px;font-size:.8rem;font-weight:900;letter-spacing:.18em;color:var(--ink)}
   .rule .text{padding:12px 16px;font-size:1.3rem;font-weight:700;line-height:1.35}
@@ -414,8 +413,18 @@
   .continue-btn{margin-top:14px;border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
   .play-today-btn{margin-top:10px}
   .btn-sub{font-size:.86rem;font-weight:700;opacity:.75}
-  .front-identity{display:flex;justify-content:space-between;align-items:center;gap:12px;
-    margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .alt-rules-link{background:none;border:0;padding:6px 2px;color:var(--blue);
+    font-weight:800;text-decoration:underline;text-underline-offset:3px;
+    justify-self:start;min-height:36px;text-align:left}
+  .alt-rules-link:hover{color:var(--ink)}
+  .seed-actions{display:flex;gap:8px;flex:2 1 320px;flex-wrap:wrap}
+  .seed-actions .btn{flex:1 1 0;padding-left:8px;padding-right:8px;white-space:nowrap}
+  .alt-rules-screen{max-width:760px;width:100%;margin:0 auto;padding:16px 0 8px}
+  .alt-rules-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+  .alt-rules-head h2{font-size:1.7rem}
+  .alt-rules-screen>details{background:#ffffff;border-radius:18px;padding:12px 16px;margin-top:14px}
+  .alt-rules-screen>details>summary{font-size:1.12rem;min-height:44px}
+  .alt-rules-back-bottom{margin-top:16px}
   #front-message{margin:0;min-height:0}
   #front-message:empty{display:none}
   .front-screen details.disclosure{margin-top:14px}
@@ -560,11 +569,7 @@
         </div>
       </div>
       <button type="button" class="btn continue-btn" id="continue-btn" hidden>Continue<span class="btn-sub" id="continue-label"></span></button>
-      <button type="button" class="btn primary play-today-btn" id="play-today">Play today's puzzle<span class="btn-sub" id="today-label"></span></button>
-      <div class="front-identity">
-        <div class="identity"><span class="identity-title" id="identity-title">Loading…</span><span class="identity-sub" id="identity-sub"></span></div>
-        <button type="button" class="copy-link-btn" id="copy-link-btn" aria-label="Copy puzzle link" title="Copy puzzle link">Copy link</button>
-      </div>
+      <button type="button" class="btn primary play-today-btn" id="play-today">Play puzzle<span class="btn-sub" id="today-label"></span></button>
     </section>
 
     <section class="card front-card" id="puzzle-options" aria-label="Puzzle options">
@@ -576,7 +581,7 @@
             <button type="button" id="mode-standard" aria-pressed="true">Standard clues</button>
             <button type="button" id="mode-alt" aria-pressed="false">Alternative mode</button>
           </div>
-          <p class="mode-note" id="mode-note">Standard clues: neighbours, rows, columns, jobs, directions and comparisons.</p>
+          <button type="button" class="alt-rules-link" id="alt-rules-link">Alternative mode rules</button>
         </div>
         <div class="field">
           <label id="size-label">Board size</label>
@@ -588,22 +593,23 @@
             <button type="button" class="size-btn" data-size="18" aria-pressed="false" aria-label="18 people, 3 columns by 6 rows, super hard">18</button>
             <button type="button" class="size-btn" data-size="20" aria-pressed="false" aria-label="20 people, 4 columns by 5 rows, super hard">20</button>
           </div>
-          <p class="mode-note">People on the board. Auto follows the weekday (9 Mon–Tue, 12 Wed–Thu, 15 Fri–Sun); 18 and 20 are super hard.</p>
         </div>
         <div class="control-row">
           <div class="field" style="flex:1 1 160px">
             <label for="date-input">Date puzzle</label>
             <input type="date" id="date-input">
           </div>
-          <button type="button" class="btn" id="play-date">Play this date</button>
         </div>
         <div class="control-row">
           <div class="field" style="flex:1 1 180px">
             <label for="seed-input">Seed puzzle</label>
             <input type="text" id="seed-input" placeholder="Type any word or phrase" autocomplete="off">
           </div>
-          <button type="button" class="btn" id="play-seed">Play seed</button>
-          <button type="button" class="btn" id="play-random">Random puzzle</button>
+          <div class="seed-actions">
+            <button type="button" class="btn" id="play-seed">Play seed</button>
+            <button type="button" class="btn" id="random-seed">Random seed</button>
+            <button type="button" class="btn" id="copy-link-btn" aria-label="Copy puzzle link" title="Copy puzzle link">Copy link</button>
+          </div>
         </div>
         <p class="message" id="front-message" role="status" aria-live="polite"></p>
       </div>
@@ -650,6 +656,47 @@
       </div>
     </details>
     <details>
+      <summary>Calvin vs Cheryl vs Tyler scoring — Wins, Completed and Done</summary>
+      <div class="body">
+        <ul>
+          <li>Your <strong>first attempt</strong> at each puzzle is the one that counts, and it is permanent. Replaying a puzzle can improve your best time, but it can never change your first attempt.</li>
+          <li>There are three tallies: <strong>Wins</strong>, <strong>Completed</strong> and <strong>Done</strong>.</li>
+          <li><strong>Wins:</strong> a puzzle counts as a win for you as soon as you finish it with <strong>no mistakes</strong> and <strong>nobody has a faster clean time</strong> on that puzzle yet. You do not need to wait for anyone else: a lone clean finish is a win straight away. If another player later finishes cleanly in a faster time, the win moves to them. Equal fastest clean times each count as a win.</li>
+          <li><strong>Completed:</strong> every puzzle you finish with no mistakes counts, whatever your time and whoever is fastest. A win counts in both Wins and Completed.</li>
+          <li><strong>Done:</strong> every puzzle you finish counts, and a clean finish counts in Done as well. If you make a mistake, that attempt cannot count towards Wins or Completed for that puzzle, but finishing it still counts towards Done.</li>
+          <li>The timer starts on your <strong>first tap on the board or first mark</strong>, the same for everyone, so reading the rule first costs nothing. It stops when the puzzle is completed.</li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>Tracking and sharing</summary>
+      <div class="body">
+        <ul>
+          <li>Choose <strong>Calvin</strong>, <strong>Cheryl</strong> or <strong>Tyler</strong> on the front page. Finishing a puzzle ticks it off for that person automatically, with the time and mistakes. Replaying keeps the best result. Standard and alternative versions of the same date are tracked separately.</li>
+          <li>Tick records are <strong>saved in this browser</strong> and survive reloads, and they sync between Calvin's, Cheryl's and Tyler's copies of the page.</li>
+          <li>“Copy puzzle link” copies a link ending such as <span class="kbd">?date=2026-12-29&amp;size=12&amp;mode=alt</span>. Add it to the end of this page's address to reopen the exact puzzle; random puzzles get a seed so they can be reopened too.</li>
+        </ul>
+      </div>
+    </details>
+  </details>
+
+    <details class="disclosure" id="tally-explanation">
+    <summary>What Wins, Completed and Done mean</summary>
+    <div class="body small tally-defs">
+      <p><strong>Wins</strong> — you finished with no mistakes and nobody has a faster clean time on that puzzle yet. If someone later finishes cleanly in a faster time, the win moves to them.</p>
+      <p><strong>Completed</strong> — you finished with no mistakes, whatever your time. A win counts in both Wins and Completed.</p>
+      <p><strong>Done</strong> — you finished the puzzle. A clean finish counts in Done as well.</p>
+    </div>
+  </details>
+
+  </section>
+
+  <section class="alt-rules-screen" id="alt-rules-screen" aria-label="Alternative mode rules" hidden>
+    <div class="alt-rules-head">
+      <button type="button" class="back-btn alt-rules-back" aria-label="Back to front page"><span aria-hidden="true">←</span> Front page</button>
+      <h2>Alternative mode rules</h2>
+    </div>
+    <details open>
       <summary>Alternative clues</summary>
       <div class="body">
         <p>Alternative mode mixes the standard clues with these extra types, and its rule always comes from the alternative rules below. In alternative mode, dotted squares are marked with a small dark dot in the top-right corner and have no shading.</p>
@@ -669,7 +716,7 @@
         </ul>
       </div>
     </details>
-    <details>
+    <details open>
       <summary>Alternative rules</summary>
       <div class="body">
         <p>In alternative mode the rule at the top of the board always comes from this list, never from the standard rules. Like every rule, it is always true for the whole board.</p>
@@ -725,40 +772,7 @@
         </ul>
       </div>
     </details>
-    <details>
-      <summary>Calvin vs Cheryl vs Tyler scoring — Wins, Completed and Done</summary>
-      <div class="body">
-        <ul>
-          <li>Your <strong>first attempt</strong> at each puzzle is the one that counts, and it is permanent. Replaying a puzzle can improve your best time, but it can never change your first attempt.</li>
-          <li>There are three tallies: <strong>Wins</strong>, <strong>Completed</strong> and <strong>Done</strong>.</li>
-          <li><strong>Wins:</strong> a puzzle counts as a win for you as soon as you finish it with <strong>no mistakes</strong> and <strong>nobody has a faster clean time</strong> on that puzzle yet. You do not need to wait for anyone else: a lone clean finish is a win straight away. If another player later finishes cleanly in a faster time, the win moves to them. Equal fastest clean times each count as a win.</li>
-          <li><strong>Completed:</strong> every puzzle you finish with no mistakes counts, whatever your time and whoever is fastest. A win counts in both Wins and Completed.</li>
-          <li><strong>Done:</strong> every puzzle you finish counts, and a clean finish counts in Done as well. If you make a mistake, that attempt cannot count towards Wins or Completed for that puzzle, but finishing it still counts towards Done.</li>
-          <li>The timer starts on your <strong>first tap on the board or first mark</strong>, the same for everyone, so reading the rule first costs nothing. It stops when the puzzle is completed.</li>
-        </ul>
-      </div>
-    </details>
-    <details>
-      <summary>Tracking and sharing</summary>
-      <div class="body">
-        <ul>
-          <li>Choose <strong>Calvin</strong>, <strong>Cheryl</strong> or <strong>Tyler</strong> on the front page. Finishing a puzzle ticks it off for that person automatically, with the time and mistakes. Replaying keeps the best result. Standard and alternative versions of the same date are tracked separately.</li>
-          <li>Tick records are <strong>saved in this browser</strong> and survive reloads, and they sync between Calvin's, Cheryl's and Tyler's copies of the page.</li>
-          <li>“Copy puzzle link” copies a link ending such as <span class="kbd">?date=2026-12-29&amp;size=12&amp;mode=alt</span>. Add it to the end of this page's address to reopen the exact puzzle; random puzzles get a seed so they can be reopened too.</li>
-        </ul>
-      </div>
-    </details>
-  </details>
-
-    <details class="disclosure" id="tally-explanation">
-    <summary>What Wins, Completed and Done mean</summary>
-    <div class="body small tally-defs">
-      <p><strong>Wins</strong> — you finished with no mistakes and nobody has a faster clean time on that puzzle yet. If someone later finishes cleanly in a faster time, the win moves to them.</p>
-      <p><strong>Completed</strong> — you finished with no mistakes, whatever your time. A win counts in both Wins and Completed.</p>
-      <p><strong>Done</strong> — you finished the puzzle. A clean finish counts in Done as well.</p>
-    </div>
-  </details>
-
+    <button type="button" class="btn alt-rules-back alt-rules-back-bottom">Back to front page</button>
   </section>
 
   <section class="game-screen" id="game-screen" aria-label="Game" hidden>
@@ -2623,6 +2637,9 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   // the game screen has been entered (so Continue can resume it).
   let chosenMode = "standard";
   let chosenSize = "auto";
+  // The puzzle Play puzzle starts: today until a date or seed is
+  // chosen in Puzzle options.
+  let selectedPuzzle = { type: "date", value: todayStr() };
   let enteredGame = false;
   let player = "calvin";
   try {
@@ -2737,6 +2754,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     // super hard board instead of breaking.
     if (id.size === 21) id = Object.assign({}, id, { size: 18 });
     identity = id;
+    selectedPuzzle = { type: id.type, value: id.value };
     puzzle = HearsayCore.generate(generationSeed(id), id.size, id.mode);
     marks = new Array(puzzle.size).fill(-1);
     marks[puzzle.revealed] = 0;
@@ -2756,9 +2774,6 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   }
 
   function renderAll() {
-    $("identity-title").textContent = puzzleSummary(identity);
-    $("identity-sub").textContent = identityTitle(identity) + " · " +
-      puzzle.cols + "×" + puzzle.rows;
     $("game-identity").textContent = puzzleSummary(identity);
     updateFrontLabels();
     $("rule-text").innerHTML = highlight(puzzle.rule.text);
@@ -3210,9 +3225,6 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     chosenMode = mode;
     $("mode-standard").setAttribute("aria-pressed", String(mode === "standard"));
     $("mode-alt").setAttribute("aria-pressed", String(mode === "alt"));
-    $("mode-note").textContent = mode === "alt"
-      ? "Alternative mode: an alternative rule (mirror symmetry, connected liars, dotted squares and more) plus knight's moves, conditionals, mirrors and majorities mixed with standard clues. Dotted squares have a small dark dot in the top-right corner; people a statement mentions get a pale sage backdrop."
-      : "Standard clues: neighbours, rows, columns, jobs, directions and comparisons.";
     updateFrontLabels();
   }
   function setChosenSize(value) {
@@ -3221,10 +3233,18 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       btn.setAttribute("aria-pressed", String(btn.dataset.size === value)));
     updateFrontLabels();
   }
+  function selectedIdentity() {
+    if (selectedPuzzle.type === "seed") {
+      const seed = $("seed-input").value.trim() || selectedPuzzle.value;
+      return { type: "seed", value: seed, size: resolvedSize(null), mode: chosenMode };
+    }
+    const value = selectedPuzzle.value || $("date-input").value || todayStr();
+    return { type: "date", value, size: resolvedSize(value), mode: chosenMode };
+  }
   function updateFrontLabels() {
-    const today = todayStr();
-    $("today-label").textContent = shortIdentity({ type: "date", value: today }) +
-      " · " + modeShort(chosenMode) + " · " + resolvedSize(today) + " people";
+    const sel = selectedIdentity();
+    $("today-label").textContent = shortIdentity(sel) +
+      " · " + modeShort(chosenMode) + " · " + sel.size + " people";
     const btn = $("continue-btn");
     if (!identity || !enteredGame) { btn.hidden = true; return; }
     btn.hidden = false;
@@ -3235,6 +3255,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   function showGame() {
     enteredGame = true;
     $("front-screen").hidden = true;
+    $("alt-rules-screen").hidden = true;
     $("game-screen").hidden = false;
     document.body.classList.add("game-mode");
     window.scrollTo(0, 0);
@@ -3242,6 +3263,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   }
   function showFront() {
     $("game-screen").hidden = true;
+    $("alt-rules-screen").hidden = true;
     $("front-screen").hidden = false;
     document.body.classList.remove("game-mode");
     window.scrollTo(0, 0);
@@ -3312,18 +3334,34 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   document.querySelectorAll(".size-btn").forEach(btn =>
     btn.addEventListener("click", () => setChosenSize(btn.dataset.size)));
   $("back-btn").addEventListener("click", showFront);
+  $("alt-rules-link").addEventListener("click", () => {
+    $("front-screen").hidden = true;
+    $("game-screen").hidden = true;
+    $("alt-rules-screen").hidden = false;
+    window.scrollTo(0, 0);
+  });
+  document.querySelectorAll(".alt-rules-back").forEach(btn =>
+    btn.addEventListener("click", showFront));
   $("continue-btn").addEventListener("click", showGame);
   document.querySelectorAll(".to-front-btn").forEach(btn =>
     btn.addEventListener("click", showFront));
-  $("play-date").addEventListener("click", () => {
-    const value = $("date-input").value || todayStr();
-    loadPuzzle({ type: "date", value, size: resolvedSize(value), mode: chosenMode });
-    showGame();
+  function selectDatePuzzle() {
+    const value = $("date-input").value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
+    selectedPuzzle = { type: "date", value };
+    updateFrontLabels();
+  }
+  $("date-input").addEventListener("change", selectDatePuzzle);
+  $("date-input").addEventListener("input", selectDatePuzzle);
+  $("seed-input").addEventListener("input", () => {
+    const seed = $("seed-input").value.trim();
+    selectedPuzzle = seed
+      ? { type: "seed", value: seed }
+      : { type: "date", value: $("date-input").value || todayStr() };
+    updateFrontLabels();
   });
   $("play-today").addEventListener("click", () => {
-    const value = todayStr();
-    $("date-input").value = value;
-    loadPuzzle({ type: "date", value, size: resolvedSize(value), mode: chosenMode });
+    loadPuzzle(selectedIdentity());
     showGame();
   });
   $("play-seed").addEventListener("click", () => {
@@ -3339,14 +3377,15 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     showGame();
   });
   $("seed-input").addEventListener("keydown", e => { if (e.key === "Enter") $("play-seed").click(); });
-  $("play-random").addEventListener("click", () => {
+  $("random-seed").addEventListener("click", () => {
     const wordsA = ["amber","brisk","coral","dusty","ember","fern","golden","harbour","indigo","juniper","kestrel","lunar","maple","nimbus","opal","pepper","quartz","rowan","saffron","tundra"];
     const wordsB = ["badger","comet","dingo","emu","falcon","gecko","heron","ibis","joey","koala","lorikeet","magpie","numbat","ocelot","platypus","quokka","rosella","tawny","urchin","wombat"];
-    const seed = wordsA[Math.floor(Math.random() * wordsA.length)] + "-" +
+    $("seed-input").value = wordsA[Math.floor(Math.random() * wordsA.length)] + "-" +
                  wordsB[Math.floor(Math.random() * wordsB.length)] + "-" +
                  Math.floor(100 + Math.random() * 900);
-    loadPuzzle({ type: "seed", value: seed, size: resolvedSize(null), mode: chosenMode });
-    showGame();
+    selectedPuzzle = { type: "seed", value: $("seed-input").value };
+    $("front-message").textContent = "";
+    updateFrontLabels();
   });
 
   $("mark-honest").addEventListener("click", () => markSelected(0));
@@ -3370,15 +3409,21 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     if (e.key === "l" || e.key === "L") markSelected(1);
   });
 
-  ["copy-link-btn"].forEach(id => {
-    $(id).addEventListener("click", async () => {
-      const btn = $(id);
-      const ok = await copyText(queryFor(identity),
-        "Puzzle link copied: " + queryFor(identity) +
-        " — add it to the end of this page's address to reopen this exact puzzle.");
-      btn.textContent = ok ? "Copied ✓" : "Copy link";
-      setTimeout(() => { btn.textContent = "Copy link"; }, 2000);
-    });
+  $("copy-link-btn").addEventListener("click", async () => {
+    const btn = $("copy-link-btn");
+    const seed = $("seed-input").value.trim();
+    const target = seed
+      ? { type: "seed", value: seed, size: resolvedSize(null), mode: chosenMode }
+      : selectedIdentity();
+    const query = queryFor(target);
+    const ok = await copyText(query,
+      "Puzzle link copied: " + query +
+      " — add it to the end of this page's address to reopen this exact puzzle.");
+    const msg = $("front-message");
+    msg.textContent = ok ? "Link copied: " + query : "Copy failed — here is the link: " + query;
+    msg.className = "message " + (ok ? "good" : "bad");
+    btn.textContent = ok ? "Copied ✓" : "Copy link";
+    setTimeout(() => { btn.textContent = "Copy link"; }, 2000);
   });
   document.querySelectorAll(".sync-retry-btn").forEach(btn =>
     btn.addEventListener("click", () =>
