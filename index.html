@@ -1,0 +1,3217 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Who's Fibbing? Hearsay Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme:light;
+    --ink:#1a1a1a; --grey:#6b7280; --line:#dddddd; --panel:#ffffff; --soft:#f3f4f6;
+    --blue:#2b5ce6; --blue-bg:#eaf1fe; --red:#e63946; --red-bg:#fdecec;
+    --pink-strip:#f8d7dd; --amber:#ffb300; --radius:16px;
+    /* Mentioned/affected people keep the original pale sage wash.
+       Dotted squares (alternative mode only) have no shading at all:
+       just a small dark dot in the top-right corner. */
+    --sage:#e9ebdd;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:#ffffff;color:var(--ink);
+    font-family:"Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 14px 40px}
+  h1,h2,h3{margin:0;font-weight:900}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  /* Slim sticky play header: title/logo, player, puzzle identity,
+     timer and a small sync dot/label stay reachable while playing. */
+  .play-header{position:sticky;top:0;z-index:50;background:#ffffff;
+    border-bottom:1px solid var(--line);box-shadow:0 6px 14px rgba(0,0,0,.05);
+    padding:6px 0;margin-bottom:14px}
+  .header-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+  .brand{display:flex;align-items:center;gap:8px;min-width:0}
+  .brand svg{width:36px;height:36px;flex:none}
+  .brand h1{font-size:1.22rem;line-height:1.05;white-space:nowrap}
+  .timer{font-size:1.2rem;font-weight:900;color:#444444;font-variant-numeric:tabular-nums}
+  .header-actions{display:flex;gap:4px;align-items:center;margin-left:auto}
+  .icon-btn{width:40px;height:40px;border-radius:50%;border:0;background:#ffffff;display:grid;place-items:center;padding:0}
+  .icon-btn svg{width:29px;height:29px}
+  .rules-btn{min-height:40px;border:1px solid var(--line);background:#ffffff;border-radius:999px;
+    padding:7px 15px;font-weight:800}
+  .rules-btn:hover{border-color:var(--ink)}
+  .player-seg button{min-height:38px;padding:6px 14px}
+  .identity-block{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 180px}
+  .identity{min-width:0}
+  .identity-title{display:block;font-size:1rem;font-weight:900;line-height:1.15;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .identity-sub{display:block;font-size:.78rem;font-weight:700;color:var(--grey);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .copy-link-btn{flex:none;min-height:36px;border:1px solid var(--line);background:#ffffff;
+    border-radius:999px;padding:5px 12px;font-size:.84rem;font-weight:800}
+  .copy-link-btn:hover{border-color:var(--ink)}
+  /* Copy link inside Puzzle options only appears on phones,
+     where the header copy button is hidden. */
+  .options-copy{display:none}
+  .sync-indicator{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;
+    font-weight:800;color:var(--grey);white-space:nowrap}
+  .sync-dot{width:10px;height:10px;border-radius:50%;background:#9ca3af;flex:none}
+  .sync-indicator[data-state="synced"] .sync-dot{background:#2e9e5b}
+  .sync-indicator[data-state="syncing"] .sync-dot{background:var(--amber)}
+  .sync-indicator[data-state="failed"]{color:var(--red)}
+  .sync-indicator[data-state="failed"] .sync-dot{background:var(--red)}
+  /* Sync failure is a prominent warning inside the sticky header,
+     so it cannot scroll away unnoticed. */
+  .sync-warning{display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;
+    background:var(--red-bg);border:1.5px solid var(--red);border-radius:12px;
+    padding:7px 12px;font-weight:800;line-height:1.35;font-size:.94rem}
+  .sync-warning.show{display:flex}
+  .sync-warning .warn-text{flex:1 1 220px}
+  .sync-warning .warn-short{display:none}
+  .sync-warning .btn{border-color:var(--red);color:var(--red);flex:none}
+  .icon-btn:hover{background:var(--soft)}
+  .icon-btn[aria-pressed="true"]{background:#fff3d6;box-shadow:inset 0 0 0 2px var(--amber)}
+  .lede{font-size:1rem;line-height:1.45;color:var(--grey);margin:4px 0 10px;max-width:46rem;font-weight:600}
+  .rules-intro{font-size:1.05rem;font-weight:900;margin:6px 0 2px}
+  .lede strong{color:var(--ink)}
+  .kw-honest{color:var(--blue);font-weight:800}
+  .kw-liar{color:var(--red);font-weight:800}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+  .controls{display:grid;gap:12px}
+  .control-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+  .field{display:grid;gap:5px;min-width:0;max-width:100%}
+  .field input,.field select{max-width:100%}
+  .field label{font-size:.78rem;font-weight:800;letter-spacing:.02em;color:var(--grey);text-transform:uppercase}
+  .field input,.field select{min-height:44px;border:1px solid var(--line);border-radius:12px;background:#ffffff;padding:8px 12px;font-weight:600}
+  .btn{min-height:44px;border:1px solid var(--line);background:#ffffff;border-radius:999px;padding:9px 18px;font-weight:800}
+  .btn:hover{border-color:var(--ink)}
+  .btn.primary{background:var(--ink);color:#ffffff;border-color:var(--ink)}
+  .btn.small{min-height:38px;padding:6px 14px;font-size:.88rem}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .segmented{display:inline-flex;width:fit-content;max-width:100%;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+  .segmented button{min-height:40px;border:0;background:transparent;border-radius:999px;padding:8px 16px;font-weight:800;color:var(--grey)}
+  .segmented button[aria-pressed="true"]{background:var(--ink);color:#ffffff}
+  .mode-note{font-size:.9rem;color:var(--grey);margin:0;font-weight:600}
+  .rule{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:14px;background:#ffffff}
+  .rule .strip{background:var(--pink-strip);padding:8px 16px;font-size:.8rem;font-weight:900;letter-spacing:.18em;color:var(--ink)}
+  .rule .text{padding:12px 16px;font-size:1.3rem;font-weight:700;line-height:1.35}
+  .layout{display:grid;gap:14px;align-items:start}
+  /* Below the board, Puzzle options comes before the scores:
+     stacked in that order on a phone, and in the right-hand
+     column on desktop. */
+  .sidebar{display:grid;gap:14px;align-content:start;min-width:0}
+  .sidebar .card{margin-bottom:0}
+  #puzzle-options{margin-top:0}
+  @media(min-width:900px){
+    .layout{grid-template-columns:minmax(0,1fr) 340px}
+    /* Options controls stack in the narrow sidebar column. */
+    #puzzle-options .control-row .field{flex:1 1 100%!important}
+    #puzzle-options .field input,#puzzle-options .field select{width:100%}
+    #puzzle-options .segmented{display:flex;width:100%}
+    #puzzle-options .segmented button{flex:1 1 0;padding:8px 6px;font-size:.92rem}
+    #puzzle-options .control-row .btn{flex:1 1 40%}
+  }
+  .board-frame{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;align-items:stretch}
+  .col-heads{display:grid;gap:12px;text-align:center;font-size:.82rem;font-weight:800;color:var(--grey);text-transform:uppercase;padding-bottom:2px}
+  .row-heads{display:grid;grid-template-rows:repeat(3,1fr);gap:16px;text-align:center;font-size:.82rem;font-weight:800;color:var(--grey)}
+  .row-heads span{display:grid;place-items:center}
+  .board{display:grid;gap:16px 12px}
+  .person{position:relative;text-align:center;border:1.5px solid var(--line);background:#ffffff;border-radius:16px;
+    padding:10px 6px 16px;min-height:106px;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}
+  .person .job-icon{width:30px;height:30px;color:var(--ink)}
+  .person .job-icon svg{width:100%;height:100%}
+  .person .name{font-size:1.18rem;font-weight:900;line-height:1.1;overflow-wrap:anywhere}
+  .person .job{font-size:.86rem;color:var(--grey);text-transform:capitalize;font-weight:600}
+  .person .badge{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);font-size:.8rem;font-weight:800;
+    border-radius:999px;padding:3px 16px;display:none;color:#ffffff;white-space:nowrap;z-index:2}
+  .person.is-honest{border-color:var(--blue);background:var(--blue-bg)}
+  .person.is-honest .badge{display:inline-block;background:var(--blue)}
+  .person.is-liar{border-color:var(--red);background:var(--red-bg)}
+  .person.is-liar .badge{display:inline-block;background:var(--red)}
+  /* Affected by the selected statement: the original pale sage wash
+     filling the card. Marked honest/liar colours still win inside
+     the card, so blue and red stay readable. */
+  .person.mentioned{background:var(--sage)}
+  .person.mentioned.is-honest{background:var(--blue-bg)}
+  .person.mentioned.is-liar{background:var(--red-bg)}
+  .person.selected{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+  .person.settled{opacity:.55}
+  .person.settled.mentioned{opacity:.8}
+  .person.settled::after{content:"✓";position:absolute;top:5px;left:9px;font-weight:900;color:var(--grey)}
+  .person .marker-dot{position:absolute;top:-9px;right:-7px;width:25px;height:25px;border-radius:50%;
+    background:var(--amber);color:var(--ink);font-weight:900;font-size:.95rem;display:grid;place-items:center;
+    border:2px solid #ffffff;z-index:3;line-height:1}
+  /* Dotted squares (alternative mode): no shading at all, just a
+     small dark dot in the top-right corner. It sits just below the
+     amber marker badge, which overlaps the very corner (the badge
+     ends 16px from the top; the dot starts at 20px), so the two
+     never collide, and it is clear of the settled tick (top-left)
+     and the Honest/Liar badge (bottom centre). The dot stays
+     visible on white, sage (affected), pale blue (honest) and
+     pale pink (liar) cards alike. */
+  .person.dotted-square::before{content:"";position:absolute;right:10px;top:20px;
+    width:9px;height:9px;border-radius:50%;background:var(--ink);z-index:2}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+  .person.shake{animation:shake .45s ease}
+  @media (prefers-reduced-motion:reduce){.person.shake{animation:none}}
+  @media(max-width:720px){
+    /* One slim row on a phone, like the original game: player on
+       the left, timer centred, sync dot and markers on the right.
+       The title, puzzle identity and copy link leave the header
+       (identity is in the Puzzle options summary, copy link is
+       inside Puzzle options) so the board fits on one screen. */
+    .wrap{padding-left:10px;padding-right:10px}
+    .play-header{padding:5px 0;margin-bottom:8px}
+    .header-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+      align-items:center;gap:6px}
+    .brand{display:none}
+    .player-seg{grid-column:1;grid-row:1;justify-self:start;padding:3px;gap:3px}
+    .player-seg button{min-height:30px;padding:3px 6px;font-size:.78rem}
+    .identity-block{display:none}
+    .timer{position:absolute;left:50%;top:13px;transform:translateX(-50%);font-size:1rem}
+    .sync-indicator{grid-column:3;grid-row:1;justify-self:end;margin-right:38px}
+    .sync-indicator .sync-label{display:none}
+    .sync-dot{width:9px;height:9px}
+    .header-actions{grid-column:3;grid-row:1;justify-self:end;margin-left:0}
+    .icon-btn{width:32px;height:32px}
+    .icon-btn svg{width:24px;height:24px}
+    .options-copy{display:inline-block}
+    /* Sync failure shrinks to a single slim line with Retry. */
+    .sync-warning{flex-wrap:nowrap;gap:8px;margin-top:6px;padding:4px 6px 4px 10px;
+      border-radius:999px;font-size:.8rem;line-height:1.2}
+    .sync-warning .warn-long{display:none}
+    .sync-warning .warn-short{display:inline}
+    .sync-warning .warn-text{flex:1 1 auto;min-width:0;white-space:nowrap;
+      overflow:hidden;text-overflow:ellipsis}
+    .sync-warning .btn{min-height:28px;padding:2px 11px;font-size:.8rem}
+    /* Pink rule strip on top, compact like the original game. */
+    .rule{margin-bottom:10px;border-radius:13px}
+    .rule .strip{padding:4px 10px;font-size:.68rem;letter-spacing:.16em;text-align:center}
+    .rule .text{padding:8px 12px;font-size:1.06rem;line-height:1.28;text-align:center}
+  }
+  @media(max-width:370px){
+    /* Very narrow phones: nudge the centred timer right so it
+       clears the player selector. */
+    .timer{left:calc(50% + 16px)}
+    .player-seg button{padding:3px 5px;font-size:.74rem}
+  }
+  @media(max-width:560px){
+    /* Compact cards like the original game: job icon on the
+       left, name and job stacked on the right, so a whole
+       9/12/15 board fits one phone screen between the slim
+       header and the action bar. The 11px row gap still clears
+       the Honest/Liar badge hanging below each card. */
+    .board-frame{grid-template-columns:16px minmax(0,1fr);gap:4px}
+    .board{gap:11px 8px}
+    .col-heads{gap:8px;font-size:.74rem;padding-bottom:1px;line-height:1.2}
+    .row-heads{gap:11px;font-size:.74rem}
+    .person{display:grid;grid-template-columns:auto minmax(0,1fr);
+      grid-template-areas:"icon name" "icon job";
+      align-content:center;column-gap:7px;row-gap:0;text-align:left;
+      min-height:62px;padding:7px 8px 9px;border-radius:13px}
+    .person .job-icon{grid-area:icon;align-self:center;width:25px;height:25px}
+    .person .name{grid-area:name;align-self:end;font-size:1rem;line-height:1.12;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .person .job{grid-area:job;align-self:start;font-size:.78rem;line-height:1.15;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .person .badge{font-size:.7rem;padding:1px 11px}
+    .person.dotted-square::before{right:7px;top:7px;width:8px;height:8px}
+    .person .marker-dot{width:22px;height:22px;font-size:.85rem;top:-8px;right:-6px}
+    .segmented button{padding:8px 11px;font-size:.92rem}
+    .player-seg button{padding:3px 6px;font-size:.78rem}
+    /* Super hard 4 columns x 5 rows: same icon-left cards,
+       shrunk to fit a phone without sideways scrolling. */
+    .board.cols-4{gap:10px 6px}
+    .col-heads.cols-4{gap:6px}
+    /* Names must never clip on the narrow 4-column cards (Quinn
+       is the widest): smaller icon, tighter padding and a name
+       size that scales with the phone width, with no ellipsis. */
+    .board.cols-4 .person{min-height:56px;padding:6px 4px 8px;border-radius:12px;column-gap:4px}
+    .board.cols-4 .person .job-icon{width:16px;height:16px}
+    .board.cols-4 .person .name{font-size:clamp(.66rem,3.4vw,.84rem);
+      letter-spacing:-.01em;white-space:nowrap;overflow:visible;text-overflow:clip}
+    .board.cols-4 .person .job{font-size:clamp(.58rem,2.7vw,.68rem);
+      white-space:nowrap;overflow:visible;text-overflow:clip}
+    .board.cols-4 .person .badge{font-size:.64rem;padding:1px 8px}
+    .board.cols-4 .person.dotted-square::before{right:6px;top:6px;width:7px;height:7px}
+    /* Super hard 18 people (3 columns x 6 rows): cards shrink a
+       little; the sticky action bar covers any remaining scroll.
+       Scoped away from the 4-column board, which also has an
+       18th card. */
+    .board:not(.cols-4):has(>.person:nth-child(18)){gap:10px 8px}
+    .board:not(.cols-4):has(>.person:nth-child(18)) .person{min-height:54px;padding:6px 8px 8px}
+    .board:not(.cols-4):has(>.person:nth-child(18)) .person .job-icon{width:22px;height:22px}
+    .board:not(.cols-4):has(>.person:nth-child(18)) .person .name{font-size:.94rem}
+    .board:not(.cols-4):has(>.person:nth-child(18)) .person .job{font-size:.74rem}
+    /* Puzzle controls stack on a phone so the long super hard
+       size options cannot push the page sideways. */
+    .controls .control-row .field{flex:1 1 100%}
+    .controls .field input,.controls .field select{width:100%}
+  }
+  .panel-card{margin-top:14px}
+  .panel-who{display:flex;align-items:center;gap:9px;font-weight:900;font-size:1.12rem}
+  .panel-who .job-icon{width:28px;height:28px;flex:none}
+  .panel-who .job-icon svg{width:100%;height:100%}
+  .panel-who .sub{color:var(--grey);font-weight:700;font-size:.95rem}
+  .panel-statement{font-size:1.38rem;font-weight:600;line-height:1.4;margin:8px 0}
+  .panel-statement strong{font-weight:900}
+  .truth{border-radius:12px;padding:10px 14px;margin:10px 0;line-height:1.45;display:none;font-weight:600}
+  .truth.show{display:block}
+  .truth.honest{background:var(--blue-bg)}
+  .truth.liar{background:var(--red-bg)}
+  .truth b{text-transform:uppercase;font-size:.72rem;letter-spacing:.08em;display:block;margin-bottom:2px}
+  .mark-row{display:flex;gap:12px;margin-top:14px}
+  .mark-btn{flex:1;min-height:56px;border-radius:999px;font-size:1.15rem;font-weight:900;border:2px solid;color:#ffffff}
+  .mark-btn.honest{border-color:var(--blue);background:var(--blue)}
+  .mark-btn.liar{border-color:var(--red);background:var(--red)}
+  .mark-btn:disabled{opacity:.32;cursor:not-allowed}
+  .message{min-height:1.5em;margin:10px 0 0;font-weight:700;line-height:1.45}
+  .message.bad{color:var(--red)}
+  .message.good{color:var(--blue)}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .win{background:var(--blue-bg);border:1px solid var(--blue);border-radius:14px;padding:12px 14px;margin-top:12px;line-height:1.5;display:none;font-weight:600}
+  .win.show{display:block}
+  .done-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .done-badge{border:1px solid var(--line);background:#ffffff;border-radius:999px;padding:5px 13px;font-size:.85rem;font-weight:700}
+  .done-badge.done{border-color:var(--blue);color:var(--blue)}
+  h2.section{font-size:1.3rem;margin-bottom:8px}
+  .score-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  .score-table th,.score-table td{padding:7px 8px;text-align:center;border-bottom:1px solid var(--line)}
+  .score-table thead th{font-size:.8rem;color:var(--grey);text-transform:uppercase;letter-spacing:.03em}
+  .score-table th:first-child,.score-table td:first-child{text-align:left}
+  .score-table tbody th{font-weight:900;font-size:1.02rem}
+  .score-table tbody td{font-weight:800;font-size:1.05rem}
+  .score-table tbody tr:last-child th,.score-table tbody tr:last-child td{border-bottom:0}
+  .score-table tbody tr.selected-player{background:var(--blue-bg)}
+  .score-table tbody tr.selected-player th:first-child{border-radius:10px 0 0 10px}
+  .score-table tbody tr.selected-player td:last-child{border-radius:0 10px 10px 0}
+  .tally-defs{margin-top:10px}
+  .tally-defs p{margin:3px 0}
+  .result-badge{display:inline-block;border:1px solid var(--amber);color:#8a5d00;background:#fff7e0;
+    border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:800;margin-top:6px}
+  .done-list{display:grid;gap:8px;margin-top:10px}
+  .done-entry{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#ffffff}
+  .done-entry .top{display:flex;justify-content:space-between;gap:8px;align-items:start;flex-wrap:wrap}
+  .done-entry .title{font-weight:900}
+  .done-entry .meta{font-size:.84rem;color:var(--grey);line-height:1.55;margin-top:3px;font-weight:600}
+  .done-entry .row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .empty{color:var(--grey);line-height:1.5;font-weight:600}
+  .example-cards{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 4px}
+  .example-card{position:relative;flex:1 1 96px;max-width:150px;text-align:center;border:1.5px solid var(--line);
+    border-radius:16px;padding:10px 6px 16px;background:#ffffff;margin-bottom:10px}
+  .example-card .job-icon{display:block;width:28px;height:28px;margin:0 auto}
+  .example-card .job-icon svg{width:100%;height:100%}
+  .example-card .name{font-weight:900;font-size:1.05rem}
+  .example-card .job{color:var(--grey);font-size:.82rem;font-weight:600}
+  .example-card .badge{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);color:#ffffff;
+    font-size:.78rem;font-weight:800;border-radius:999px;padding:3px 15px}
+  .example-card.honest{border-color:var(--blue);background:var(--blue-bg)}
+  .example-card.honest .badge{background:var(--blue)}
+  .example-card.liar{border-color:var(--red);background:var(--red-bg)}
+  .example-card.liar .badge{background:var(--red)}
+  .example-card.mentioned{background:var(--sage)}
+  .example-card.dotted-square::before{content:"";position:absolute;right:10px;top:20px;
+    width:9px;height:9px;border-radius:50%;background:var(--ink);z-index:2}
+  details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:#fafafa;margin-top:10px}
+  summary{cursor:pointer;font-weight:900;min-height:36px;display:flex;align-items:center}
+  /* Collapsed bottom disclosures: Puzzle options, Rules, backup. */
+  details.disclosure{background:#ffffff;border-radius:18px;padding:8px 16px;margin-top:14px;
+    scroll-margin-top:130px}
+  details.disclosure>summary{min-height:44px;font-size:1.05rem}
+  details.disclosure .controls{margin-top:6px}
+  /* Sticky phone action bar: the selected person's statement and
+     the Honest/Liar buttons stay reachable on tall boards. */
+  .action-bar{display:none}
+  @media(max-width:899px){
+    .wrap{padding-bottom:172px}
+    .action-bar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:45;
+      background:#ffffff;border-top:1px solid var(--line);
+      box-shadow:0 -8px 20px rgba(0,0,0,.08);
+      padding:8px 12px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .action-bar .bar-who{font-weight:900;font-size:.96rem;line-height:1.2}
+    .action-bar .bar-who .sub{color:var(--grey);font-weight:700;font-size:.88rem}
+    .action-bar .bar-statement{font-size:1.06rem;font-weight:600;line-height:1.3;margin:2px 0 0}
+    .action-bar .bar-truth{border-radius:10px;padding:6px 10px;margin-top:6px;
+      line-height:1.35;display:none;font-weight:600;font-size:.92rem}
+    .action-bar .bar-truth.show{display:block}
+    .action-bar .bar-truth.honest{background:var(--blue-bg)}
+    .action-bar .bar-truth.liar{background:var(--red-bg)}
+    .action-bar .bar-truth b{text-transform:uppercase;font-size:.7rem;letter-spacing:.08em;
+      display:block;margin-bottom:1px}
+    .action-bar .bar-message{display:none;margin-top:6px;font-weight:700;line-height:1.35;font-size:.92rem}
+    .action-bar .bar-message.show{display:block}
+    .action-bar .bar-message.bad{color:var(--red)}
+    .action-bar .bar-message.good{color:var(--blue)}
+    .action-bar .mark-row{margin-top:8px;gap:12px}
+    .action-bar .mark-btn{min-height:48px;font-size:1.06rem}
+    /* On a phone the fixed bottom bar is the statement panel, so
+       the in-flow panel below the board does not repeat it; only
+       the win box remains there. */
+    .panel-card{margin-top:10px;padding:0;border:0}
+    .panel-card .panel-who,.panel-card .panel-statement,.panel-card .truth,
+    .panel-card .mark-row,.panel-card .message{display:none}
+    .panel-card .actions{margin-top:0}
+    .panel-card .win{margin-top:0;margin-bottom:10px}
+  }
+  /* In-page confirmation dialog (changing player mid-puzzle). */
+  .confirm-overlay{position:fixed;inset:0;z-index:100;background:rgba(20,20,20,.45);
+    display:none;align-items:center;justify-content:center;padding:18px}
+  .confirm-overlay.show{display:flex}
+  .confirm-dialog{background:#ffffff;border-radius:18px;padding:20px;max-width:420px;width:100%;
+    box-shadow:0 18px 50px rgba(0,0,0,.25)}
+  .confirm-dialog h2{font-size:1.25rem;margin-bottom:8px}
+  .confirm-dialog p{line-height:1.5;font-weight:600;color:#333333;margin:0}
+  .confirm-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;justify-content:flex-end}
+  .confirm-actions .btn.danger{background:var(--red);border-color:var(--red);color:#ffffff}
+  details .body{line-height:1.55;font-size:.95rem;font-weight:600}
+  details li{margin-bottom:6px}
+  .mirror-examples{display:grid;gap:16px;margin:12px 0}
+  @media(min-width:640px){.mirror-examples{grid-template-columns:1fr 1fr}}
+  .mirror-example{margin:0}
+  .mirror-example figcaption{font-weight:900;margin-bottom:8px}
+  .mirror-example p{margin:8px 0 0}
+  .mirror-board{position:relative;padding-top:24px;max-width:360px}
+  .mirror-board::after{content:"";position:absolute;left:50%;top:20px;bottom:-6px;
+    border-left:3px dashed var(--amber);transform:translateX(-50%);pointer-events:none;z-index:2}
+  .mirror-line-label{position:absolute;top:0;left:50%;transform:translateX(-50%);
+    font-size:.78rem;font-weight:900;color:#8a5d00;white-space:nowrap}
+  .mirror-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:relative}
+  .mirror-cell{border:2px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;
+    display:flex;flex-direction:column;gap:2px;font-size:.86rem;line-height:1.25;background:#ffffff}
+  .mirror-cell b,.mirror-cell span{position:relative;z-index:3;background:inherit;
+    padding:0 4px;border-radius:4px;align-self:center}
+  .mirror-cell.honest{border-color:var(--blue);background:var(--blue-bg)}
+  .mirror-cell.liar{border-color:var(--red);background:var(--red-bg)}
+  .mirror-cell.centre{border-style:dashed}
+  .mirror-cell.mismatch{box-shadow:inset 0 0 0 3px var(--amber)}
+  textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;background:#ffffff;padding:9px}
+  .kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:.85em;background:var(--soft)}
+  .small{font-size:.88rem;color:var(--grey);line-height:1.55;font-weight:600}
+  @media print{.controls,.actions,.mark-row,.header-actions,.action-bar,.play-header,details.disclosure{display:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="play-header">
+    <div class="header-row">
+      <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 6h34a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H24l-12 10v-10H8a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z" transform="translate(4 2)" fill="#ffffff" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round"/><path d="M17 22l6 6 11-12" fill="none" stroke="#1a1a1a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 34h24a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5H44l-9 7v-7h-5a5 5 0 0 1-5-5V39a5 5 0 0 1 5-5z" transform="translate(1 3)" fill="#e63946" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round"/><path d="M39 45l9 9M48 45l-9 9" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/></svg><h1>Who's Fibbing?</h1></div>
+      <div class="segmented player-seg" role="group" aria-label="Who is playing?">
+        <button type="button" id="player-calvin" aria-pressed="true">Calvin</button>
+        <button type="button" id="player-cheryl" aria-pressed="false">Cheryl</button>
+        <button type="button" id="player-tyler" aria-pressed="false">Tyler</button>
+      </div>
+      <div class="identity-block">
+        <div class="identity"><span class="identity-title" id="identity-title">Loading…</span><span class="identity-sub" id="identity-sub"></span></div>
+        <button type="button" class="copy-link-btn" id="copy-link-btn" aria-label="Copy puzzle link" title="Copy puzzle link">Copy link</button>
+      </div>
+      <span class="sync-indicator" id="sync-indicator" data-state="syncing" role="status" aria-label="Sync status: syncing"><span class="sync-dot" aria-hidden="true"></span><span class="sync-label" id="sync-label">Syncing…</span></span>
+      <div class="timer" id="stat-time" aria-label="Elapsed time">0:00</div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="markers-toggle" aria-pressed="false" aria-label="Toggle markers" title="Markers"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#1a1a1a" stroke-width="2.6"/><path d="M20 11v11" stroke="#1a1a1a" stroke-width="3.4" stroke-linecap="round"/><circle cx="20" cy="28" r="2" fill="#1a1a1a"/></svg></button>
+      </div>
+    </div>
+    <div class="sync-warning" id="sync-warning" role="alert">
+      <span class="warn-text" id="sync-warning-text"><span class="warn-long">Could not sync — ticks are saved on this device only and may not be shared yet.</span><span class="warn-short">Could not sync — saved on this device only.</span></span>
+      <button type="button" class="btn small" id="sync-retry-btn">Retry</button>
+    </div>
+  </header>
+
+  <div class="rule" id="rule-banner"><div class="strip">THE RULE</div><div class="text" id="rule-text"></div></div>
+
+  <div class="layout">
+    <div>
+      <section aria-label="Board">
+        <div class="board-frame">
+          <span></span>
+          <div class="col-heads" id="col-heads" aria-hidden="true"></div>
+          <div class="row-heads" id="row-heads" aria-hidden="true"><span>1</span><span>2</span><span>3</span></div>
+          <div class="board" id="board"></div>
+        </div>
+      </section>
+
+      <section class="card panel-card" aria-label="Selected person">
+        <div class="panel-who" id="panel-who">Tap a person to read their statement.</div>
+        <p class="panel-statement" id="panel-statement"></p>
+        <div class="truth" id="truth-line"></div>
+        <div class="mark-row">
+          <button type="button" class="mark-btn honest" id="mark-honest">Honest</button>
+          <button type="button" class="mark-btn liar" id="mark-liar">Liar</button>
+        </div>
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+        <div class="win" id="win-box"></div>
+      </section>
+    </div>
+
+    <div class="sidebar">
+      <details class="disclosure" id="puzzle-options">
+        <summary><span id="options-summary">Puzzle options</span></summary>
+        <div class="controls">
+          <div class="control-row">
+            <div class="field">
+              <label id="mode-label">Mode</label>
+              <div class="segmented" role="group" aria-labelledby="mode-label">
+                <button type="button" id="mode-standard" aria-pressed="true">Standard clues</button>
+                <button type="button" id="mode-alt" aria-pressed="false">Alternative mode</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="size-select">Board size</label>
+              <select id="size-select">
+                <option value="auto">Auto by weekday</option>
+                <option value="9">9 people (3 columns × 3 rows)</option>
+                <option value="12">12 people (3 columns × 4 rows)</option>
+                <option value="15">15 people (3 columns × 5 rows)</option>
+                <option value="18">18 people (3 columns × 6 rows) — super hard</option>
+                <option value="20">20 people (4 columns × 5 rows) — super hard</option>
+              </select>
+            </div>
+          </div>
+          <div class="control-row">
+            <div class="field">
+              <label for="date-input">Date puzzle</label>
+              <input type="date" id="date-input">
+            </div>
+            <button type="button" class="btn primary" id="play-date">Play this date</button>
+            <button type="button" class="btn" id="play-today">Today</button>
+            <div class="field" style="flex:1 1 180px">
+              <label for="seed-input">Seed puzzle</label>
+              <input type="text" id="seed-input" placeholder="Type any word or phrase" autocomplete="off">
+            </div>
+            <button type="button" class="btn" id="play-seed">Play seed</button>
+            <button type="button" class="btn" id="play-random">Random puzzle</button>
+            <button type="button" class="btn options-copy" id="copy-link-btn-options">Copy link</button>
+          </div>
+          <p class="mode-note" id="mode-note">Standard clues: neighbours, rows, columns, jobs, directions and comparisons.</p>
+        </div>
+      </details>
+
+      <aside class="card" aria-label="Your progress">
+        <h2 class="section">Calvin vs Cheryl vs Tyler</h2>
+        <div id="scoreboard"></div>
+        <h3 style="margin-top:16px;font-size:1.1rem">This puzzle</h3>
+        <div class="done-badges" id="done-badges"></div>
+        <h3 style="margin-top:16px;font-size:1.1rem">Done &amp; scored puzzles</h3>
+        <div class="done-list" id="done-list"></div>
+      </aside>
+    </div>
+  </div>
+
+  <details class="disclosure" id="rules">
+    <summary>Rules</summary>
+    <p class="rules-intro">Work out who's honest and who's lying</p>
+    <p class="lede"><strong>Everyone here is either <span class="kw-honest">honest</span> or a <span class="kw-liar">liar</span>.</strong> Honest statements are true and liar statements are false. Use the rule and everyone's statements to mark the whole board — every puzzle has exactly one solution, so no guessing is needed.</p>
+    <p class="small" style="margin-top:8px">Everyone is <span class="kw-honest">honest</span> or a <span class="kw-liar">liar</span>. Tap a person to read their statement, then mark them when you can prove it.</p>
+    <div class="example-cards" aria-hidden="true">
+      <div class="example-card honest"><span class="job-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c1.2 0 2 1.6 2 3.8v3.2l6.5 4.2v2.6L14 13.6v3.9l2.2 1.8v2.2L12 20l-4.2 1.5v-2.2L10 17.5v-3.9L3.5 16.3v-2.6L10 9.5V6.3c0-2.2.8-3.8 2-3.8z"/></svg></span><div class="name">Ada</div><div class="job">Pilot</div><span class="badge">Honest</span></div>
+      <div class="example-card liar"><span class="job-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.6V11c0 4.8-3 8.2-7 10-4-1.8-7-5.2-7-10V5.6z"/></svg></span><div class="name">Bram</div><div class="job">Guard</div><span class="badge">Liar</span></div>
+      <div class="example-card"><span class="job-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4.5" width="12" height="16.5" rx="2"/><rect x="9" y="2.5" width="6" height="4" rx="1"/><path d="M9.5 11.5h5M9.5 15.5h5"/></svg></span><div class="name">Cleo</div><div class="job">Clerk</div></div>
+      <div class="example-card mentioned"><span class="job-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.6V11c0 4.8-3 8.2-7 10-4-1.8-7-5.2-7-10V5.6z"/></svg></span><div class="name">Dex</div><div class="job">In the statement</div></div>
+      <div class="example-card dotted-square"><span class="job-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4.5" width="12" height="16.5" rx="2"/><rect x="9" y="2.5" width="6" height="4" rx="1"/><path d="M9.5 11.5h5M9.5 15.5h5"/></svg></span><div class="name">Edie</div><div class="job">Dotted square</div></div>
+    </div>
+    <details>
+      <summary>The basics</summary>
+      <div class="body">
+        <ul>
+          <li>Everyone is <strong>honest</strong> or a <strong>liar</strong>. An honest person's statement is true; a liar's statement is false.</li>
+          <li>One honest person is <strong>revealed</strong> at the start, already marked. Every statement is available from the beginning.</li>
+          <li>The <strong>rule</strong> at the top is always true for the whole board. Start there: for example, once you find the one liar in a row, a rule saying exactly 1 person in each row is a liar settles the rest of that row.</li>
+          <li>Tap a person to read their statement. Everyone the statement mentions is highlighted with a <strong>pale sage backdrop</strong>; the selected person keeps the thick black border. In alternative mode, <strong>dotted squares have a small dark dot in the top-right corner</strong> and no shading — the dot is the square, sage is who the statement affects. Someone affected on a dotted square shows both: sage card with the corner dot.</li>
+          <li><strong>Neighbours include diagonals</strong> — all squares touching a person, corners included.</li>
+          <li>“All liars in column A are connected” means column A has <strong>at least 2 liars with no gaps between them</strong> along the column, and likewise for a row. Its flipped truth, “Not all liars in column A are connected”, means column A has fewer than 2 liars or its liars have a gap between them.</li>
+          <li>“Every liar in row 3 is my neighbour” means row 3 has <strong>at least 1 liar</strong> and every liar in row 3 touches the speaker, diagonals included.</li>
+          <li>When you mark a liar correctly, the panel shows the <strong>truth</strong>: the flipped version of their statement. A lie flipped over is just as useful as an honest statement.</li>
+          <li>Every puzzle is checked by a solver and has <strong>exactly one solution</strong>. The same date or seed, board size and mode always produce the same puzzle, so you can share a puzzle by its link and compare times.</li>
+          <li>Board size by weekday in Auto: Monday–Tuesday 9 people, Wednesday–Thursday 12, Friday–Sunday 15. Those boards are <strong>3 columns (A–C)</strong>, with 3 rows for 9 people, 4 rows for 12 and 5 rows for 15. You can also choose a <strong>super hard</strong> board yourself: <strong>18 people (3 columns, A–C, × 6 rows)</strong> or <strong>20 people (4 columns, A–D, × 5 rows)</strong>. The names run Ada onwards row by row, continuing past Opal to Pia, Quinn and Rosa on the 18-person board, and on to Seth and Tara on the 20-person board.</li>
+          <li>The <strong>markers toggle</strong> (the circled exclamation mark at the top) is <strong>off unless you turn it on</strong>. When it is on, it puts an amber <strong>!</strong> on anyone whose own statement, together with the rule and what you have marked so far, settles which side they are on. It never marks anyone for you.</li>
+        </ul>
+        <p><strong>The “me and someone else” trick.</strong> If someone says “Cleo and I are opposite: one honest, one a liar”, Cleo must be a liar either way: if the speaker is honest, exactly one of them is a liar and it is not the speaker; if the speaker is lying, they are actually the same, so Cleo is a liar too. Likewise “Cleo and I are the same: both honest or both liars” always makes Cleo honest. These settle Cleo without knowing anything about the speaker.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Alternative clues</summary>
+      <div class="body">
+        <p>Alternative mode mixes the standard clues with these extra types, and its rule always comes from the alternative rules below. In alternative mode, dotted squares are marked with a small dark dot in the top-right corner and have no shading.</p>
+        <ul>
+          <li><strong>Knight's move:</strong> squares a chess knight could reach — two squares in one direction and one square sideways, in any combination.</li>
+          <li><strong>Exactly two orthogonal steps away:</strong> squares whose row difference plus column difference equals exactly 2, counting only up/down/left/right steps. That includes two squares straight across and the diagonal squares one row and one column away.</li>
+          <li><strong>Mirror-opposite:</strong> the person in the same row on the other side of the board's vertical centre line. On a 3-column board, column A mirrors column C and column B is the centre column, so people in column B mirror to themselves and are never used in these clues. On the 4-column super hard board there is no centre column: column A mirrors column D and column B mirrors column C.</li>
+          <li><strong>Sandwich:</strong> the people on each side of someone — immediately left and right of a person in column B, or immediately above and below a person who is not in the top or bottom row.</li>
+          <li><strong>Conditional:</strong> “If Ada is honest, then Dex is a liar.” A conditional is <strong>only false when its first part holds and its second part fails</strong>. In every other case it is true. So the truth behind a liar's “If Ada is honest, then Dex is a liar” is “Ada is honest and Dex is honest.”</li>
+          <li><strong>Exactly 1 of three:</strong> among the three named people, exactly 1 is a liar (or exactly 1 is honest).</li>
+          <li><strong>Arithmetic:</strong> the liars in two rows counted together, or whether a row and a column have the same number of liars.</li>
+          <li><strong>Majority:</strong> “Most of my neighbours are honest” means <strong>strictly more than half</strong> of them. Exactly half is not most; the flipped truth is “at most half”.</li>
+          <li><strong>Dotted squares:</strong> the squares with a small dark dot in the top-right corner — those where the row number plus the column position (A = 1, B = 2, C = 3, D = 4) is even. So A1, C1, B2 and D2 are dotted.</li>
+          <li><strong>Side-by-side liar pairs:</strong> neighbouring squares within a row that are both liars. A run of three liars in a row contains two side-by-side pairs, because overlapping pairs each count.</li>
+          <li><strong>Job comparison:</strong> which of two jobs has more liars among its people.</li>
+          <li><strong>Down-right diagonal:</strong> the diagonal line running from top-left to bottom-right through a person, counting everyone on that line except the person themself.</li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>Alternative rules</summary>
+      <div class="body">
+        <p>In alternative mode the rule at the top of the board always comes from this list, never from the standard rules. Like every rule, it is always true for the whole board.</p>
+        <ul>
+          <li><strong>“The liar pattern is mirror-symmetric left to right.”</strong> Each person and their <strong>mirror opposite</strong> — the person in the same row, on the other side of the board's vertical centre line — are always the same kind: if one is a liar, the other is too, and likewise for honest. On a 3-column board the pairs are <strong>column A with column C</strong> in each row, and <strong>column B is the centre column</strong>: people in column B mirror to themselves, so the rule says nothing about them and they can be either kind. On the 4-column super hard board there is no centre column, and the pairs are <strong>column A with column D</strong> and <strong>column B with column C</strong>.</li>
+        </ul>
+        <div class="mirror-examples">
+          <figure class="mirror-example">
+            <figcaption>Allowed — mirror-symmetric</figcaption>
+            <div class="mirror-board" role="img" aria-label="Example 3 by 3 board that is mirror-symmetric left to right. A dashed mirror line runs down the centre column. Pair 1, the two top corners, are both liars. Pair 2, the middle of the left and right edges, are both honest. Pair 3, the two bottom corners, are both honest. The centre column, top to bottom, is honest, liar, honest; centre people mirror to themselves, so they can be either kind.">
+              <span class="mirror-line-label" aria-hidden="true">mirror line</span>
+              <div class="mirror-grid" aria-hidden="true">
+                <span class="mirror-cell liar"><b>Pair 1</b><span>Liar</span></span>
+                <span class="mirror-cell honest centre"><b>Centre</b><span>Honest</span></span>
+                <span class="mirror-cell liar"><b>Pair 1</b><span>Liar</span></span>
+                <span class="mirror-cell honest"><b>Pair 2</b><span>Honest</span></span>
+                <span class="mirror-cell liar centre"><b>Centre</b><span>Liar</span></span>
+                <span class="mirror-cell honest"><b>Pair 2</b><span>Honest</span></span>
+                <span class="mirror-cell honest"><b>Pair 3</b><span>Honest</span></span>
+                <span class="mirror-cell honest centre"><b>Centre</b><span>Honest</span></span>
+                <span class="mirror-cell honest"><b>Pair 3</b><span>Honest</span></span>
+              </div>
+            </div>
+            <p>Matching pair numbers sit the same distance from the mirror line — column A opposite column C — and each pair matches: both liars or both honest. The centre column, B, mirrors to itself, so centre people can be either kind. Bigger 3-column boards just add more rows of the same A–B–C pattern; the 4-column super hard board pairs A with D and B with C, with no centre column.</p>
+          </figure>
+          <figure class="mirror-example">
+            <figcaption>Not allowed — one pair mismatched</figcaption>
+            <div class="mirror-board" role="img" aria-label="Example 3 by 3 board that is not mirror-symmetric. Pair 1 is mismatched: the top-left corner is a liar but the top-right corner is honest, which the mirror-symmetric rule forbids. Pairs 2 and 3 match, and the centre column is honest, liar, honest.">
+              <span class="mirror-line-label" aria-hidden="true">mirror line</span>
+              <div class="mirror-grid" aria-hidden="true">
+                <span class="mirror-cell liar mismatch"><b>Pair 1 ✕</b><span>Liar</span></span>
+                <span class="mirror-cell honest centre"><b>Centre</b><span>Honest</span></span>
+                <span class="mirror-cell honest mismatch"><b>Pair 1 ✕</b><span>Honest</span></span>
+                <span class="mirror-cell honest"><b>Pair 2</b><span>Honest</span></span>
+                <span class="mirror-cell liar centre"><b>Centre</b><span>Liar</span></span>
+                <span class="mirror-cell honest"><b>Pair 2</b><span>Honest</span></span>
+                <span class="mirror-cell honest"><b>Pair 3</b><span>Honest</span></span>
+                <span class="mirror-cell honest centre"><b>Centre</b><span>Honest</span></span>
+                <span class="mirror-cell honest"><b>Pair 3</b><span>Honest</span></span>
+              </div>
+            </div>
+            <p>Pair 1 does not match — a liar opposite an honest person — so this pattern breaks the rule, even though every other pair matches.</p>
+          </figure>
+        </div>
+        <ul>
+          <li><strong>“All four corners are the same kind.”</strong> The four corner people are either all honest or all liars. The rule says nothing about anyone else.</li>
+          <li><strong>“Every honest person has a liar neighbour.”</strong> Neighbours include diagonals: every honest person has at least one liar among the squares touching them, corners included. The rule says nothing about a liar's neighbours.</li>
+          <li><strong>“All the liars form one connected group, including diagonals, and there are at least two liars.”</strong> Starting from any liar, you can reach every other liar by stepping only through liar squares that touch each other, counting diagonal touches as connected. There are no separate pockets of liars.</li>
+          <li><strong>“Each row has at least as many liars as the row above it.”</strong> Going down the board, the number of liars in each row either stays the same or goes up — it never goes down. For example, the row counts could run 0, 0, 1, 1, 2, 3. This rule can appear at every board size.</li>
+          <li><strong>“Every liar is on a dotted square.”</strong> Dotted squares are the squares with a small dark dot in the top-right corner, where the row number plus the column position (A = 1, B = 2, C = 3, D = 4) is even, so A1, C1, B2 and D2 are dotted. Everyone on an undotted square is therefore honest, while a person on a dotted square can be either kind.</li>
+          <li><strong>“Exactly one job has no liars.”</strong> Of the jobs on the board, exactly one job's people are all honest, and every other job has at least one liar among its people.</li>
+          <li><strong>“Everyone in the middle row is the same kind.”</strong> The middle row — row 2 on a 9-person board, row 3 on a 15- or 20-person board — is either all honest or all liars, and the rule says nothing about the other rows. This rule does not appear on a 12- or 18-person board, which has 4 or 6 rows and no single middle row.</li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>Calvin vs Cheryl vs Tyler scoring — Wins, Completed and Done</summary>
+      <div class="body">
+        <ul>
+          <li>Your <strong>first attempt</strong> at each puzzle is the one that counts, and it is permanent. Replaying a puzzle can improve your best time, but it can never change your first attempt.</li>
+          <li>There are three tallies: <strong>Wins</strong>, <strong>Completed</strong> and <strong>Done</strong>.</li>
+          <li><strong>Wins:</strong> a puzzle counts as a win for you as soon as you finish it with <strong>no mistakes</strong> and <strong>nobody has a faster clean time</strong> on that puzzle yet. You do not need to wait for anyone else: a lone clean finish is a win straight away. If another player later finishes cleanly in a faster time, the win moves to them. Equal fastest clean times each count as a win.</li>
+          <li><strong>Completed:</strong> every puzzle you finish with no mistakes counts, whatever your time and whoever is fastest. A win counts in both Wins and Completed.</li>
+          <li><strong>Done:</strong> every puzzle you finish counts, and a clean finish counts in Done as well. If you make a mistake, that attempt cannot count towards Wins or Completed for that puzzle, but finishing it still counts towards Done.</li>
+          <li>The timer starts on your <strong>first tap on the board or first mark</strong>, the same for everyone, so reading the rule first costs nothing. It stops when the puzzle is completed.</li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>Tracking and sharing</summary>
+      <div class="body">
+        <ul>
+          <li>Choose <strong>Calvin</strong>, <strong>Cheryl</strong> or <strong>Tyler</strong> in the bar at the top. Finishing a puzzle ticks it off for that person automatically, with the time and mistakes. Replaying keeps the best result. Standard and alternative versions of the same date are tracked separately.</li>
+          <li>Tick records are <strong>saved in this browser</strong> and survive reloads, and they sync between Calvin's, Cheryl's and Tyler's copies of the page. Use the export/import backup to move them between browsers or devices.</li>
+          <li>“Copy puzzle link” copies a link ending such as <span class="kbd">?date=2026-12-29&amp;size=12&amp;mode=alt</span>. Add it to the end of this page's address to reopen the exact puzzle; random puzzles get a seed so they can be reopened too.</li>
+        </ul>
+      </div>
+    </details>
+  </details>
+
+    <details class="disclosure" id="tally-explanation">
+    <summary>What Wins, Completed and Done mean</summary>
+    <div class="body small tally-defs">
+      <p><strong>Wins</strong> — you finished with no mistakes and nobody has a faster clean time on that puzzle yet. If someone later finishes cleanly in a faster time, the win moves to them.</p>
+      <p><strong>Completed</strong> — you finished with no mistakes, whatever your time. A win counts in both Wins and Completed.</p>
+      <p><strong>Done</strong> — you finished the puzzle. A clean finish counts in Done as well.</p>
+    </div>
+  </details>
+
+  <details class="disclosure" id="backup">
+      <summary>Back up or restore ticks</summary>
+      <div class="body">
+        <p>Export copies Calvin's, Cheryl's and Tyler's records as JSON. Import merges records and keeps the best result for each person and puzzle.</p>
+        <div class="actions">
+          <button type="button" class="btn small" id="export-copy-btn">Copy export</button>
+          <button type="button" class="btn small" id="export-download-btn">Download export</button>
+        </div>
+        <p><label for="import-text"><strong>Paste an export to import</strong></label></p>
+        <textarea id="import-text" placeholder="Paste exported JSON here"></textarea>
+        <div class="actions">
+          <button type="button" class="btn small" id="import-paste-btn">Import pasted data</button>
+          <label class="btn small" style="display:inline-flex;align-items:center">Import from file
+            <input type="file" id="import-file" accept="application/json,.json" style="display:none">
+          </label>
+        </div>
+        <p class="message" id="import-message" role="status" aria-live="polite"></p>
+      </div>
+    </details>
+
+  <div class="action-bar" aria-label="Selected person">
+    <div class="bar-who" id="bar-who"></div>
+    <p class="bar-statement" id="bar-statement"></p>
+    <div class="bar-truth" id="bar-truth"></div>
+    <p class="bar-message" id="bar-message" role="status" aria-live="polite"></p>
+    <div class="mark-row">
+      <button type="button" class="mark-btn honest" id="mark-honest-bar">Honest</button>
+      <button type="button" class="mark-btn liar" id="mark-liar-bar">Liar</button>
+    </div>
+  </div>
+
+  <div class="confirm-overlay" id="confirm-overlay">
+    <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn" id="confirm-cancel"></button>
+        <button type="button" class="btn primary" id="confirm-ok"></button>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+"use strict";
+/* =====================================================================
+   Shared tick-sync configuration.
+   Leave both empty for device-only tracking (localStorage fallback).
+   To enable Calvin/Cheryl shared ticks, drop in the approved store's
+   endpoint URL and key here — no other code changes are needed.
+   ===================================================================== */
+const BIN_URL = "https://jsonstorage.com/IfyAtW90P3a9P6";
+const BIN_KEY = "90P1_H0OpfGgp_vYYqNZxDH8aD1kKOU9";
+
+/* =====================================================================
+   Core generator + solver (original code).
+   A puzzle is a grid of people: 3 columns x 3/4/5 rows for
+   9/12/15 people (matching the original), plus the super hard
+   3 columns x 6 rows (18 people, columns A-C) and 4 columns x
+   5 rows (20 people, columns A-D). Bit i of an assignment mask is
+   1 when person i is a liar, 0 when honest. A clue constraint holds
+   for an assignment when the clue's truth value matches its speaker:
+   honest speakers say true things, liars say false things.
+   ===================================================================== */
+const HearsayCore = (function () {
+  // Fixed cast in board order, as in the original: position
+  // determines the name, so a 9-person board is always Ada to Iris.
+  const NAMES = ["Ada","Bram","Cleo","Dex","Edie","Finn","Gwen","Hugo","Iris",
+                 "Jude","Kit","Lou","Mae","Nico","Opal","Pia","Quinn","Rosa",
+                 "Seth","Tara","Umar","Vera"];
+  const JOBS = [
+    { one: "clerk", many: "clerks" }, { one: "coder", many: "coders" },
+    { one: "cook", many: "cooks" }, { one: "farmer", many: "farmers" },
+    { one: "guard", many: "guards" }, { one: "judge", many: "judges" },
+    { one: "nurse", many: "nurses" }, { one: "pilot", many: "pilots" },
+    { one: "singer", many: "singers" }
+  ];
+
+  function hashSeed(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+      h ^= h >>> 13;
+    }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const POP = new Uint8Array(65536);
+  for (let i = 1; i < 65536; i++) POP[i] = POP[i >> 1] + (i & 1);
+  function popcount(x) { return POP[x & 65535] + POP[(x >>> 16) & 65535]; }
+  function bit(mask, i) { return (mask >>> i) & 1; }
+
+  function rngInt(rng, n) { return Math.floor(rng() * n); }
+  function choice(rng, arr) { return arr[rngInt(rng, arr.length)]; }
+  function shuffle(rng, arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = rngInt(rng, i + 1);
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function weightedKind(rng, table) {
+    let total = 0;
+    for (const e of table) total += e[1];
+    let r = rng() * total;
+    for (const e of table) { r -= e[1]; if (r <= 0) return e[0]; }
+    return table[table.length - 1][0];
+  }
+
+  function autoSizeForDate(dateStr) {
+    const parts = String(dateStr).split("-").map(Number);
+    const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    const day = d.getUTCDay(); // 0 Sun .. 6 Sat
+    if (day === 1 || day === 2) return 9;
+    if (day === 3 || day === 4) return 12;
+    return 15;
+  }
+
+  function buildContext(rng, size) {
+    const shape = { 9: [3, 3], 12: [3, 4], 15: [3, 5], 18: [3, 6], 20: [4, 5] }[size];
+    const cols = shape[0], rows = shape[1], n = size;
+    const names = NAMES.slice(0, n);
+    // Original job spread: 3 jobs on a 9 board, 4-5 on a 12 board,
+    // 5-6 on a 15 board; super hard boards have 6-7 jobs. Every job
+    // present has at least 2 people, counts are uneven and one job
+    // can have up to 5.
+    const jobCount = size >= 18 ? 6 + rngInt(rng, 2)
+                   : size === 9 ? 3 : size === 12 ? 4 + rngInt(rng, 2) : 5 + rngInt(rng, 2);
+    const jobList = shuffle(rng, JOBS).slice(0, jobCount);
+    const jobCounts = new Array(jobCount).fill(2);
+    for (let left = n - 2 * jobCount; left > 0; left--) {
+      const open = jobCounts.map((c, j) => c < 5 ? j : -1).filter(j => j >= 0);
+      jobCounts[choice(rng, open)]++;
+    }
+    const jobAssign = [];
+    jobCounts.forEach((count, j) => { for (let k = 0; k < count; k++) jobAssign.push(j); });
+    const jobs = shuffle(rng, jobAssign);
+    const rowOf = i => Math.floor(i / cols);
+    const colOf = i => i % cols;
+    const idx = (r, c) => r * cols + c;
+    const maskOf = set => set.reduce((m, i) => m | (1 << i), 0);
+    const rowSets = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => idx(r, c)));
+    const colSets = Array.from({ length: cols }, (_, c) => Array.from({ length: rows }, (_, r) => idx(r, c)));
+    const jobSets = jobList.map((_, j) => Array.from({ length: n }, (_, i) => i).filter(i => jobs[i] === j));
+    const neighbours = Array.from({ length: n }, (_, i) => {
+      const r = rowOf(i), c = colOf(i), out = [];
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        const rr = r + dr, cc = c + dc;
+        if (rr >= 0 && rr < rows && cc >= 0 && cc < cols) out.push(idx(rr, cc));
+      }
+      return out;
+    });
+    const corners = [idx(0, 0), idx(0, cols - 1), idx(rows - 1, 0), idx(rows - 1, cols - 1)];
+    return { rows, cols, n, names, jobList, jobs, rowOf, colOf, idx, maskOf, rowSets, colSets, jobSets, neighbours, corners };
+  }
+
+  function makeRules(rng, ctx) {
+    const { n, cols, rowSets, colSets, jobSets, jobList, neighbours, corners, maskOf } = ctx;
+    const rowMasks = rowSets.map(maskOf), colMasks = colSets.map(maskOf), jobMasks = jobSets.map(maskOf);
+    const cornerMask = maskOf(corners);
+    const neighbourMasks = neighbours.map(maskOf);
+    const exactN = 3 + rngInt(rng, Math.max(1, Math.floor((n - 1) / 2) - 2));
+    const rules = [
+      { id: "row-exact-1", weight: 3,
+        text: "Exactly 1 person in each row is a liar.",
+        test: m => rowMasks.every(rm => popcount(m & rm) === 1) },
+      { id: "col-exact-1", weight: 3,
+        text: "Exactly 1 person in each column is a liar.",
+        test: m => colMasks.every(cm => popcount(m & cm) === 1) },
+      // Only offered where one liar per job gives a sensible liar
+      // total: 3 jobs on a 9 board (3 liars), or 6-7 jobs on a
+      // super hard board (6-7 liars of 18-20). On 12/15 boards it
+      // would force too many liars, so it is not offered there.
+      ...((jobList.length === 3 || (n >= 18 && jobList.length >= 6)) ? [{ id: "job-exact-1", weight: 3,
+        text: "Every job has exactly one liar.",
+        test: m => jobMasks.every(jm => popcount(m & jm) === 1) }] : []),
+      { id: "exact-n", weight: 2, exactN,
+        text: "There are exactly " + exactN + " liars.",
+        test: m => popcount(m) === exactN },
+      { id: "more-honest", weight: 2,
+        text: "There are more honest people than liars.",
+        test: m => popcount(m) >= 2 && popcount(m) * 2 < n },
+      { id: "liar-neighbour", weight: 2,
+        text: "Every liar has another liar next to them, counting diagonals.",
+        test: m => {
+          if (popcount(m) < 2) return false;
+          for (let i = 0; i < n; i++) if (bit(m, i) && (m & neighbourMasks[i]) === 0) return false;
+          return true;
+        } },
+      { id: "no-adjacent-liars", weight: 2,
+        text: "No two liars are next to each other, even diagonally.",
+        test: m => {
+          if (popcount(m) < 2) return false;
+          for (let i = 0; i < n; i++) if (bit(m, i) && (m & neighbourMasks[i]) !== 0) return false;
+          return true;
+        } },
+      { id: "row-at-least-1", weight: 2,
+        text: "At least 1 person in each row is a liar.",
+        test: m => rowMasks.every(rm => popcount(m & rm) >= 1) },
+      { id: "col-at-least-1", weight: 2,
+        text: "At least 1 person in each column is a liar.",
+        test: m => colMasks.every(cm => popcount(m & cm) >= 1) },
+      { id: "no-corner-liar", weight: 1, text: "None of the four corners is a liar.",
+        test: m => (m & cornerMask) === 0 && popcount(m) >= 2 }
+    ];
+    return rules;
+  }
+
+  /* Alternative-mode rules: original rules used only in alternative
+     mode, so alternative puzzles differ from standard ones in both
+     their rule and their clues. Each test is the exact solver
+     evaluation of its wording; nothing extra is hidden in a test.
+     Wording states a group size only for job groups, matching the
+     clue wording rule. */
+  function makeAltRules(ctx) {
+    const { n, rows, cols, rowOf, colOf, idx, maskOf, rowSets, jobSets, neighbours, corners } = ctx;
+    const rowMasks = rowSets.map(maskOf), jobMasks = jobSets.map(maskOf);
+    const neighbourMasks = neighbours.map(maskOf);
+    const darkMask = maskOf(Array.from({ length: n }, (_, i) => i)
+      .filter(i => ((rowOf(i) + 1) + (colOf(i) + 1)) % 2 === 0));
+    const middleMask = rows % 2 === 1 ? rowMasks[(rows - 1) / 2] : 0;
+    const rules = [
+      { id: "alt-mirror", weight: 2, alt: true,
+        text: "The liar pattern is mirror-symmetric left to right.",
+        test: m => {
+          for (let i = 0; i < n; i++) {
+            if (bit(m, i) !== bit(m, idx(rowOf(i), cols - 1 - colOf(i)))) return false;
+          }
+          return true;
+        } },
+      { id: "alt-corners-same", weight: 2, alt: true,
+        text: "All four corners are the same kind.",
+        test: m => corners.every(i => bit(m, i) === bit(m, corners[0])) },
+      { id: "alt-honest-liar-neighbour", weight: 2, alt: true,
+        text: "Every honest person has a liar neighbour.",
+        test: m => {
+          for (let i = 0; i < n; i++) {
+            if (!bit(m, i) && (m & neighbourMasks[i]) === 0) return false;
+          }
+          return true;
+        } },
+      { id: "alt-liars-connected", weight: 2, alt: true,
+        text: "All the liars form one connected group, including diagonals, and there are at least two liars.",
+        test: m => {
+          if (popcount(m) < 2) return false;
+          let start = 0;
+          while (!bit(m, start)) start++;
+          const seen = new Set([start]);
+          const stack = [start];
+          while (stack.length) {
+            const i = stack.pop();
+            for (const j of neighbours[i]) {
+              if (bit(m, j) && !seen.has(j)) { seen.add(j); stack.push(j); }
+            }
+          }
+          return seen.size === popcount(m);
+        } },
+      // Rising-or-same row liar counts, offered at every size.
+      // The solution is still chosen with a liar total between a
+      // third and a half of the board, so all-same extremes such
+      // as no liars at all never occur as the answer.
+      { id: "alt-rising-rows", weight: 2, alt: true,
+        text: "Each row has at least as many liars as the row above it.",
+        test: m => rowMasks.every((rm, r) => r === 0 ||
+          popcount(m & rowMasks[r - 1]) <= popcount(m & rm)) },
+      { id: "alt-dark-squares", weight: 2, alt: true,
+        text: "Every liar is on a dotted square.",
+        test: m => (m & ~darkMask) === 0 },
+      { id: "alt-one-clean-job", weight: 2, alt: true,
+        text: "Exactly one job has no liars.",
+        test: m => jobMasks.filter(jm => (m & jm) === 0).length === 1 },
+      // Only boards with an odd number of rows (9, 15 and 20
+      // people) have a single middle row; 12- and 18-person
+      // boards have 4 and 6 rows and no single middle row.
+      ...(rows % 2 === 1 ? [{ id: "alt-middle-row-same", weight: 2, alt: true,
+        text: "Everyone in the middle row is the same kind.",
+        test: m => {
+          const middle = m & middleMask;
+          return middle === 0 || middle === middleMask;
+        } }] : [])
+    ];
+    return rules;
+  }
+
+  function pickRule(rng, rules) {
+    let total = 0;
+    for (const r of rules) total += r.weight;
+    let x = rng() * total;
+    for (const r of rules) { x -= r.weight; if (x <= 0) return r; }
+    return rules[0];
+  }
+
+  /* ---------- clue construction ---------- */
+  // A clue's key is only for dedupe/selection, never displayed. Where
+  // wording has been simplified, the key keeps the old phrasing so a
+  // seed still produces the identical board, solution and clues.
+  function clue(kind, alt, text, neg, mentions, testFn, key) {
+    return { kind, alt, text, neg, key: key || text,
+             mentions: Array.from(new Set(mentions)), test: testFn,
+             testNeg: m => !testFn(m) };
+  }
+  // Pick a phrasing variant whose truth on the solution matches the speaker.
+  function pickVariant(rng, variants, solution, desiredTruth) {
+    const ok = variants.filter(v => v.test(solution) === desiredTruth);
+    return ok.length ? choice(rng, ok) : null;
+  }
+
+  function makeClueFactory(rng, ctx, solution) {
+    const { n, rows, cols, names, jobList, jobs, rowOf, colOf, idx, maskOf, rowSets, colSets, jobSets, neighbours, corners } = ctx;
+    const colLetter = c => "ABCD"[c];
+    const name = i => names[i];
+    const liarCount = (m, setMask) => popcount(m & setMask);
+
+    /* Canonical statement wording, copied from the original game's
+       forms (with Australian "neighbour"). A statement is always the
+       plain positive form — "Harry and I are opposite: one honest,
+       one a liar.", "All liars in column C are connected.", "I have
+       exactly 2 liars as neighbours." — and the builder chooses the
+       parameters so the statement's truth matches the speaker:
+       honest speakers make it true, liars make it false. Negated
+       paraphrases ("do not form one unbroken group", "opposite
+       kinds", at-least/at-most counts) never appear as statements;
+       the flipped truth line shown after marking a liar may state
+       the plain opposite. Only job groups state their size, because
+       jobs are scattered across the board; visual groups (rows,
+       columns, neighbours, directions, knight's moves, ...) never
+       state a group total. */
+    const desiredTruth = speaker => bit(solution, speaker) === 0;
+
+    function sameOpposite(kind, alt, who, mentions, a, b, speaker) {
+      const same = who + " are the same: both honest or both liars.";
+      const opposite = who + " are opposite: one honest, one a liar.";
+      const variants = [
+        clue(kind, alt, same, opposite, mentions, m => bit(m, a) === bit(m, b)),
+        clue(kind, alt, opposite, same, mentions, m => bit(m, a) !== bit(m, b))
+      ];
+      return pickVariant(rng, variants, solution, desiredTruth(speaker));
+    }
+
+    // Exact-count clue over a set of people. wordingFn(target, value,
+    // total) returns the canonical statement and its exact negation.
+    function countClue(kind, alt, set, speaker, mentionsExtra, wordingFn, fixedTarget) {
+      if (!set.length) return null;
+      const setMask = maskOf(set);
+      const target = fixedTarget || (rng() < 0.72 ? "liar" : "honest");
+      const actualLiars = liarCount(solution, setMask);
+      const actual = target === "liar" ? actualLiars : set.length - actualLiars;
+      let value;
+      if (desiredTruth(speaker)) {
+        value = actual;
+      } else {
+        // A liar's count is wrong, usually by one, so the flipped
+        // truth still narrows the count down.
+        const options = [];
+        for (const v of [actual + 1, actual - 1, actual + 1, actual - 1, actual + 2, actual - 2]) {
+          if (v >= 0 && v <= set.length) options.push(v);
+        }
+        if (!options.length) return null;
+        value = choice(rng, options);
+      }
+      const wording = wordingFn(target, value, set.length);
+      const testFn = m => {
+        const c = target === "liar" ? liarCount(m, setMask) : set.length - liarCount(m, setMask);
+        return c === value;
+      };
+      return clue(kind, alt, wording.text, wording.neg,
+                  set.concat(mentionsExtra || []), testFn);
+    }
+
+    // "There is exactly 1 liar in column B." / "There are exactly 3
+    // honest people in row 3." / "There are no liars to the left of
+    // Dex." The where phrase carries the place.
+    function thereWording(where) {
+      return (target, value) => {
+        const sing = target === "liar" ? "liar" : "honest person";
+        const plural = target === "liar" ? "liars" : "honest people";
+        if (value === 0) return {
+          text: "There are no " + plural + " " + where + ".",
+          neg: "There is at least 1 " + sing + " " + where + "."
+        };
+        if (value === 1) return {
+          text: "There is exactly 1 " + sing + " " + where + ".",
+          neg: "There is not exactly 1 " + sing + " " + where + "."
+        };
+        return {
+          text: "There are exactly " + value + " " + plural + " " + where + ".",
+          neg: "There are not exactly " + value + " " + plural + " " + where + "."
+        };
+      };
+    }
+
+    // "Exactly 1 of the 3 coders is a liar." / "All 3 guards are
+    // liars." / "None of the four corners are liars."
+    function ofWording(groupOf, allSubject, singularSubject) {
+      return (target, value, total) => {
+        const sing = target === "liar" ? "a liar" : "honest";
+        const plural = target === "liar" ? "liars" : "honest";
+        const otherSing = target === "liar" ? "honest" : "a liar";
+        if (total === 1 && value === 1 && singularSubject) return {
+          text: singularSubject + " is " + sing + ".",
+          neg: singularSubject + " is not " + sing + "."
+        };
+        if (value === 0) return {
+          text: "None of " + groupOf + " are " + plural + ".",
+          neg: "At least 1 of " + groupOf + " is " + sing + "."
+        };
+        if (value === total) return {
+          text: allSubject + " are " + plural + ".",
+          neg: "At least 1 of " + groupOf + " is " + otherSing + "."
+        };
+        if (value === 1) return {
+          text: "Exactly 1 of " + groupOf + " is " + sing + ".",
+          neg: "It is not true that exactly 1 of " + groupOf + " is " + sing + "."
+        };
+        return {
+          text: "Exactly " + value + " of " + groupOf + " are " + plural + ".",
+          neg: "It is not true that exactly " + value + " of " + groupOf + " are " + plural + "."
+        };
+      };
+    }
+
+    // "I have exactly 2 liars as neighbours." / "I have exactly 1
+    // honest neighbour." / "Gwen has exactly 1 liar neighbour."
+    function neighbourWording(t, speaker) {
+      const self = t === speaker;
+      const subj = self ? "I" : name(t);
+      const verb = self ? "have" : "has";
+      const notVerb = self ? "do not have" : "does not have";
+      const poss = self ? "my" : name(t) + "'s";
+      return (target, value, total) => {
+        if (value === 0) return {
+          text: subj + " " + verb + " no " + target + " neighbours.",
+          neg: subj + " " + verb + " at least 1 " + target + " neighbour."
+        };
+        if (value === total) return {
+          text: "All of " + poss + " neighbours are " + (target === "liar" ? "liars" : "honest") + ".",
+          neg: "At least 1 of " + poss + " neighbours is " + (target === "liar" ? "honest" : "a liar") + "."
+        };
+        if (value === 1) return {
+          text: subj + " " + verb + " exactly 1 " + target + " neighbour.",
+          neg: subj + " " + notVerb + " exactly 1 " + target + " neighbour."
+        };
+        const counted = target === "liar" ? value + " liars as neighbours"
+                                          : value + " honest neighbours";
+        return {
+          text: subj + " " + verb + " exactly " + counted + ".",
+          neg: subj + " " + notVerb + " exactly " + counted + "."
+        };
+      };
+    }
+
+    function personIs(i, kindWanted, speaker) {
+      if (i === speaker) return kindWanted === "honest" ? "I am honest" : "I am a liar";
+      return name(i) + (kindWanted === "honest" ? " is honest" : " is a liar");
+    }
+
+    const standardBuilders = {
+      pair(speaker) {
+        let a, b;
+        if (rng() < 0.38) { a = speaker; do { b = rngInt(rng, n); } while (b === a); }
+        else { a = rngInt(rng, n); do { b = rngInt(rng, n); } while (b === a); }
+        const who = a === speaker ? name(b) + " and I"
+                  : b === speaker ? name(a) + " and I"
+                  : name(a) + " and " + name(b);
+        return sameOpposite("pair", false, who, [a, b], a, b, speaker);
+      },
+      neighbourCount(speaker) {
+        const t = rng() < 0.6 ? speaker : rngInt(rng, n);
+        return countClue("neighbourCount", false, neighbours[t], speaker,
+                         t === speaker ? [] : [t], neighbourWording(t, speaker));
+      },
+      rowCount(speaker) {
+        const r = rngInt(rng, rows);
+        return countClue("rowCount", false, rowSets[r], speaker, [],
+                         thereWording("in row " + (r + 1)));
+      },
+      colCount(speaker) {
+        const c = rngInt(rng, cols);
+        return countClue("colCount", false, colSets[c], speaker, [],
+                         thereWording("in column " + colLetter(c)));
+      },
+      jobCount(speaker) {
+        const j = rngInt(rng, jobList.length);
+        const total = jobSets[j].length;
+        return countClue("jobCount", false, jobSets[j], speaker, [],
+          ofWording("the " + total + " " + jobList[j].many,
+                    "All " + total + " " + jobList[j].many));
+      },
+      direction(speaker) {
+        const t = rngInt(rng, n);
+        const dir = choice(rng, ["left", "right", "above", "below"]);
+        const r = rowOf(t), c = colOf(t);
+        let set = [];
+        for (let i = 0; i < n; i++) {
+          if (dir === "left" && rowOf(i) === r && colOf(i) < c) set.push(i);
+          if (dir === "right" && rowOf(i) === r && colOf(i) > c) set.push(i);
+          if (dir === "above" && colOf(i) === c && rowOf(i) < r) set.push(i);
+          if (dir === "below" && colOf(i) === c && rowOf(i) > r) set.push(i);
+        }
+        if (!set.length) return null;
+        const who = t === speaker ? "me" : name(t);
+        const where = (dir === "left" || dir === "right")
+          ? "to the " + dir + " of " + who
+          : dir + " " + who;
+        return countClue("direction", false, set, speaker, [t], thereWording(where));
+      },
+      comparison(speaker) {
+        const useRows = rng() < 0.6;
+        const lines = useRows ? rowSets : colSets;
+        const label = k => useRows ? "Row " + (k + 1) : "Column " + colLetter(k);
+        const labelLower = k => useRows ? "row " + (k + 1) : "column " + colLetter(k);
+        for (let attempt = 0; attempt < 16; attempt++) {
+          let a = rngInt(rng, lines.length), b;
+          do { b = rngInt(rng, lines.length); } while (b === a);
+          const ma = maskOf(lines[a]), mb = maskOf(lines[b]);
+          const testFn = m => liarCount(m, ma) > liarCount(m, mb);
+          if (testFn(solution) !== desiredTruth(speaker)) continue;
+          return clue("comparison", false,
+            label(a) + " has more liars than " + labelLower(b) + ".",
+            label(a) + " does not have more liars than " + labelLower(b) + ".",
+            lines[a].concat(lines[b]), testFn);
+        }
+        return null;
+      },
+      parity(speaker) {
+        const useRow = rng() < 0.6;
+        const k = useRow ? rngInt(rng, rows) : rngInt(rng, cols);
+        const set = useRow ? rowSets[k] : colSets[k];
+        const label = useRow ? "Row " + (k + 1) : "Column " + colLetter(k);
+        const setMask = maskOf(set);
+        const variants = ["even", "odd"].map(p =>
+          clue("parity", false, label + " has an " + p + " number of liars.",
+               label + " has an " + (p === "even" ? "odd" : "even") + " number of liars.",
+               set, m => (liarCount(m, setMask) % 2 === 0) === (p === "even")));
+        return pickVariant(rng, variants, solution, desiredTruth(speaker));
+      },
+      connected(speaker) {
+        const lines = [];
+        for (let r = 0; r < rows; r++) lines.push({ set: rowSets[r], label: "row " + (r + 1), horizontal: true });
+        for (let c = 0; c < cols; c++) lines.push({ set: colSets[c], label: "column " + colLetter(c), horizontal: false });
+        for (const line of shuffle(rng, lines)) {
+          const set = line.set;
+          const testFn = m => {
+            const pos = set.filter(i => bit(m, i)).map(i => line.horizontal ? colOf(i) : rowOf(i));
+            return pos.length >= 2 && Math.max.apply(null, pos) - Math.min.apply(null, pos) + 1 === pos.length;
+          };
+          if (testFn(solution) !== desiredTruth(speaker)) continue;
+          return clue("connected", false,
+            "All liars in " + line.label + " are connected.",
+            "Not all liars in " + line.label + " are connected.",
+            set, testFn);
+        }
+        return null;
+      },
+      between(speaker) {
+        const horizontal = rng() < 0.6;
+        let a, b, set;
+        if (horizontal) {
+          const r = rngInt(rng, rows);
+          const pairs = [];
+          for (let x = 0; x < cols; x++) for (let y = x + 2; y < cols; y++) pairs.push([x, y]);
+          const pair = choice(rng, pairs);
+          a = idx(r, pair[0]); b = idx(r, pair[1]);
+          set = []; for (let c = pair[0] + 1; c < pair[1]; c++) set.push(idx(r, c));
+        } else {
+          const c = rngInt(rng, cols);
+          const pairs = [];
+          for (let x = 0; x < rows; x++) for (let y = x + 2; y < rows; y++) pairs.push([x, y]);
+          const pair = choice(rng, pairs);
+          a = idx(pair[0], c); b = idx(pair[1], c);
+          set = []; for (let r = pair[0] + 1; r < pair[1]; r++) set.push(idx(r, c));
+        }
+        const whoA = a === speaker ? "me" : name(a);
+        const whoB = b === speaker ? "me" : name(b);
+        return countClue("between", false, set, speaker, [a, b],
+                         thereWording("between " + whoA + " and " + whoB));
+      },
+      oneOfN(speaker) {
+        for (let attempt = 0; attempt < 24; attempt++) {
+          const t = rngInt(rng, n);
+          const r = rowOf(t);
+          const set = rowSets[r], setMask = maskOf(set);
+          const v = 1 + rngInt(rng, cols);
+          const testFn = m => bit(m, t) === 1 && liarCount(m, setMask) === v;
+          if (testFn(solution) !== desiredTruth(speaker)) continue;
+          const who = t === speaker ? "I am" : name(t) + " is";
+          const whoNeg = t === speaker ? "I am not" : name(t) + " is not";
+          const tail = v === 1 ? " the only liar in row " + (r + 1) + "."
+                               : " one of " + v + " liars in row " + (r + 1) + ".";
+          return clue("oneOfN", false, who + tail, whoNeg + tail, set, testFn);
+        }
+        return null;
+      },
+      everyLiarNeighbour(speaker) {
+        for (let attempt = 0; attempt < 24; attempt++) {
+          const r = rngInt(rng, rows);
+          const t = rngInt(rng, n);
+          const rowMask = maskOf(rowSets[r]);
+          const neighMask = maskOf(neighbours[t]);
+          const testFn = m => {
+            const rowLiars = m & rowMask;
+            return rowLiars !== 0 && (rowLiars & ~neighMask) === 0;
+          };
+          if (testFn(solution) !== desiredTruth(speaker)) continue;
+          const whose = t === speaker ? "my neighbour" : name(t) + "'s neighbour";
+          return clue("everyLiarNeighbour", false,
+            "Every liar in row " + (r + 1) + " is " + whose + ".",
+            "Either row " + (r + 1) + " has no liars, or a liar in row " + (r + 1) +
+              " is not " + whose + ".",
+            rowSets[r].concat([t]), testFn);
+        }
+        return null;
+      },
+      cornerCount(speaker) {
+        return countClue("cornerCount", false, corners, speaker, [],
+                         ofWording("the four corners", "All four corners"));
+      },
+      allJob(speaker) {
+        for (const j of shuffle(rng, jobList.map((_, k) => k))) {
+          const set = jobSets[j], setMask = maskOf(set);
+          const total = set.length, many = jobList[j].many;
+          const variants = [
+            clue("allJob", false, "All " + total + " " + many + " are liars.",
+                 "At least 1 of the " + total + " " + many + " is honest.",
+                 set, m => liarCount(m, setMask) === set.length),
+            clue("allJob", false, "All " + total + " " + many + " are honest.",
+                 "At least 1 of the " + total + " " + many + " is a liar.",
+                 set, m => liarCount(m, setMask) === 0)
+          ];
+          const picked = pickVariant(rng, variants, solution, desiredTruth(speaker));
+          if (picked) return picked;
+        }
+        return null;
+      }
+    };
+
+    const altBuilders = {
+      knightCount(speaker) {
+        const t = rng() < 0.6 ? speaker : rngInt(rng, n);
+        const r = rowOf(t), c = colOf(t), set = [];
+        for (const [dr, dc] of [[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]]) {
+          const rr = r + dr, cc = c + dc;
+          if (rr >= 0 && rr < rows && cc >= 0 && cc < cols) set.push(idx(rr, cc));
+        }
+        if (set.length < 2) return null;
+        const who = t === speaker ? "me" : name(t);
+        return countClue("knightCount", true, set, speaker, [t],
+                         thereWording("a knight's move from " + who));
+      },
+      twoSteps(speaker) {
+        const t = rng() < 0.6 ? speaker : rngInt(rng, n);
+        const set = [];
+        for (let i = 0; i < n; i++) {
+          if (Math.abs(rowOf(i) - rowOf(t)) + Math.abs(colOf(i) - colOf(t)) === 2) set.push(i);
+        }
+        if (set.length < 2) return null;
+        const who = t === speaker ? "me" : name(t);
+        return countClue("twoSteps", true, set, speaker, [t],
+                         thereWording("exactly two orthogonal steps from " + who));
+      },
+      mirrorPair(speaker) {
+        const candidates = [];
+        for (let i = 0; i < n; i++) if (colOf(i) * 2 !== cols - 1) candidates.push(i);
+        if (!candidates.length) return null;
+        const t = choice(rng, candidates);
+        const mirror = idx(rowOf(t), cols - 1 - colOf(t));
+        const who = t === speaker
+          ? "My mirror-opposite counterpart and I"
+          : name(t) + " and " + name(t) + "'s mirror-opposite counterpart";
+        return sameOpposite("mirrorPair", true, who, [t, mirror], t, mirror, speaker);
+      },
+      sandwich(speaker) {
+        const horizontal = rng() < 0.65;
+        let centre, sideA, sideB, sideWords;
+        if (horizontal) {
+          const r = rngInt(rng, rows);
+          const c = 1 + rngInt(rng, cols - 2);
+          centre = idx(r, c); sideA = idx(r, c - 1); sideB = idx(r, c + 1);
+          sideWords = "immediately left and right of ";
+        } else {
+          const c = rngInt(rng, cols);
+          const r = 1 + rngInt(rng, rows - 2);
+          centre = idx(r, c); sideA = idx(r - 1, c); sideB = idx(r + 1, c);
+          sideWords = "immediately above and below ";
+        }
+        const who = centre === speaker ? "me" : name(centre);
+        const subject = "The people " + sideWords + who;
+        const ofSubject = "the people " + sideWords + who;
+        const mentions = [centre, sideA, sideB];
+        const variants = [
+          clue("sandwich", true, subject + " are both liars.",
+               "At least 1 of " + ofSubject + " is honest.",
+               mentions, m => bit(m, sideA) === 1 && bit(m, sideB) === 1),
+          clue("sandwich", true, subject + " are both honest.",
+               "At least 1 of " + ofSubject + " is a liar.",
+               mentions, m => bit(m, sideA) === 0 && bit(m, sideB) === 0),
+          clue("sandwich", true, subject + " are opposite: one honest, one a liar.",
+               subject + " are the same: both honest or both liars.",
+               mentions, m => bit(m, sideA) !== bit(m, sideB)),
+          clue("sandwich", true, subject + " are the same: both honest or both liars.",
+               subject + " are opposite: one honest, one a liar.",
+               mentions, m => bit(m, sideA) === bit(m, sideB))
+        ];
+        return pickVariant(rng, variants, solution, desiredTruth(speaker));
+      },
+      conditional(speaker) {
+        for (let attempt = 0; attempt < 24; attempt++) {
+          const a = rngInt(rng, n);
+          let b; do { b = rngInt(rng, n); } while (b === a);
+          const anteKind = rng() < 0.5 ? "honest" : "liar";
+          const consKind = rng() < 0.5 ? "honest" : "liar";
+          const anteBit = anteKind === "liar" ? 1 : 0;
+          const consBit = consKind === "liar" ? 1 : 0;
+          const testFn = m => bit(m, a) !== anteBit || bit(m, b) === consBit;
+          if (testFn(solution) !== desiredTruth(speaker)) continue;
+          const text = "If " + personIs(a, anteKind, speaker) + ", then " +
+                       personIs(b, consKind, speaker) + ".";
+          const neg = personIs(a, anteKind, speaker) + " and " +
+                      personIs(b, consKind === "honest" ? "liar" : "honest", speaker) + ".";
+          return clue("conditional", true, text, neg, [a, b], testFn);
+        }
+        return null;
+      },
+      exactlyOneOfThree(speaker) {
+        for (let attempt = 0; attempt < 24; attempt++) {
+          const others = shuffle(rng, Array.from({ length: n }, (_, i) => i)
+            .filter(i => i !== speaker)).slice(0, 3);
+          const setMask = maskOf(others);
+          const list = name(others[0]) + ", " + name(others[1]) + " and " + name(others[2]);
+          const variants = [
+            clue("exactlyOneOfThree", true, "Exactly 1 of " + list + " is a liar.",
+                 "It is not true that exactly 1 of " + list + " is a liar.",
+                 others, m => liarCount(m, setMask) === 1),
+            clue("exactlyOneOfThree", true, "Exactly 1 of " + list + " is honest.",
+                 "It is not true that exactly 1 of " + list + " is honest.",
+                 others, m => liarCount(m, setMask) === 2)
+          ];
+          const picked = pickVariant(rng, variants, solution, desiredTruth(speaker));
+          if (picked) return picked;
+        }
+        return null;
+      },
+      arithmetic(speaker) {
+        if (rng() < 0.5) {
+          let r1 = rngInt(rng, rows), r2;
+          do { r2 = rngInt(rng, rows); } while (r2 === r1);
+          if (r2 < r1) { const t = r1; r1 = r2; r2 = t; }
+          return countClue("arithmetic", true, rowSets[r1].concat(rowSets[r2]), speaker, [],
+            thereWording("in rows " + (r1 + 1) + " and " + (r2 + 1)), "liar");
+        }
+        for (let attempt = 0; attempt < 16; attempt++) {
+          const r = rngInt(rng, rows), c = rngInt(rng, cols);
+          const rm = maskOf(rowSets[r]), cm = maskOf(colSets[c]);
+          const testFn = m => liarCount(m, rm) === liarCount(m, cm);
+          if (testFn(solution) !== desiredTruth(speaker)) continue;
+          return clue("arithmetic", true,
+            "Row " + (r + 1) + " and column " + colLetter(c) + " have the same number of liars.",
+            "Row " + (r + 1) + " and column " + colLetter(c) + " do not have the same number of liars.",
+            rowSets[r].concat(colSets[c]), testFn);
+        }
+        return null;
+      },
+      majority(speaker) {
+        for (let attempt = 0; attempt < 24; attempt++) {
+          let set, subject, extra;
+          if (rng() < 0.55) {
+            const t = rng() < 0.65 ? speaker : rngInt(rng, n);
+            set = neighbours[t];
+            subject = (t === speaker ? "my" : name(t) + "'s") + " neighbours";
+            extra = t === speaker ? [] : [t];
+          } else {
+            const j = rngInt(rng, jobList.length);
+            set = jobSets[j];
+            subject = "the " + set.length + " " + jobList[j].many;
+            extra = [];
+          }
+          const target = rng() < 0.5 ? "liar" : "honest";
+          const setMask = maskOf(set);
+          const testFn = m => {
+            const liars = liarCount(m, setMask);
+            const counted = target === "liar" ? liars : set.length - liars;
+            return counted * 2 > set.length;
+          };
+          if (testFn(solution) !== desiredTruth(speaker)) continue;
+          const plural = target === "liar" ? "liars" : "honest";
+          return clue("majority", true,
+            "Most of " + subject + " are " + plural + ".",
+            "At most half of " + subject + " are " + plural + ".",
+            set.concat(extra), testFn);
+        }
+        return null;
+      },
+      darkSquares(speaker) {
+        const set = [];
+        for (let i = 0; i < n; i++) {
+          if (((rowOf(i) + 1) + (colOf(i) + 1)) % 2 === 0) set.push(i);
+        }
+        return countClue("darkSquares", true, set, speaker, [],
+                         thereWording("on dotted squares"));
+      },
+      adjacentPairs(speaker) {
+        const r = rngInt(rng, rows);
+        const pairs = [];
+        for (let c = 0; c < cols - 1; c++) pairs.push([idx(r, c), idx(r, c + 1)]);
+        const countPairs = m => pairs.reduce((s, p) => s + (bit(m, p[0]) && bit(m, p[1]) ? 1 : 0), 0);
+        const actual = countPairs(solution);
+        let value;
+        if (desiredTruth(speaker)) value = actual;
+        else {
+          const options = [actual + 1, actual - 1].filter(v => v >= 0 && v <= pairs.length);
+          if (!options.length) return null;
+          value = choice(rng, options);
+        }
+        const pairWord = value === 1 ? "pair" : "pairs";
+        const text = value === 0
+          ? "Row " + (r + 1) + " has no side-by-side liar pairs."
+          : "Row " + (r + 1) + " has exactly " + value + " side-by-side liar " + pairWord + ".";
+        const neg = value === 0
+          ? "Row " + (r + 1) + " has at least 1 side-by-side liar pair."
+          : "It is not true that row " + (r + 1) + " has exactly " + value +
+            " side-by-side liar " + pairWord + ".";
+        return clue("adjacentPairs", true, text, neg, rowSets[r],
+                    m => countPairs(m) === value);
+      },
+      jobComparison(speaker) {
+        for (let attempt = 0; attempt < 16; attempt++) {
+          let a = rngInt(rng, jobList.length), b;
+          do { b = rngInt(rng, jobList.length); } while (b === a);
+          const ma = maskOf(jobSets[a]), mb = maskOf(jobSets[b]);
+          const manyA = jobSets[a].length + " " + jobList[a].many;
+          const manyB = jobSets[b].length + " " + jobList[b].many;
+          const testFn = m => liarCount(m, ma) > liarCount(m, mb);
+          if (testFn(solution) !== desiredTruth(speaker)) continue;
+          return clue("jobComparison", true,
+            "The " + manyA + " have more liars than the " + manyB + ".",
+            "The " + manyA + " do not have more liars than the " + manyB + ".",
+            jobSets[a].concat(jobSets[b]), testFn);
+        }
+        return null;
+      },
+      diagonalCount(speaker) {
+        const t = rng() < 0.55 ? speaker : rngInt(rng, n);
+        const set = [];
+        for (let i = 0; i < n; i++) {
+          if (i !== t && rowOf(i) - colOf(i) === rowOf(t) - colOf(t)) set.push(i);
+        }
+        if (!set.length) return null;
+        const whose = t === speaker ? "my" : name(t) + "'s";
+        return countClue("diagonalCount", true, set, speaker, [t],
+          ofWording("the other people on " + whose + " down-right diagonal",
+                    "All the other people on " + whose + " down-right diagonal",
+                    "The other person on " + whose + " down-right diagonal"));
+      }
+    };
+
+    const STANDARD_TABLE = [
+      ["pair", 13], ["neighbourCount", 16], ["rowCount", 10], ["colCount", 10],
+      ["jobCount", 10], ["direction", 10], ["comparison", 7], ["parity", 6],
+      ["connected", 5], ["between", 6], ["oneOfN", 6], ["everyLiarNeighbour", 4],
+      ["cornerCount", 4], ["allJob", 5]
+    ];
+    const ALT_TABLE = [
+      ["knightCount", 10], ["twoSteps", 10], ["mirrorPair", 8], ["sandwich", 10],
+      ["conditional", 12], ["exactlyOneOfThree", 10], ["arithmetic", 9], ["majority", 9],
+      ["darkSquares", 7], ["adjacentPairs", 8], ["jobComparison", 7], ["diagonalCount", 9]
+    ];
+
+    function candidatePool(speaker, useAlt, limit) {
+      const builders = useAlt ? altBuilders : standardBuilders;
+      const table = useAlt ? ALT_TABLE : STANDARD_TABLE;
+      const pool = [];
+      const seenText = new Set();
+      const perKind = {};
+      let attempts = 0;
+      const maxPool = limit || 90;
+      while (pool.length < maxPool && attempts < 700) {
+        attempts++;
+        const kind = weightedKind(rng, table);
+        if ((perKind[kind] || 0) >= 20) continue;
+        let c = null;
+        try { c = builders[kind](speaker); } catch (e) { c = null; }
+        if (!c) continue;
+        if (seenText.has(c.key)) continue;
+        // Truth must match the speaker on the intended solution.
+        if (c.test(solution) !== (bit(solution, speaker) === 0)) continue;
+        seenText.add(c.key);
+        perKind[kind] = (perKind[kind] || 0) + 1;
+        pool.push(c);
+      }
+      return pool;
+    }
+
+    return { candidatePool };
+  }
+
+  /* ---------- generation with uniqueness guarantee ---------- */
+  function clueHolds(clueObj, speaker, mask) {
+    return clueObj.test(mask) === (bit(mask, speaker) === 0);
+  }
+
+
+  /* ---------- super hard boards (18 and 20 people) ----------
+     The 9/12/15 generator below enumerates every assignment and
+     scores every candidate clue against all of them. At 18-20
+     people that is up to about a million assignments, so the
+     super hard path instead:
+       - enumerates the rule's masks once with fast specialised
+         tests and caches them on the puzzle for markers;
+       - scores candidate clues against a sample of the surviving
+         assignments, then filters the full list in place by the
+         chosen clue, so uniqueness is still exact;
+       - rejects any candidate puzzle without a full provable
+         path (see hasProvablePath) and tries again.
+     The existing sizes keep their original generator untouched. */
+  const popcountCache = {};
+  function popcountsFor(n) {
+    if (!popcountCache[n]) {
+      const pc = new Uint8Array(1 << n);
+      for (let m = 1; m < (1 << n); m++) pc[m] = pc[m >> 1] + (m & 1);
+      popcountCache[n] = pc;
+    }
+    return popcountCache[n];
+  }
+
+  function enumerateRuleMasks(rule, ctx) {
+    const { n, rows, cols, rowSets, colSets, jobSets, corners, maskOf, rowOf, colOf, idx } = ctx;
+    const pc = popcountsFor(n);
+    const fullMask = (1 << n) - 1;
+    const rowMasks = rowSets.map(maskOf), colMasks = colSets.map(maskOf);
+    const jobMasks = jobSets.map(maskOf), cornerMask = maskOf(corners);
+    const middleMask = rows % 2 === 1 ? rowMasks[(rows - 1) / 2] : 0;
+    let notFirstCol = 0, notLastCol = 0;
+    for (let i = 0; i < n; i++) {
+      if (colOf(i) > 0) notFirstCol |= 1 << i;
+      if (colOf(i) < cols - 1) notLastCol |= 1 << i;
+    }
+    // Neighbours (diagonals included) of a whole set of squares,
+    // by shifting the set in all eight directions.
+    const neighboursOf = set => (((set & notLastCol) << 1) | ((set & notFirstCol) >> 1) |
+      (set << cols) | (set >> cols) |
+      ((set & notLastCol) << (cols + 1)) | ((set & notFirstCol) << (cols - 1)) |
+      ((set & notLastCol) >> (cols - 1)) | ((set & notFirstCol) >> (cols + 1))) & fullMask;
+    const out = new Uint32Array(1 << n);
+    let count = 0;
+    const scan = pred => {
+      for (let m = 0; m < (1 << n); m++) if (pred(m)) out[count++] = m;
+    };
+    switch (rule.id) {
+      case "row-exact-1": case "row-at-least-1": case "alt-rising-rows": {
+        const patterns = [];
+        for (let pat = 0; pat < (1 << cols); pat++) {
+          if (rule.id === "row-exact-1" && pc[pat] !== 1) continue;
+          if (rule.id === "row-at-least-1" && pc[pat] < 1) continue;
+          patterns.push(pat);
+        }
+        (function rec(r, mask, prevPop) {
+          if (r === rows) { out[count++] = mask; return; }
+          for (const pat of patterns) {
+            if (rule.id === "alt-rising-rows" && pc[pat] < prevPop) continue;
+            rec(r + 1, mask | (pat << (r * cols)), pc[pat]);
+          }
+        })(0, 0, 0);
+        break;
+      }
+      case "col-exact-1": case "col-at-least-1": {
+        const colPatterns = colSets.map(set => {
+          const list = [];
+          for (let pat = 0; pat < (1 << rows); pat++) {
+            if (rule.id === "col-exact-1" && pc[pat] !== 1) continue;
+            if (rule.id === "col-at-least-1" && pc[pat] < 1) continue;
+            let mask = 0;
+            for (let r = 0; r < rows; r++) if ((pat >> r) & 1) mask |= 1 << set[r];
+            list.push(mask);
+          }
+          return list;
+        });
+        (function rec(c, mask) {
+          if (c === cols) { out[count++] = mask; return; }
+          for (const patMask of colPatterns[c]) rec(c + 1, mask | patMask);
+        })(0, 0);
+        break;
+      }
+      case "alt-dark-squares": {
+        let dark = 0;
+        for (let i = 0; i < n; i++) {
+          if (((rowOf(i) + 1) + (colOf(i) + 1)) % 2 === 0) dark |= 1 << i;
+        }
+        for (let sub = dark; ; sub = (sub - 1) & dark) {
+          out[count++] = sub;
+          if (sub === 0) break;
+        }
+        break;
+      }
+      case "alt-mirror": {
+        // Free squares are the left half plus any centre column;
+        // each left square's mirror partner follows it. On the
+        // 4-column board the pairs are A-D and B-C, no centre.
+        const free = [];
+        for (let i = 0; i < n; i++) if (colOf(i) * 2 <= cols - 1) free.push(i);
+        for (let x = 0; x < (1 << free.length); x++) {
+          let mask = 0;
+          for (let k = 0; k < free.length; k++) {
+            if ((x >> k) & 1) {
+              const i = free[k];
+              mask |= (1 << i) | (1 << idx(rowOf(i), cols - 1 - colOf(i)));
+            }
+          }
+          out[count++] = mask;
+        }
+        break;
+      }
+      case "alt-liars-connected":
+        scan(m => {
+          if (pc[m] < 2) return false;
+          let reach = m & -m;
+          for (;;) {
+            const expanded = (reach | neighboursOf(reach)) & m;
+            if (expanded === reach) break;
+            reach = expanded;
+          }
+          return reach === m;
+        });
+        break;
+      case "exact-n": scan(m => pc[m] === rule.exactN); break;
+      case "more-honest": scan(m => pc[m] >= 2 && pc[m] * 2 < n); break;
+      case "liar-neighbour":
+        scan(m => pc[m] >= 2 && (m & ~neighboursOf(m)) === 0); break;
+      case "no-adjacent-liars":
+        scan(m => pc[m] >= 2 && (m & neighboursOf(m)) === 0); break;
+      case "job-exact-1":
+        scan(m => jobMasks.every(jm => pc[m & jm] === 1)); break;
+      case "no-corner-liar":
+        scan(m => (m & cornerMask) === 0 && pc[m] >= 2); break;
+      case "alt-corners-same":
+        scan(m => { const c = m & cornerMask; return c === 0 || c === cornerMask; }); break;
+      case "alt-honest-liar-neighbour":
+        scan(m => ((fullMask ^ m) & ~neighboursOf(m)) === 0); break;
+      case "alt-one-clean-job":
+        scan(m => jobMasks.filter(jm => (m & jm) === 0).length === 1); break;
+      case "alt-middle-row-same":
+        scan(m => { const mid = m & middleMask; return mid === 0 || mid === middleMask; }); break;
+      default:
+        scan(m => rule.test(m));
+    }
+    return out.slice(0, count);
+  }
+
+  function pickMaskWhere(masks, pred, rng) {
+    let total = 0;
+    for (let i = 0; i < masks.length; i++) if (pred(masks[i])) total++;
+    if (!total) return null;
+    let target = rngInt(rng, total);
+    for (let i = 0; i < masks.length; i++) {
+      if (pred(masks[i]) && target-- === 0) return masks[i];
+    }
+    return null;
+  }
+
+  /* A full provable path: starting from the revealed honest
+     person, repeatedly deduce someone new using only the rule,
+     what is already known, and at most two clues at a time,
+     until the whole board is known. This is the chain a player
+     can actually follow, so super hard puzzles without one are
+     rejected even when their solution is unique. */
+  function hasProvablePath(puzzle) {
+    const size = puzzle.size, fullMask = (1 << size) - 1;
+    let ruleMasks = puzzle._ruleMasks;
+    if (!ruleMasks) {
+      const buf = new Uint32Array(1 << size);
+      let c = 0;
+      for (let m = 0; m < (1 << size); m++) if (puzzle.rule.test(m)) buf[c++] = m;
+      ruleMasks = buf.slice(0, c);
+      puzzle._ruleMasks = ruleMasks;
+    }
+    // Assignments still possible under the rule and what is known.
+    const base = new Uint32Array(ruleMasks.length);
+    let baseLen = 0;
+    for (let i = 0; i < ruleMasks.length; i++) {
+      if (!bit(ruleMasks[i], puzzle.revealed)) base[baseLen++] = ruleMasks[i];
+    }
+    let knownMask = 1 << puzzle.revealed, knownBits = 0;
+    // Local clues (few mentions) are the likeliest to force
+    // someone, so try them first; the final closure is the same
+    // whatever order deductions are taken in.
+    const clueOrder = puzzle.clues.map((c, i) => i)
+      .sort((a, b) => puzzle.clues[a].mentions.length - puzzle.clues[b].mentions.length);
+    // Bits forced by the given one or two clues over the current
+    // base, as [forcedMask, valuesMask]. The base is scanned in
+    // 64 interleaved chunks so both values of every square turn
+    // up early and the scan can stop as soon as nothing can be
+    // forced, instead of walking half a sorted list.
+    function forcedBy(speakers) {
+      let andMask = fullMask, orMask = 0, any = false;
+      const chunkSize = Math.max(1, Math.ceil(baseLen / 64));
+      const unknown = fullMask & ~knownMask;
+      for (let k = 0; k < 64 * chunkSize; k++) {
+        const index = (k & 63) * chunkSize + (k >> 6);
+        if (index >= baseLen) continue;
+        const m = base[index];
+        let ok = true;
+        for (const sp of speakers) {
+          if (!clueHolds(puzzle.clues[sp], sp, m)) { ok = false; break; }
+        }
+        if (!ok) continue;
+        any = true;
+        andMask &= m; orMask |= m;
+        if (((andMask ^ orMask) & unknown) === unknown) return null;
+      }
+      if (!any) return null;
+      const forced = (~(andMask ^ orMask)) & unknown;
+      return forced ? [forced, andMask & forced] : null;
+    }
+    function applyDeduction(deduction) {
+      knownMask |= deduction[0];
+      knownBits |= deduction[1];
+      let w = 0;
+      for (let i = 0; i < baseLen; i++) {
+        if ((base[i] & knownMask) === knownBits) base[w++] = base[i];
+      }
+      baseLen = w;
+    }
+    while (knownMask !== fullMask) {
+      let progressed = false;
+      for (const sp of clueOrder) {
+        const deduction = forcedBy([sp]);
+        if (deduction) { applyDeduction(deduction); progressed = true; break; }
+      }
+      if (progressed) continue;
+      pairLoop:
+      for (let a = 0; a < clueOrder.length; a++) {
+        for (let b = a + 1; b < clueOrder.length; b++) {
+          const deduction = forcedBy([clueOrder[a], clueOrder[b]]);
+          if (deduction) { applyDeduction(deduction); progressed = true; break pairLoop; }
+        }
+      }
+      if (!progressed) return false;
+    }
+    return true;
+  }
+
+  function generateLarge(seed, size, mode) {
+    const rng = mulberry32(hashSeed(String(seed) + "|" + size + "|" + mode));
+    const altTarget = Math.ceil(size * 0.45);
+    for (let attempt = 0; attempt < 120; attempt++) {
+      const ctx = buildContext(rng, size);
+      const rule = mode === "alt" ? pickRule(rng, makeAltRules(ctx))
+                                  : pickRule(rng, makeRules(rng, ctx));
+      const ruleMasks = enumerateRuleMasks(rule, ctx);
+      if (!ruleMasks.length) continue;
+      const pc = popcountsFor(size);
+      let darkCount = 0;
+      for (let i = 0; i < size; i++) {
+        if (((ctx.rowOf(i) + 1) + (ctx.colOf(i) + 1)) % 2 === 0) darkCount++;
+      }
+      // A sensible liar total: between a third and a half of the
+      // board where the rule allows it (so rising-or-same never
+      // produces an all-same extreme), otherwise whatever the
+      // rule fixes, such as one liar per column.
+      let solution = pickMaskWhere(ruleMasks, m => {
+        const lc = pc[m];
+        return lc >= size / 3 && lc <= Math.floor(size / 2) &&
+          (rule.id !== "alt-dark-squares" || lc <= darkCount - 1);
+      }, rng);
+      if (solution === null) {
+        solution = pickMaskWhere(ruleMasks,
+          m => pc[m] >= 2 && pc[m] <= size - 2, rng);
+      }
+      if (solution === null) continue;
+      const honestPeople = [];
+      for (let i = 0; i < size; i++) if (!bit(solution, i)) honestPeople.push(i);
+      if (!honestPeople.length) continue;
+      // Prefer revealing someone the rule alone does not already
+      // settle as honest, so the reveal always adds information.
+      let orMask = 0;
+      for (let i = 0; i < ruleMasks.length && orMask !== (1 << size) - 1; i++) {
+        orMask |= ruleMasks[i];
+      }
+      const unforced = honestPeople.filter(i => bit(orMask, i) === 1);
+      const revealed = choice(rng, unforced.length ? unforced : honestPeople);
+
+      // Every assignment the rule and the reveal allow. Clues
+      // filter this list in place, so a single survivor is an
+      // exact unique solution, extremes included.
+      const assignments = new Uint32Array(ruleMasks.length);
+      let assignLen = 0;
+      for (let i = 0; i < ruleMasks.length; i++) {
+        if (!bit(ruleMasks[i], revealed)) assignments[assignLen++] = ruleMasks[i];
+      }
+
+      const factory = makeClueFactory(rng, ctx, solution);
+      const order = shuffle(rng, Array.from({ length: size }, (_, i) => i));
+      const altSpeakers = new Set(mode === "alt" ? shuffle(rng, order).slice(0, altTarget) : []);
+      const clues = new Array(size).fill(null);
+      const kindUsed = {};
+      const usedKeys = new Set();
+      let speakerPairUsed = 0;
+      let failed = false;
+
+      for (const speaker of order) {
+        const pool = factory.candidatePool(speaker, altSpeakers.has(speaker), 48);
+        // Score clues on a sample of the survivors; the full
+        // list is still filtered exactly by the chosen clue.
+        const sampleCount = Math.min(assignLen, 1200);
+        const sample = new Uint32Array(sampleCount);
+        if (assignLen <= sampleCount) {
+          sample.set(assignments.subarray(0, assignLen));
+        } else {
+          const step = assignLen / sampleCount;
+          const offset = rng() * step;
+          for (let i = 0; i < sampleCount; i++) {
+            sample[i] = assignments[Math.floor(offset + i * step)];
+          }
+        }
+        const scored = [];
+        for (const c of pool) {
+          if (usedKeys.has(c.key)) continue;
+          const isSpeakerPair = c.kind === "pair" && c.mentions.includes(speaker);
+          if (isSpeakerPair && speakerPairUsed >= 2) continue;
+          let remaining = 0;
+          for (let i = 0; i < sampleCount; i++) {
+            if (clueHolds(c, speaker, sample[i])) remaining++;
+          }
+          const eliminated = sampleCount - remaining;
+          const diversity = Math.pow(0.55, kindUsed[c.kind] || 0);
+          // Favour local clues: they are the ones a player can
+          // chain into forced deductions.
+          const locality = c.mentions.length <= 2 ? 1.3
+                         : c.mentions.length <= 4 ? 1.15
+                         : c.mentions.length <= 7 ? 1.05 : 1;
+          const selfBonus = c.mentions.includes(speaker) ? 1.08 : 1;
+          const score = eliminated * diversity * locality * selfBonus * (0.85 + rng() * 0.3);
+          scored.push({ c, score, isSpeakerPair });
+        }
+        if (!scored.length) { failed = true; break; }
+        scored.sort((x, y) => y.score - x.score);
+        const top = scored.slice(0, Math.min(6, scored.length));
+        let pick;
+        if (assignLen <= 1) {
+          top.sort((x, y) => (kindUsed[x.c.kind] || 0) - (kindUsed[y.c.kind] || 0));
+          pick = choice(rng, top.slice(0, Math.min(4, top.length)));
+        } else {
+          let totalScore = 0;
+          for (const t of top) totalScore += t.score + 1;
+          let r = rng() * totalScore;
+          pick = top[0];
+          for (const t of top) { r -= t.score + 1; if (r <= 0) { pick = t; break; } }
+        }
+        clues[speaker] = Object.assign({ speaker }, pick.c);
+        usedKeys.add(pick.c.key);
+        kindUsed[pick.c.kind] = (kindUsed[pick.c.kind] || 0) + 1;
+        if (pick.isSpeakerPair) speakerPairUsed++;
+        let w = 0;
+        for (let i = 0; i < assignLen; i++) {
+          if (clueHolds(pick.c, speaker, assignments[i])) assignments[w++] = assignments[i];
+        }
+        assignLen = w;
+        if (!assignLen) { failed = true; break; }
+      }
+      if (failed) continue;
+      if (assignLen !== 1 || assignments[0] !== solution) continue;
+
+      const puzzle = {
+        seed: String(seed), size, mode,
+        rows: ctx.rows, cols: ctx.cols,
+        names: ctx.names,
+        jobs: ctx.jobs.map(j => ctx.jobList[j].one),
+        jobList: ctx.jobList.map(j => j.one),
+        coords: ctx.names.map((_, i) => "ABCD"[ctx.colOf(i)] + (ctx.rowOf(i) + 1)),
+        rule: { id: rule.id, text: rule.text, test: rule.test, alt: !!rule.alt },
+        revealed, solutionMask: solution, clues,
+        altClueCount: clues.filter(c => c.alt).length,
+        _ruleMasks: ruleMasks,
+        _markerCache: new Map()
+      };
+      // Unique is not enough at this size: the whole board must
+      // be reachable by forced deductions from the reveal.
+      if (!hasProvablePath(puzzle)) continue;
+      return puzzle;
+    }
+    throw new Error("Could not generate a unique puzzle for seed " + seed);
+  }
+
+  function generate(seed, size, mode) {
+    // The old 21-person super hard board is now 18 people
+    // (3 columns x 6 rows); map it so old links still open.
+    if (size === 21) size = 18;
+    size = [9, 12, 15, 18, 20].includes(size) ? size : 12;
+    mode = mode === "alt" ? "alt" : "standard";
+    if (size >= 18) return generateLarge(seed, size, mode);
+    const rng = mulberry32(hashSeed(String(seed) + "|" + size + "|" + mode));
+    const altTarget = Math.ceil(size * 0.45);
+
+    for (let attempt = 0; attempt < 300; attempt++) {
+      const ctx = buildContext(rng, size);
+      let rule, solution, revealed, assignments;
+      if (mode === "alt") {
+        // Alternative mode always uses an alternative rule. The
+        // solution is constructed to satisfy that rule with a liar
+        // count between a third and a half of the board, while the
+        // assignments the clues must eliminate are every board the
+        // rule allows, so the uniqueness check matches the solver
+        // exactly and no rule-violating or non-unique puzzle is shown.
+        rule = pickRule(rng, makeAltRules(ctx));
+        const ruleMasks = [];
+        for (let m = 0; m < (1 << size); m++) if (rule.test(m)) ruleMasks.push(m);
+        if (!ruleMasks.length) continue;
+        let darkCount = 0;
+        for (let i = 0; i < size; i++) {
+          if (((ctx.rowOf(i) + 1) + (ctx.colOf(i) + 1)) % 2 === 0) darkCount++;
+        }
+        let candidates = ruleMasks.filter(m => {
+          const lc = popcount(m);
+          // The dark-squares rule also leaves at least one dark
+          // square honest, so the revealed person can be on one.
+          return lc >= size / 3 && lc <= Math.floor(size / 2) &&
+                 (rule.id !== "alt-dark-squares" || lc <= darkCount - 1);
+        });
+        if (!candidates.length) {
+          candidates = ruleMasks.filter(m => popcount(m) >= 2 && popcount(m) <= size - 2);
+        }
+        if (!candidates.length) continue;
+        solution = choice(rng, candidates);
+        const honestPeople = [];
+        for (let i = 0; i < size; i++) if (!bit(solution, i)) honestPeople.push(i);
+        if (!honestPeople.length) continue;
+        // Prefer revealing someone the rule alone does not already
+        // settle as honest (for example a light square under the
+        // dark-squares rule), so the reveal always adds information.
+        const unforced = honestPeople.filter(i => ruleMasks.some(m => bit(m, i) === 1));
+        revealed = choice(rng, unforced.length ? unforced : honestPeople);
+        assignments = ruleMasks.filter(m => bit(m, revealed) === 0);
+      } else {
+        rule = pickRule(rng, makeRules(rng, ctx));
+        // All assignments satisfying the rule, with a sane liar count.
+        const ruleMasks = [];
+        for (let m = 0; m < (1 << size); m++) {
+          const lc = popcount(m);
+          if (lc < 2 || lc > size - 2) continue;
+          if (rule.test(m)) ruleMasks.push(m);
+        }
+        if (!ruleMasks.length) continue;
+        solution = choice(rng, ruleMasks);
+        const honestPeople = [];
+        for (let i = 0; i < size; i++) if (!bit(solution, i)) honestPeople.push(i);
+        if (!honestPeople.length) continue;
+        revealed = choice(rng, honestPeople);
+        assignments = ruleMasks.filter(m => bit(m, revealed) === 0);
+      }
+
+      const factory = makeClueFactory(rng, ctx, solution);
+      const order = shuffle(rng, Array.from({ length: size }, (_, i) => i));
+      const altSpeakers = new Set(mode === "alt" ? shuffle(rng, order).slice(0, altTarget) : []);
+      const clues = new Array(size).fill(null);
+      const kindUsed = {};
+      const usedKeys = new Set();
+      let speakerPairUsed = 0;
+      let failed = false;
+
+      for (const speaker of order) {
+        const pool = factory.candidatePool(speaker, altSpeakers.has(speaker));
+        const scored = [];
+        for (const c of pool) {
+          if (usedKeys.has(c.key)) continue;
+          const isSpeakerPair = c.kind === "pair" && c.mentions.includes(speaker);
+          if (isSpeakerPair && speakerPairUsed >= 2) continue;
+          let remaining = 0;
+          for (const m of assignments) if (clueHolds(c, speaker, m)) remaining++;
+          const eliminated = assignments.length - remaining;
+          const diversity = Math.pow(0.55, kindUsed[c.kind] || 0);
+          const score = eliminated * diversity * (0.85 + rng() * 0.3);
+          scored.push({ c, remaining, score, isSpeakerPair });
+        }
+        if (!scored.length) { failed = true; break; }
+        scored.sort((x, y) => y.score - x.score);
+        const top = scored.slice(0, Math.min(6, scored.length));
+        let pick;
+        if (assignments.length <= 1) {
+          // Already unique: prefer a fresh clue kind for variety.
+          top.sort((x, y) => (kindUsed[x.c.kind] || 0) - (kindUsed[y.c.kind] || 0));
+          pick = choice(rng, top.slice(0, Math.min(4, top.length)));
+        } else {
+          let totalScore = 0;
+          for (const t of top) totalScore += t.score + 1;
+          let r = rng() * totalScore;
+          pick = top[0];
+          for (const t of top) { r -= t.score + 1; if (r <= 0) { pick = t; break; } }
+        }
+        clues[speaker] = Object.assign({ speaker }, pick.c);
+        usedKeys.add(pick.c.key);
+        kindUsed[pick.c.kind] = (kindUsed[pick.c.kind] || 0) + 1;
+        if (pick.isSpeakerPair) speakerPairUsed++;
+        assignments = assignments.filter(m => clueHolds(pick.c, speaker, m));
+        if (!assignments.length) { failed = true; break; }
+      }
+      if (failed) continue;
+      if (assignments.length !== 1 || assignments[0] !== solution) continue;
+
+      const puzzle = {
+        seed: String(seed), size, mode,
+        rows: ctx.rows, cols: ctx.cols,
+        names: ctx.names,
+        jobs: ctx.jobs.map(j => ctx.jobList[j].one),
+        jobList: ctx.jobList.map(j => j.one),
+        coords: ctx.names.map((_, i) => "ABCD"[ctx.colOf(i)] + (ctx.rowOf(i) + 1)),
+        rule: { id: rule.id, text: rule.text, test: rule.test, alt: !!rule.alt },
+        revealed, solutionMask: solution, clues,
+        altClueCount: clues.filter(c => c.alt).length
+      };
+      return puzzle;
+    }
+    throw new Error("Could not generate a unique puzzle for seed " + seed);
+  }
+
+  function countSolutions(puzzle) {
+    let count = 0;
+    const masks = puzzle._ruleMasks || null;
+    const total = masks ? masks.length : (1 << puzzle.size);
+    for (let k = 0; k < total; k++) {
+      const m = masks ? masks[k] : k;
+      if (!masks && !puzzle.rule.test(m)) continue;
+      if (bit(m, puzzle.revealed) !== 0) continue;
+      let ok = true;
+      for (let s = 0; s < puzzle.size; s++) {
+        if (!clueHolds(puzzle.clues[s], s, m)) { ok = false; break; }
+      }
+      if (ok) count++;
+    }
+    return count;
+  }
+
+  /* Markers, as in the original: an unmarked person gets a marker
+     when their own clue, together with the rule and the marks made
+     so far, settles which side they are on. This is deliberately
+     narrower than "forced by the unique solution" — other people's
+     clues are not used. known[i]: -1 unknown, 0 honest, 1 liar. */
+  function findMarkers(puzzle, known) {
+    const size = puzzle.size;
+    // Marker results are cached per set of marks: selecting
+    // people re-renders the board without changing the marks,
+    // and at super hard size the base list can be large.
+    let knownMask = 0, knownBits = 0;
+    for (let i = 0; i < size; i++) {
+      if (known[i] !== -1) {
+        knownMask |= 1 << i;
+        if (known[i] === 1) knownBits |= 1 << i;
+      }
+    }
+    if (!puzzle._markerCache) puzzle._markerCache = new Map();
+    const cacheKey = knownMask + ":" + knownBits;
+    if (puzzle._markerCache.has(cacheKey)) {
+      return puzzle._markerCache.get(cacheKey).slice();
+    }
+    let markers;
+    if (size >= 18) {
+      markers = findMarkersLarge(puzzle, known, knownMask, knownBits);
+    } else {
+      const base = [];
+      for (let m = 0; m < (1 << size); m++) {
+        if (!puzzle.rule.test(m)) continue;
+        if ((m & knownMask) !== knownBits) continue;
+        base.push(m);
+      }
+      markers = [];
+      if (base.length) {
+        for (let i = 0; i < size; i++) {
+          if (known[i] !== -1) continue;
+          const masks = base.filter(m => clueHolds(puzzle.clues[i], i, m));
+          if (masks.length && masks.every(m => bit(m, i) === bit(masks[0], i))) markers.push(i);
+        }
+      }
+    }
+    puzzle._markerCache.set(cacheKey, markers.slice());
+    return markers;
+  }
+
+  function findMarkersLarge(puzzle, known, knownMask, knownBits) {
+    const size = puzzle.size;
+    let ruleMasks = puzzle._ruleMasks;
+    if (!ruleMasks) {
+      const buf = new Uint32Array(1 << size);
+      let c = 0;
+      for (let m = 0; m < (1 << size); m++) if (puzzle.rule.test(m)) buf[c++] = m;
+      ruleMasks = buf.slice(0, c);
+      puzzle._ruleMasks = ruleMasks;
+    }
+    const base = new Uint32Array(ruleMasks.length);
+    let baseLen = 0;
+    for (let i = 0; i < ruleMasks.length; i++) {
+      if ((ruleMasks[i] & knownMask) === knownBits) base[baseLen++] = ruleMasks[i];
+    }
+    const markers = [];
+    if (!baseLen) return markers;
+    const chunkSize = Math.max(1, Math.ceil(baseLen / 64));
+    for (let i = 0; i < size; i++) {
+      if (known[i] !== -1) continue;
+      // A marker when the person's own clue, with the rule and
+      // the marks so far, allows only one side for them. Scan
+      // in interleaved chunks and stop once both sides appear.
+      let seenHonest = false, seenLiar = false;
+      for (let k = 0; k < 64 * chunkSize && !(seenHonest && seenLiar); k++) {
+        const index = (k & 63) * chunkSize + (k >> 6);
+        if (index >= baseLen) continue;
+        const m = base[index];
+        if (!clueHolds(puzzle.clues[i], i, m)) continue;
+        if (bit(m, i)) seenLiar = true; else seenHonest = true;
+      }
+      if (seenHonest !== seenLiar) markers.push(i);
+    }
+    return markers;
+  }
+
+  /* ---------- scoring (pure, testable) ----------
+     Each person's FIRST attempt on a puzzle is permanent: a
+     Completed finish (zero mistakes) with its recorded time, or
+     a mistaken/given-up attempt, which can never count as clean
+     or as a win for that puzzle. Replays never change it. */
+  function fmtClock(seconds) {
+    if (typeof seconds !== "number" || !isFinite(seconds)) return "—";
+    const s = Math.max(0, Math.round(seconds));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+  // Race time is simply the recorded time. Older stored records may
+  // carry hint fields or an effectiveTime with a hint penalty baked
+  // in; both are ignored in favour of the raw recorded time.
+  function effectiveOf(attempt) {
+    if (!attempt) return null;
+    if (typeof attempt.time === "number") return attempt.time;
+    if (typeof attempt.effectiveTime === "number") return attempt.effectiveTime;
+    return null;
+  }
+  const SCORE_PLAYERS = ["calvin", "cheryl", "tyler"];
+  const SCORE_NAMES = { calvin: "Calvin", cheryl: "Cheryl", tyler: "Tyler" };
+  /* Three-player result from first attempts. A puzzle counts as
+     a WIN for a player as soon as they complete it with no
+     mistakes and nobody has a faster clean time on it yet: a
+     lone clean finish wins straight away, equal fastest clean
+     times each win, and a later faster clean finish takes the
+     win over. Completed is tallied separately and a
+     win counts in both Wins and Completed. Mistaken or given-up attempts
+     are not tallied anywhere. */
+  function puzzleResult(entry) {
+    const attempts = {};
+    const per = {};
+    for (const p of SCORE_PLAYERS) {
+      attempts[p] = entry && entry[p] ? entry[p].firstAttempt || null : null;
+      per[p] = { outcome: "none", label: "no clean finish yet" };
+    }
+    const clean = SCORE_PLAYERS.filter(p => attempts[p] && attempts[p].outcome === "clean");
+    if (!clean.length) {
+      return { state: "unscored", winner: null, winners: [],
+               text: "No clean finish yet", perPlayer: per };
+    }
+    const best = Math.min.apply(null, clean.map(p => effectiveOf(attempts[p])));
+    const winners = clean.filter(p => effectiveOf(attempts[p]) === best);
+    for (const p of SCORE_PLAYERS) {
+      if (winners.includes(p)) {
+        per[p] = { outcome: "win", label: "win — fastest clean in " + fmtClock(best) };
+      } else if (clean.includes(p)) {
+        per[p] = { outcome: "clean",
+                   label: "clean in " + fmtClock(effectiveOf(attempts[p])) };
+      } else if (attempts[p]) {
+        per[p] = { outcome: "none", label: "no clean finish" };
+      }
+    }
+    const others = clean.filter(p => !winners.includes(p));
+    const text = winners.map(p => SCORE_NAMES[p]).join(" and ") +
+      (winners.length > 1 ? " hold the win" : " holds the win") +
+      " — clean in " + fmtClock(best) +
+      (others.length
+        ? " · " + others.map(p => SCORE_NAMES[p] + " clean in " +
+            fmtClock(effectiveOf(attempts[p]))).join(" · ")
+        : "");
+    return { state: "decided",
+             winner: winners.length === 1 ? winners[0] : null,
+             winners, text, perPlayer: per };
+  }
+  function scoreboard(entries) {
+    const counts = {};
+    for (const p of SCORE_PLAYERS) counts[p] = { wins: 0, clean: 0 };
+    for (const entry of entries || []) {
+      if (!entry) continue;
+      const result = puzzleResult(entry);
+      for (const p of SCORE_PLAYERS) {
+        const outcome = result.perPlayer[p].outcome;
+        // A win is also a Completed finish: it counts in both.
+        if (outcome === "win") { counts[p].wins++; counts[p].clean++; }
+        else if (outcome === "clean") counts[p].clean++;
+      }
+    }
+    return counts;
+  }
+
+  return { generate, countSolutions, findMarkers, hasProvablePath, autoSizeForDate, hashSeed,
+           puzzleResult, scoreboard, effectiveOf, version: 1 };
+})();
+if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
+
+/* =====================================================================
+   Page, gameplay, done-tracking and shared sync.
+   ===================================================================== */
+(function () {
+  if (typeof document === "undefined") return;
+  const $ = id => document.getElementById(id);
+  const PLAYERS = ["calvin", "cheryl", "tyler"];
+  const BOARD_SIZES = [9, 12, 15, 18, 20];
+  const PLAYER_LABEL = { calvin: "Calvin", cheryl: "Cheryl", tyler: "Tyler" };
+  const LS_DONE = "whos-fibbing:v1:done";
+  const LS_PLAYER = "whos-fibbing:v1:player";
+
+  /* ---------- done records: local storage + merge ---------- */
+  // Scores were reset on 29 Dec 2026. Records only count if they
+  // carry this resetId, so old local saves, old shared data and old
+  // backups cannot bring the pre-reset scores back.
+  const RESET_ID = "2026-12-29-reset";
+  function emptyStore() { return { version: 2, resetId: RESET_ID, puzzles: {} }; }
+  function isCurrentStore(data) {
+    return !!data && typeof data === "object" && data.resetId === RESET_ID &&
+      !!data.puzzles && typeof data.puzzles === "object";
+  }
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem(LS_DONE);
+      if (!raw) return emptyStore();
+      const parsed = JSON.parse(raw);
+      if (isCurrentStore(parsed)) {
+        return { version: 2, resetId: RESET_ID, puzzles: parsed.puzzles };
+      }
+      // Old-format local records are from before the reset: drop them.
+    } catch (e) { /* fall through */ }
+    return emptyStore();
+  }
+  function saveLocal() {
+    try { localStorage.setItem(LS_DONE, JSON.stringify(store)); } catch (e) { /* storage unavailable */ }
+  }
+  let store = loadLocal();
+  saveLocal(); // overwrite any pre-reset local records straight away
+
+  function betterRecord(a, b) {
+    // Merges two per-person records (either may be null): best replay
+    // result wins for done/bestTime, but the FIRST scored attempt is
+    // permanent — the earliest one always survives a merge.
+    if (!a) return b || null;
+    if (!b) return a;
+    const timed = r => r && typeof r.bestTime === "number";
+    let winner;
+    if (timed(a) && timed(b)) {
+      if (a.bestTime !== b.bestTime) winner = a.bestTime < b.bestTime ? a : b;
+      else if ((a.mistakes || 0) !== (b.mistakes || 0)) winner = (a.mistakes || 0) < (b.mistakes || 0) ? a : b;
+      else winner = a;
+    } else if (timed(a)) winner = a;
+    else if (timed(b)) winner = b;
+    else winner = a.done ? a : b;
+    const merged = Object.assign({}, winner);
+    merged.done = !!(a.done || b.done);
+    const attempts = [a.firstAttempt, b.firstAttempt].filter(Boolean)
+      .sort((x, y) => String(x.completedAt || "").localeCompare(String(y.completedAt || "")));
+    if (attempts.length) merged.firstAttempt = attempts[0];
+    else delete merged.firstAttempt;
+    const times = [a.completedAt, b.completedAt].filter(Boolean).sort();
+    const lasts = [a.lastCompletedAt, b.lastCompletedAt, a.completedAt, b.completedAt].filter(Boolean).sort();
+    if (times.length) merged.completedAt = times[0];
+    if (lasts.length) merged.lastCompletedAt = lasts[lasts.length - 1];
+    return merged;
+  }
+  function clearedRecord(rec) {
+    // Removing a done tick never erases a scored attempt.
+    if (rec && rec.firstAttempt) {
+      return { done: false, bestTime: null, mistakes: null,
+               completedAt: rec.completedAt || null, lastCompletedAt: rec.lastCompletedAt || null,
+               firstAttempt: rec.firstAttempt };
+    }
+    return null;
+  }
+  function mergeStores(target, source) {
+    // Anything without the current resetId predates the score reset.
+    if (!isCurrentStore(source)) return target;
+    for (const key of Object.keys(source.puzzles)) {
+      const incoming = source.puzzles[key];
+      if (!incoming || typeof incoming !== "object" || !incoming.identity) continue;
+      const existing = target.puzzles[key] || { identity: incoming.identity, calvin: null, cheryl: null, tyler: null };
+      existing.identity = incoming.identity;
+      for (const p of PLAYERS) {
+        const rec = incoming[p];
+        if (rec && (rec.done || rec.firstAttempt)) existing[p] = betterRecord(existing[p], rec);
+        else if (rec === null && incoming[p + "ClearedAt"]) {
+          // An explicit untick newer than our record clears the tick,
+          // but never a scored attempt.
+          const ours = existing[p];
+          const ourTime = ours ? (ours.lastCompletedAt || ours.completedAt || "") : "";
+          if (!ours || incoming[p + "ClearedAt"] > ourTime) {
+            existing[p] = clearedRecord(ours);
+            existing[p + "ClearedAt"] = incoming[p + "ClearedAt"];
+          }
+        }
+        if (incoming[p + "ClearedAt"] && (!existing[p + "ClearedAt"] || incoming[p + "ClearedAt"] > existing[p + "ClearedAt"])) {
+          existing[p + "ClearedAt"] = incoming[p + "ClearedAt"];
+        }
+      }
+      target.puzzles[key] = existing;
+    }
+    return target;
+  }
+
+  /* ---------- shared sync (jsonstorage bin) ---------- */
+  let syncState = BIN_URL ? "idle" : "unconfigured";
+  let lastSyncAction = "load";
+  // Success is just the tiny dot/label in the sticky header; a
+  // failure also shows the prominent warning bar with Retry.
+  function setSyncState(state) {
+    syncState = state;
+    const labels = { idle: "Sync…", syncing: "Syncing…", synced: "Synced",
+                     failed: "Sync failed", unconfigured: "This device only" };
+    const indicator = $("sync-indicator");
+    indicator.dataset.state = state;
+    $("sync-label").textContent = labels[state] || state;
+    indicator.setAttribute("aria-label", "Sync status: " + (labels[state] || state).toLowerCase());
+    $("sync-warning").classList.toggle("show", state === "failed");
+  }
+  async function fetchShared() {
+    const res = await fetch(BIN_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!data || typeof data !== "object" || typeof data.puzzles !== "object" || data.puzzles === null) {
+      throw new Error("Unexpected shared data shape");
+    }
+    return data;
+  }
+  async function putShared(data) {
+    const res = await fetch(BIN_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Bin-Key": BIN_KEY },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+  }
+  async function syncLoad() {
+    lastSyncAction = "load";
+    if (!BIN_URL) { setSyncState("unconfigured"); return; }
+    setSyncState("syncing");
+    try {
+      const remote = await fetchShared();
+      mergeStores(store, remote);
+      saveLocal();
+      setSyncState("synced");
+      renderProgress(); renderDoneBadges();
+    } catch (e) {
+      setSyncState("failed");
+    }
+  }
+  async function syncWrite() {
+    saveLocal();
+    lastSyncAction = "write";
+    if (!BIN_URL) { setSyncState("unconfigured"); return; }
+    setSyncState("syncing");
+    try {
+      // Re-read, merge, then write, so neither person's tick overwrites the other's.
+      const remote = await fetchShared();
+      mergeStores(store, remote);
+      await putShared(store);
+      saveLocal();
+      setSyncState("synced");
+      renderProgress(); renderDoneBadges();
+    } catch (e) {
+      setSyncState("failed");
+    }
+  }
+
+  /* ---------- identity ---------- */
+  function identityKey(id) { return id.type + ":" + id.value + "|" + id.size + "|" + id.mode; }
+  function generationSeed(id) { return id.type + ":" + id.value; }
+  function identityTitle(id) {
+    if (id.type === "date") {
+      const parts = id.value.split("-").map(Number);
+      const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+      return d.toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    }
+    return "Seed: " + id.value;
+  }
+  function modeLabel(mode) { return mode === "alt" ? "Alternative mode" : "Standard clues"; }
+  function modeShort(mode) { return mode === "alt" ? "Alternative" : "Standard"; }
+  function shortIdentity(id) {
+    if (id.type === "date") {
+      if (id.value === todayStr()) return "Today";
+      const parts = id.value.split("-").map(Number);
+      const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+      return d.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    }
+    return "Seed: " + id.value;
+  }
+  function puzzleSummary(id) {
+    return shortIdentity(id) + " · " + modeShort(id.mode) + " · " + id.size + " people";
+  }
+  function queryFor(id) {
+    return "?" + id.type + "=" + encodeURIComponent(id.value) + "&size=" + id.size + "&mode=" + id.mode;
+  }
+  function todayStr() {
+    const d = new Date();
+    const pad = x => String(x).padStart(2, "0");
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function fmtTime(seconds) {
+    if (typeof seconds !== "number" || !isFinite(seconds)) return "—";
+    const s = Math.max(0, Math.round(seconds));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  /* ---------- game state ---------- */
+  let identity = null;
+  let puzzle = null;
+  let marks = [];        // -1 unknown, 0 honest, 1 liar (correct marks only)
+  let selected = 0;
+  let mistakes = 0;
+  let startAt = null, finalSeconds = null, finished = false;
+  let player = "calvin";
+  try {
+    const saved = localStorage.getItem(LS_PLAYER);
+    if (PLAYERS.includes(saved)) player = saved;
+  } catch (e) { /* ignore */ }
+
+  function elapsedSeconds() {
+    if (finalSeconds !== null) return finalSeconds;
+    if (!startAt) return 0;
+    return (Date.now() - startAt) / 1000;
+  }
+  function ensureTimerStarted() {
+    if (!startAt && !finished) startAt = Date.now();
+  }
+  setInterval(() => { $("stat-time").textContent = fmtTime(elapsedSeconds()); }, 250);
+
+
+  /* ---------- job icons and statement highlighting ---------- */
+  const JOB_ICON_PATHS = {
+    clerk: '<rect x="6" y="4.5" width="12" height="16.5" rx="2"/><rect x="9" y="2.5" width="6" height="4" rx="1"/><path d="M9.5 11.5h5M9.5 15.5h5"/>',
+    coder: '<path d="M8 6.5L3.5 12 8 17.5"/><path d="M16 6.5l4.5 5.5L16 17.5"/><path d="M13.4 4.5l-2.8 15"/>',
+    cook: '<path d="M7 20.5v-6.3A4.6 4.6 0 0 1 6.1 6.4 5.1 5.1 0 0 1 12 3.8a5.1 5.1 0 0 1 5.9 2.6A4.6 4.6 0 0 1 17 14.2v6.3"/><path d="M7 16.8h10M7 20.5h10"/>',
+    farmer: '<path d="M12 21v-7.5"/><path d="M12 13.5c0-3.6-2.6-5.7-6.8-5.7 0 4.2 2.1 6.2 6.8 5.7z"/><path d="M12 10.5c0-3.6 2.6-5.7 6.8-5.7 0 4.2-2.1 6.2-6.8 5.7z"/><path d="M4.5 21h15"/>',
+    guard: '<path d="M12 3l7 2.6V11c0 4.8-3 8.2-7 10-4-1.8-7-5.2-7-10V5.6z"/>',
+    judge: '<g transform="rotate(45 9.5 8)"><rect x="4.5" y="5.4" width="10" height="5.2" rx="1.2"/></g><path d="M12.6 12.6L19 19"/><path d="M3 21h9.5"/>',
+    nurse: '<path d="M6 4v4.5a4 4 0 0 0 8 0V4"/><circle cx="6" cy="3" r="1.3"/><circle cx="14" cy="3" r="1.3"/><path d="M10 12.5V15a5 5 0 0 0 5 5h1.2"/><circle cx="19" cy="17.8" r="2.4"/>',
+    pilot: '<path d="M12 2.5c1.2 0 2 1.6 2 3.8v3.2l6.5 4.2v2.6L14 13.6v3.9l2.2 1.8v2.2L12 20l-4.2 1.5v-2.2L10 17.5v-3.9L3.5 16.3v-2.6L10 9.5V6.3c0-2.2.8-3.8 2-3.8z"/>',
+    singer: '<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M9.6 6.2h4.8M9.6 9.6h4.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M8.5 21h7"/>'
+  };
+  function jobIcon(job) {
+    return '<span class="job-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" ' +
+      'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+      (JOB_ICON_PATHS[job] || "") + "</svg></span>";
+  }
+  const JOB_PLURAL = { clerk: "clerks", coder: "coders", cook: "cooks", farmer: "farmers",
+    guard: "guards", judge: "judges", nurse: "nurses", pilot: "pilots", singer: "singers" };
+  function escapeHtml(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  // Original highlighting: "honest" bold blue, "liar(s)" bold red,
+  // referred-to names and jobs bold black.
+  function highlight(text) {
+    const jobs = puzzle ? puzzle.jobList.flatMap(j => [j, JOB_PLURAL[j]]) : [];
+    const names = puzzle ? puzzle.names : [];
+    const words = ["honest", "liars", "liar"].concat(names, jobs)
+      .sort((a, b) => b.length - a.length);
+    const re = new RegExp("\\b(" + words.join("|") + ")\\b", "gi");
+    return escapeHtml(text).replace(re, match => {
+      const lower = match.toLowerCase();
+      if (lower === "honest") return '<span class="kw-honest">' + match + "</span>";
+      if (lower === "liar" || lower === "liars") return '<span class="kw-liar">' + match + "</span>";
+      return "<strong>" + match + "</strong>";
+    });
+  }
+  const LS_MARKERS = "whos-fibbing:v2:markers";
+  let markersOn = false;
+  try { markersOn = localStorage.getItem(LS_MARKERS) === "on"; } catch (e) { /* ignore */ }
+  $("markers-toggle").setAttribute("aria-pressed", String(markersOn));
+
+  function loadPuzzle(id) {
+    // Old 21-person links and records open as the 18-person
+    // super hard board instead of breaking.
+    if (id.size === 21) id = Object.assign({}, id, { size: 18 });
+    identity = id;
+    puzzle = HearsayCore.generate(generationSeed(id), id.size, id.mode);
+    marks = new Array(puzzle.size).fill(-1);
+    marks[puzzle.revealed] = 0;
+    selected = puzzle.revealed;
+    mistakes = 0;
+    startAt = null; finalSeconds = null; finished = false;
+    $("mode-standard").setAttribute("aria-pressed", String(id.mode === "standard"));
+    $("mode-alt").setAttribute("aria-pressed", String(id.mode === "alt"));
+    $("mode-note").textContent = id.mode === "alt"
+      ? "Alternative mode: an alternative rule (mirror symmetry, connected liars, dotted squares and more) plus knight's moves, conditionals, mirrors and majorities mixed with standard clues. Dotted squares have a small dark dot in the top-right corner; people a statement mentions get a pale sage backdrop."
+      : "Standard clues: neighbours, rows, columns, jobs, directions and comparisons.";
+    if (id.type === "date") $("date-input").value = id.value;
+    else $("seed-input").value = id.value;
+    setMessage("", "");
+    $("win-box").className = "win";
+    $("win-box").textContent = "";
+    renderAll();
+  }
+
+  function renderAll() {
+    $("identity-title").textContent = puzzleSummary(identity);
+    $("identity-sub").textContent = identityTitle(identity) + " · " +
+      puzzle.cols + "×" + puzzle.rows;
+    $("options-summary").textContent = "Puzzle options · " + puzzleSummary(identity);
+    $("rule-text").innerHTML = highlight(puzzle.rule.text);
+    renderBoard(); renderPanel(); renderStats(); renderDoneBadges(); renderProgress();
+  }
+  function renderStats() {
+    $("stat-time").textContent = fmtTime(elapsedSeconds());
+  }
+  function isSettled(i) {
+    if (marks[i] === -1) return false;
+    return puzzle.clues[i].mentions.every(m => marks[m] !== -1);
+  }
+  function renderBoard() {
+    const board = $("board");
+    board.style.gridTemplateColumns = "repeat(" + puzzle.cols + ", 1fr)";
+    board.classList.toggle("cols-4", puzzle.cols === 4);
+    const colHeads = $("col-heads");
+    colHeads.style.gridTemplateColumns = "repeat(" + puzzle.cols + ", 1fr)";
+    colHeads.classList.toggle("cols-4", puzzle.cols === 4);
+    colHeads.innerHTML = "";
+    for (let c = 0; c < puzzle.cols; c++) {
+      const span = document.createElement("span");
+      span.textContent = "ABCD"[c];
+      colHeads.appendChild(span);
+    }
+    const rowHeads = $("row-heads");
+    rowHeads.style.gridTemplateRows = "repeat(" + puzzle.rows + ", 1fr)";
+    rowHeads.innerHTML = "";
+    for (let r = 0; r < puzzle.rows; r++) {
+      const span = document.createElement("span");
+      span.textContent = String(r + 1);
+      rowHeads.appendChild(span);
+    }
+    board.innerHTML = "";
+    const mentioned = new Set(puzzle.clues[selected].mentions);
+    const markerSet = new Set(markersOn && !finished
+      ? HearsayCore.findMarkers(puzzle, marks) : []);
+    for (let i = 0; i < puzzle.size; i++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "person";
+      btn.dataset.index = String(i);
+      const r = Math.floor(i / puzzle.cols), c = i % puzzle.cols;
+      if (identity.mode === "alt" && ((r + 1) + (c + 1)) % 2 === 0) btn.classList.add("dotted-square");
+      if (i === selected) btn.classList.add("selected");
+      if (mentioned.has(i) && i !== selected) btn.classList.add("mentioned");
+      if (marks[i] === 0) btn.classList.add("is-honest");
+      if (marks[i] === 1) btn.classList.add("is-liar");
+      if (isSettled(i)) btn.classList.add("settled");
+      const badge = marks[i] === 0 ? "Honest" : marks[i] === 1 ? "Liar" : "";
+      btn.innerHTML = jobIcon(puzzle.jobs[i]) +
+        '<span class="name"></span><span class="job"></span><span class="badge"></span>' +
+        (markerSet.has(i) ? '<span class="marker-dot" aria-hidden="true">!</span>' : "");
+      btn.querySelector(".name").textContent = puzzle.names[i];
+      btn.querySelector(".job").textContent = puzzle.jobs[i];
+      btn.querySelector(".badge").textContent = badge;
+      btn.setAttribute("aria-label", puzzle.names[i] + ", " + puzzle.jobs[i] + ", " + puzzle.coords[i] +
+        (i === puzzle.revealed ? ", revealed honest" :
+         marks[i] === 0 ? ", marked honest" : marks[i] === 1 ? ", marked liar" : ", unmarked") +
+        (markerSet.has(i) ? ", marker: can be worked out from their own statement" : ""));
+      btn.addEventListener("click", () => {
+        ensureTimerStarted();
+        if (i !== selected && messagePerson !== i) setMessage("", "");
+        selected = i; renderBoard(); renderPanel();
+      });
+      board.appendChild(btn);
+    }
+  }
+  function renderPanel() {
+    const i = selected;
+    $("panel-who").innerHTML = jobIcon(puzzle.jobs[i]) +
+      '<span class="who-name"></span><span class="sub"></span>';
+    $("panel-who").querySelector(".who-name").textContent = puzzle.names[i];
+    $("panel-who").querySelector(".sub").textContent = puzzle.jobs[i] + " · " + puzzle.coords[i] +
+      (i === puzzle.revealed ? " · revealed honest" : "");
+    $("panel-statement").innerHTML = "“" + highlight(puzzle.clues[i].text) + "”";
+    const truth = $("truth-line");
+    if (marks[i] === 0) {
+      truth.className = "truth show honest";
+      truth.innerHTML = "<b>Honest — statement is true</b>" + highlight(puzzle.clues[i].text);
+    } else if (marks[i] === 1) {
+      truth.className = "truth show liar";
+      truth.innerHTML = "<b>Liar — the truth is</b>" + highlight(puzzle.clues[i].neg);
+    } else {
+      truth.className = "truth";
+      truth.textContent = "";
+    }
+    const canMark = marks[i] === -1 && !finished;
+    $("mark-honest").disabled = !canMark;
+    $("mark-liar").disabled = !canMark;
+    // Phone action bar mirrors the panel so the statement and the
+    // Honest/Liar buttons stay reachable on tall boards.
+    $("bar-who").innerHTML = '<span class="bar-name"></span> <span class="sub"></span>';
+    $("bar-who").querySelector(".bar-name").textContent = puzzle.names[i];
+    $("bar-who").querySelector(".sub").textContent = puzzle.jobs[i] + " · " + puzzle.coords[i] +
+      (i === puzzle.revealed ? " · revealed honest" : "");
+    $("bar-statement").innerHTML = "“" + highlight(puzzle.clues[i].text) + "”";
+    const barTruth = $("bar-truth");
+    barTruth.className = "bar-truth" + (marks[i] === 1 ? " show liar" : "");
+    barTruth.innerHTML = marks[i] === 1 ? truth.innerHTML : "";
+    $("mark-honest-bar").disabled = !canMark;
+    $("mark-liar-bar").disabled = !canMark;
+  }
+  // The message line describes one person (a mark result, a mistake
+  // or nobody in particular. Changing the selection to a
+  // different person clears it, so it never appears to describe the
+  // newly selected person.
+  let messagePerson = -1;
+  function setMessage(text, kind, person) {
+    const el = $("message");
+    el.textContent = text;
+    el.className = "message" + (kind ? " " + kind : "");
+    const bar = $("bar-message");
+    bar.textContent = text;
+    bar.className = "bar-message" + (text ? " show" : "") + (kind ? " " + kind : "");
+    messagePerson = typeof person === "number" ? person : -1;
+  }
+
+  /* ---------- gameplay actions ---------- */
+  function recordNotCleanIfUnscored(reason) {
+    // First mistake or give-up on a puzzle with no first attempt
+    // yet is permanent: that attempt can never count as a clean
+    // completion or a win. Returns true if recorded.
+    const key = identityKey(identity);
+    const entry = store.puzzles[key] || { identity: Object.assign({}, identity), calvin: null, cheryl: null, tyler: null };
+    entry.identity = Object.assign({}, identity);
+    const existing = entry[player];
+    if (existing && existing.firstAttempt) return false;
+    const now = new Date().toISOString();
+    entry[player] = Object.assign({}, existing || {}, {
+      done: !!(existing && existing.done),
+      firstAttempt: {
+        outcome: "not-clean", reason,
+        time: Math.round(elapsedSeconds()), mistakes,
+        effectiveTime: null, completedAt: now
+      }
+    });
+    store.puzzles[key] = entry;
+    saveLocal();
+    renderDoneBadges(); renderProgress();
+    syncWrite();
+    return true;
+  }
+  function markSelected(kind) {
+    if (finished || marks[selected] !== -1) return;
+    ensureTimerStarted();
+    const truth = (puzzle.solutionMask >>> selected) & 1;
+    if (kind !== truth) {
+      mistakes++;
+      renderStats();
+      const recordedNotClean = recordNotCleanIfUnscored("mistake");
+      setMessage("Mistake — " + puzzle.names[selected] + " is not " +
+        (kind === 0 ? "honest" : "a liar") + ". " +
+        (recordedNotClean
+          ? "This attempt cannot count towards Wins or Completed for " +
+            PLAYER_LABEL[player] + " on this puzzle. You can keep playing to finish it for the done tick."
+          : "Your first attempt at this puzzle already stands, so your Wins and Completed tallies do not change."),
+        "bad", selected);
+      const card = $("board").children[selected];
+      if (card) {
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+      }
+      return;
+    }
+    marks[selected] = kind;
+    setMessage(kind === 0
+      ? puzzle.names[selected] + " is honest, so their statement is true."
+      : puzzle.names[selected] + " is a liar — read the flipped truth below their statement.", "good", selected);
+    renderBoard(); renderPanel(); renderStats();
+    if (marks.every(m => m !== -1)) onWin();
+  }
+
+  function onWin() {
+    finished = true;
+    finalSeconds = elapsedSeconds();
+    renderStats(); renderPanel();
+    const rec = recordCompletion();
+    const entry = currentEntry();
+    const result = HearsayCore.puzzleResult(entry);
+    const win = $("win-box");
+    win.className = "win show";
+    win.textContent = "Case closed, " + PLAYER_LABEL[player] + "! " + identityTitle(identity) +
+      " · " + puzzle.size + " people · " + modeLabel(identity.mode) + " — " +
+      fmtTime(finalSeconds) + ", " +
+      mistakes + (mistakes === 1 ? " mistake" : " mistakes") +
+      ". Ticked off for " + PLAYER_LABEL[player] + ". " +
+      result.text + "." +
+      (rec && typeof rec.bestTime === "number" ? " Best time for this puzzle: " + fmtTime(rec.bestTime) + "." : "");
+    renderDoneBadges(); renderProgress();
+    syncWrite();
+  }
+
+  function recordCompletion() {
+    const key = identityKey(identity);
+    const entry = store.puzzles[key] || { identity: Object.assign({}, identity), calvin: null, cheryl: null, tyler: null };
+    entry.identity = Object.assign({}, identity);
+    const now = new Date().toISOString();
+    const rawTime = Math.round(finalSeconds);
+    const fresh = {
+      done: true,
+      bestTime: rawTime,
+      mistakes,
+      completedAt: now, lastCompletedAt: now
+    };
+    const existing = entry[player];
+    if (!existing || !existing.firstAttempt) {
+      // First attempt: clean only with zero mistakes.
+      fresh.firstAttempt = mistakes === 0
+        ? { outcome: "clean", reason: null, time: rawTime, mistakes,
+            effectiveTime: rawTime, completedAt: now }
+        : { outcome: "not-clean", reason: "mistake", time: rawTime, mistakes,
+            effectiveTime: null, completedAt: now };
+    }
+    entry[player] = betterRecord(existing, fresh);
+    delete entry[player + "ClearedAt"];
+    store.puzzles[key] = entry;
+    saveLocal();
+    return entry[player];
+  }
+
+  function currentEntry() {
+    return store.puzzles[identityKey(identity)] || null;
+  }
+  function recordSummary(rec) {
+    const parts = [];
+    if (rec && rec.done) {
+      parts.push(typeof rec.bestTime === "number"
+        ? "done ✓ best " + fmtTime(rec.bestTime)
+        : "done ✓");
+    } else {
+      parts.push("not done yet");
+    }
+    if (rec && rec.firstAttempt && rec.firstAttempt.outcome === "clean") {
+      const eff = HearsayCore.effectiveOf(rec.firstAttempt);
+      parts.push("clean in " + fmtTime(eff));
+    }
+    return parts.join(" · ");
+  }
+  function personStatus(entry, p) {
+    const rec = entry ? entry[p] : null;
+    const result = HearsayCore.puzzleResult(entry);
+    const outcome = result.perPlayer[p].outcome;
+    if (outcome === "win") {
+      return "win — fastest clean in " + fmtTime(HearsayCore.effectiveOf(rec.firstAttempt));
+    }
+    if (outcome === "clean") {
+      return "clean in " + fmtTime(HearsayCore.effectiveOf(rec.firstAttempt));
+    }
+    if (rec && rec.done) return "done ✓";
+    return "not done";
+  }
+  function renderDoneBadges() {
+    const wrap = $("done-badges");
+    wrap.innerHTML = "";
+    const entry = currentEntry();
+    for (const p of PLAYERS) {
+      const rec = entry ? entry[p] : null;
+      const span = document.createElement("span");
+      span.className = "done-badge" + (rec && rec.done ? " done" : "");
+      span.textContent = PLAYER_LABEL[p] + ": " + personStatus(entry, p);
+      wrap.appendChild(span);
+    }
+    const result = HearsayCore.puzzleResult(entry);
+    if (result.state !== "unscored") {
+      const span = document.createElement("span");
+      span.className = "result-badge";
+      span.textContent = result.text;
+      wrap.appendChild(span);
+    }
+    const best = bestTimeFor(player, puzzle.size, identity.mode);
+    if (best !== null) {
+      const span = document.createElement("span");
+      span.className = "done-badge";
+      span.textContent = PLAYER_LABEL[player] + "'s best at " + puzzle.size + " people, " +
+        modeLabel(identity.mode).toLowerCase() + ": " + fmtTime(best);
+      wrap.appendChild(span);
+    }
+  }
+  function bestTimeFor(person, size, mode) {
+    let best = null;
+    for (const key of Object.keys(store.puzzles)) {
+      const e = store.puzzles[key];
+      if (!e.identity || e.identity.size !== size || e.identity.mode !== mode) continue;
+      const rec = e[person];
+      if (rec && typeof rec.bestTime === "number" && (best === null || rec.bestTime < best)) best = rec.bestTime;
+    }
+    return best;
+  }
+  function renderProgress() {
+    // Records for the old 21-person board stay in the store (so
+    // syncing never deletes them or any other record) but no
+    // longer count in the tallies or the done list.
+    const entries = Object.values(store.puzzles).filter(e => e && e.identity &&
+      BOARD_SIZES.includes(e.identity.size) &&
+      ["standard", "alt"].includes(e.identity.mode));
+    const counts = HearsayCore.scoreboard(entries);
+    const board = $("scoreboard");
+    board.innerHTML = "";
+    const table = document.createElement("table");
+    table.className = "score-table";
+    table.innerHTML = "<thead><tr><th scope=\"col\">Player</th>" +
+      "<th scope=\"col\">Wins</th><th scope=\"col\">Completed</th>" +
+      "<th scope=\"col\">Done</th></tr></thead><tbody></tbody>";
+    const tbody = table.querySelector("tbody");
+    for (const p of PLAYERS) {
+      const c = counts[p];
+      const doneCount = entries.filter(e => e[p] && e[p].done).length;
+      const row = document.createElement("tr");
+      if (p === player) {
+        row.className = "selected-player";
+        row.setAttribute("aria-current", "true");
+      }
+      const name = document.createElement("th");
+      name.scope = "row";
+      name.textContent = PLAYER_LABEL[p];
+      row.appendChild(name);
+      for (const value of [c.wins, c.clean, doneCount]) {
+        const td = document.createElement("td");
+        td.textContent = String(value);
+        row.appendChild(td);
+      }
+      tbody.appendChild(row);
+    }
+    board.appendChild(table);
+    renderDoneList(entries);
+  }
+
+  function renderDoneList(entries) {
+    const list = $("done-list");
+    list.innerHTML = "";
+    const doneEntries = entries
+      .filter(e => PLAYERS.some(p => e[p] && (e[p].done || e[p].firstAttempt)))
+      .sort((a, b) => {
+        const latest = e => Math.max.apply(null, PLAYERS.map(p => {
+          if (!e[p]) return 0;
+          const times = [e[p].lastCompletedAt,
+                         e[p].firstAttempt && e[p].firstAttempt.completedAt]
+            .filter(Boolean).map(t => Date.parse(t) || 0);
+          return times.length ? Math.max.apply(null, times) : 0;
+        }));
+        return latest(b) - latest(a);
+      });
+    if (!doneEntries.length) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "No puzzles ticked off yet. Finish one and it will appear here for whoever is playing.";
+      list.appendChild(p);
+      return;
+    }
+    for (const entry of doneEntries) {
+      const id = entry.identity;
+      const div = document.createElement("div");
+      div.className = "done-entry";
+      const top = document.createElement("div");
+      top.className = "top";
+      const title = document.createElement("span");
+      title.className = "title";
+      title.textContent = identityTitle(id);
+      const tag = document.createElement("span");
+      tag.className = "done-badge";
+      tag.textContent = id.size + " people · " + modeLabel(id.mode);
+      top.appendChild(title); top.appendChild(tag);
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = PLAYERS.map(p => PLAYER_LABEL[p] + ": " + recordSummary(entry[p])).join("  ·  ");
+      const result = HearsayCore.puzzleResult(entry);
+      if (result.state !== "unscored") {
+        const badge = document.createElement("span");
+        badge.className = "result-badge";
+        badge.textContent = result.text;
+        meta.appendChild(document.createElement("br"));
+        meta.appendChild(badge);
+      }
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+      const openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.className = "btn small";
+      openBtn.textContent = "Open puzzle";
+      openBtn.addEventListener("click", () => {
+        $("size-select").value = String(id.size);
+        loadPuzzle(Object.assign({}, id));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      actions.appendChild(openBtn);
+      for (const p of PLAYERS) {
+        if (entry[p] && entry[p].done) {
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "btn small";
+          removeBtn.textContent = "Remove " + PLAYER_LABEL[p] + "'s tick";
+          removeBtn.addEventListener("click", () => {
+            entry[p] = clearedRecord(entry[p]);
+            entry[p + "ClearedAt"] = new Date().toISOString();
+            saveLocal();
+            renderProgress(); renderDoneBadges();
+            syncWrite();
+          });
+          actions.appendChild(removeBtn);
+        }
+      }
+      div.appendChild(top); div.appendChild(meta); div.appendChild(actions);
+      list.appendChild(div);
+    }
+  }
+
+  /* ---------- copy, export, import ---------- */
+  async function copyText(text, successMessage) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setMessage(successMessage, "good");
+      return true;
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      document.body.removeChild(ta);
+      setMessage(ok ? successMessage : "Copy failed — here is the text: " + text, ok ? "good" : "bad");
+      return ok;
+    }
+  }
+  function exportData() {
+    return JSON.stringify({ version: 2, resetId: RESET_ID, exportedAt: new Date().toISOString(), puzzles: store.puzzles }, null, 2);
+  }
+  function importData(text) {
+    const msg = $("import-message");
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (e) {
+      msg.textContent = "Import failed: that is not valid JSON. Nothing was changed.";
+      msg.className = "message bad";
+      return;
+    }
+    if (!parsed || typeof parsed !== "object" || !parsed.puzzles || typeof parsed.puzzles !== "object") {
+      msg.textContent = "Import failed: no puzzle records found in that data. Nothing was changed.";
+      msg.className = "message bad";
+      return;
+    }
+    if (!isCurrentStore(parsed)) {
+      msg.textContent = "Import failed: that backup is from before the scores were reset. Nothing was changed.";
+      msg.className = "message bad";
+      return;
+    }
+    const valid = Object.values(parsed.puzzles).filter(e =>
+      e && e.identity && (e.identity.type === "date" || e.identity.type === "seed") &&
+      BOARD_SIZES.includes(e.identity.size) && ["standard", "alt"].includes(e.identity.mode));
+    // Old 21-person records are ignored; every other record in
+    // the same backup still imports.
+    const ignoredOld = Object.values(parsed.puzzles).filter(e =>
+      e && e.identity && e.identity.size === 21).length;
+    if (!valid.length) {
+      msg.textContent = ignoredOld
+        ? "Import failed: that backup only has old 21-person records, which are no longer used. Nothing was changed."
+        : "Import failed: no valid puzzle records found. Nothing was changed.";
+      msg.className = "message bad";
+      return;
+    }
+    const incoming = { version: 2, resetId: RESET_ID, puzzles: {} };
+    for (const e of valid) incoming.puzzles[identityKey(e.identity)] = e;
+    mergeStores(store, incoming);
+    saveLocal();
+    renderProgress(); renderDoneBadges();
+    msg.textContent = "Imported " + valid.length + (valid.length === 1 ? " record" : " records") +
+      ", keeping the best result for each person and puzzle." +
+      (ignoredOld ? " Old 21-person records were ignored." : "");
+    msg.className = "message good";
+    syncWrite();
+  }
+
+  /* ---------- controls ---------- */
+  function resolvedSize(forDateStr) {
+    const sel = $("size-select").value;
+    if (sel !== "auto") return Number(sel);
+    return HearsayCore.autoSizeForDate(forDateStr || todayStr());
+  }
+  let confirmOnOk = null;
+  let confirmReturnFocus = null;
+  function askConfirm(title, text, cancelLabel, okLabel, onOk) {
+    $("confirm-title").textContent = title;
+    $("confirm-text").textContent = text;
+    $("confirm-cancel").textContent = cancelLabel;
+    $("confirm-ok").textContent = okLabel;
+    confirmOnOk = onOk;
+    confirmReturnFocus = document.activeElement;
+    $("confirm-overlay").classList.add("show");
+    $("confirm-cancel").focus();
+  }
+  function closeConfirm() {
+    $("confirm-overlay").classList.remove("show");
+    confirmOnOk = null;
+    if (confirmReturnFocus && confirmReturnFocus.focus) confirmReturnFocus.focus();
+    confirmReturnFocus = null;
+  }
+  $("confirm-cancel").addEventListener("click", closeConfirm);
+  $("confirm-ok").addEventListener("click", () => {
+    const onOk = confirmOnOk;
+    closeConfirm();
+    if (onOk) onOk();
+  });
+  $("confirm-overlay").addEventListener("click", e => {
+    if (e.target === $("confirm-overlay")) closeConfirm();
+  });
+
+  function applyPlayer(p) {
+    player = p;
+    try { localStorage.setItem(LS_PLAYER, p); } catch (e) { /* ignore */ }
+    for (const q of PLAYERS) $("player-" + q).setAttribute("aria-pressed", String(p === q));
+    if (puzzle) { renderDoneBadges(); renderProgress(); }
+  }
+  function setPlayer(p) {
+    if (p === player) { applyPlayer(p); return; }
+    // Once timing has started, changing player would tick this
+    // attempt off for someone else: confirm first.
+    if (startAt && !finished) {
+      let text = "This puzzle is already being timed as " + PLAYER_LABEL[player] +
+        ". The marks so far stay on the board, and finishing will tick it off for " +
+        PLAYER_LABEL[p] + ".";
+      if (mistakes > 0) {
+        text += " The " + (mistakes === 1 ? "mistake" : mistakes + " mistakes") +
+          " already made " + (mistakes === 1 ? "has" : "have") +
+          " already been recorded for " + PLAYER_LABEL[player] + ".";
+      }
+      askConfirm("Switch player to " + PLAYER_LABEL[p] + "?", text,
+        "Keep " + PLAYER_LABEL[player], "Switch to " + PLAYER_LABEL[p],
+        () => applyPlayer(p));
+      return;
+    }
+    applyPlayer(p);
+  }
+  function setMode(mode) {
+    if (!identity || identity.mode === mode) return;
+    loadPuzzle({ type: identity.type, value: identity.value, size: identity.size, mode });
+  }
+
+  $("mode-standard").addEventListener("click", () => setMode("standard"));
+  $("mode-alt").addEventListener("click", () => setMode("alt"));
+  for (const q of PLAYERS) $("player-" + q).addEventListener("click", () => setPlayer(q));
+  $("play-date").addEventListener("click", () => {
+    const value = $("date-input").value || todayStr();
+    loadPuzzle({ type: "date", value, size: resolvedSize(value), mode: identity.mode });
+  });
+  $("play-today").addEventListener("click", () => {
+    const value = todayStr();
+    $("date-input").value = value;
+    loadPuzzle({ type: "date", value, size: resolvedSize(value), mode: identity.mode });
+  });
+  $("play-seed").addEventListener("click", () => {
+    const value = $("seed-input").value.trim();
+    if (!value) { setMessage("Type a seed first — any word or phrase works.", "bad"); return; }
+    loadPuzzle({ type: "seed", value, size: resolvedSize(null), mode: identity.mode });
+  });
+  $("seed-input").addEventListener("keydown", e => { if (e.key === "Enter") $("play-seed").click(); });
+  $("play-random").addEventListener("click", () => {
+    const wordsA = ["amber","brisk","coral","dusty","ember","fern","golden","harbour","indigo","juniper","kestrel","lunar","maple","nimbus","opal","pepper","quartz","rowan","saffron","tundra"];
+    const wordsB = ["badger","comet","dingo","emu","falcon","gecko","heron","ibis","joey","koala","lorikeet","magpie","numbat","ocelot","platypus","quokka","rosella","tawny","urchin","wombat"];
+    const seed = wordsA[Math.floor(Math.random() * wordsA.length)] + "-" +
+                 wordsB[Math.floor(Math.random() * wordsB.length)] + "-" +
+                 Math.floor(100 + Math.random() * 900);
+    loadPuzzle({ type: "seed", value: seed, size: resolvedSize(null), mode: identity.mode });
+  });
+  $("size-select").addEventListener("change", () => {
+    if (!identity) return;
+    const size = resolvedSize(identity.type === "date" ? identity.value : null);
+    if (size !== identity.size) {
+      loadPuzzle({ type: identity.type, value: identity.value, size, mode: identity.mode });
+    }
+  });
+
+  $("mark-honest").addEventListener("click", () => markSelected(0));
+  $("mark-liar").addEventListener("click", () => markSelected(1));
+  $("mark-honest-bar").addEventListener("click", () => markSelected(0));
+  $("mark-liar-bar").addEventListener("click", () => markSelected(1));
+  $("markers-toggle").addEventListener("click", () => {
+    markersOn = !markersOn;
+    try { localStorage.setItem(LS_MARKERS, markersOn ? "on" : "off"); } catch (e) { /* ignore */ }
+    $("markers-toggle").setAttribute("aria-pressed", String(markersOn));
+    if (puzzle) renderBoard();
+  });
+  document.addEventListener("keydown", e => {
+    if ($("confirm-overlay").classList.contains("show")) {
+      if (e.key === "Escape") closeConfirm();
+      return;
+    }
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) return;
+    if (e.key === "h" || e.key === "H") markSelected(0);
+    if (e.key === "l" || e.key === "L") markSelected(1);
+  });
+
+  ["copy-link-btn", "copy-link-btn-options"].forEach(id => {
+    $(id).addEventListener("click", async () => {
+      const btn = $(id);
+      const ok = await copyText(queryFor(identity),
+        "Puzzle link copied: " + queryFor(identity) +
+        " — add it to the end of this page's address to reopen this exact puzzle.");
+      btn.textContent = ok ? "Copied ✓" : "Copy link";
+      setTimeout(() => { btn.textContent = "Copy link"; }, 2000);
+    });
+  });
+  $("sync-retry-btn").addEventListener("click", () =>
+    lastSyncAction === "write" ? syncWrite() : syncLoad());
+  $("export-copy-btn").addEventListener("click", () => copyText(exportData(), "Export copied — Calvin's, Cheryl's and Tyler's records."));
+  $("export-download-btn").addEventListener("click", () => {
+    const blob = new Blob([exportData()], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "whos-fibbing-ticks.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  $("import-paste-btn").addEventListener("click", () => importData($("import-text").value));
+  $("import-file").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    file.text().then(importData).catch(() => {
+      const msg = $("import-message");
+      msg.textContent = "Import failed: could not read that file. Nothing was changed.";
+      msg.className = "message bad";
+    });
+    e.target.value = "";
+  });
+
+  /* ---------- initial puzzle from URL parameters ---------- */
+  function initialIdentity() {
+    let params;
+    try { params = new URLSearchParams(window.location.search); }
+    catch (e) { params = new URLSearchParams(""); }
+    const mode = params.get("mode") === "alt" ? "alt" : "standard";
+    // An old size=21 link opens the 18-person super hard board.
+    const rawSize = Number(params.get("size"));
+    const sizeParam = rawSize === 21 ? 18 : rawSize;
+    const date = params.get("date");
+    const seed = params.get("seed");
+    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      const size = BOARD_SIZES.includes(sizeParam) ? sizeParam : HearsayCore.autoSizeForDate(date);
+      if (BOARD_SIZES.includes(sizeParam)) $("size-select").value = String(sizeParam);
+      return { type: "date", value: date, size, mode };
+    }
+    if (seed) {
+      const size = BOARD_SIZES.includes(sizeParam) ? sizeParam : HearsayCore.autoSizeForDate(todayStr());
+      if (BOARD_SIZES.includes(sizeParam)) $("size-select").value = String(sizeParam);
+      return { type: "seed", value: seed, size, mode };
+    }
+    const today = todayStr();
+    return { type: "date", value: today, size: HearsayCore.autoSizeForDate(today), mode };
+  }
+
+  setPlayer(player);
+  $("date-input").value = todayStr();
+  loadPuzzle(initialIdentity());
+  syncLoad();
+})();
+</script>
+</body>
+</html>
