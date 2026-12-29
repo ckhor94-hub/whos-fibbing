@@ -533,10 +533,6 @@
     border-radius:999px;padding:7px 16px;min-height:38px;display:inline-flex;align-items:center}
   .front-screen .sync-indicator{justify-self:center}
   @media(max-width:720px){.game-player{min-height:32px;padding:4px 13px;font-size:.92rem}}
-  .sound-row{margin-top:12px}
-  .sound-toggle{min-height:38px;border:1px solid var(--line);background:#ffffff;
-    border-radius:999px;padding:6px 16px;font-weight:800;color:var(--grey)}
-  .sound-toggle[aria-pressed="true"]{color:var(--ink);border-color:var(--ink)}
   @media(max-width:899px){.game-main>section.panel-card{display:none}}
   @media print{.controls,.actions,.mark-row,.header-actions,.action-bar,.play-header,.front-screen,.win-actions,details.disclosure{display:none}}
 </style>
@@ -569,19 +565,7 @@
         <div class="identity"><span class="identity-title" id="identity-title">Loading…</span><span class="identity-sub" id="identity-sub"></span></div>
         <button type="button" class="copy-link-btn" id="copy-link-btn" aria-label="Copy puzzle link" title="Copy puzzle link">Copy link</button>
       </div>
-      <div class="sound-row">
-        <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="true">Sound: on</button>
-      </div>
     </section>
-
-      <aside class="card" aria-label="Your progress">
-        <h2 class="section">Calvin vs Cheryl vs Tyler</h2>
-        <div id="scoreboard"></div>
-        <h3 style="margin-top:16px;font-size:1.1rem">This puzzle</h3>
-        <div class="done-badges" id="done-badges"></div>
-        <h3 style="margin-top:16px;font-size:1.1rem">Done &amp; scored puzzles</h3>
-        <div class="done-list" id="done-list"></div>
-      </aside>
 
     <section class="card front-card" id="puzzle-options" aria-label="Puzzle options">
       <h2 class="section">Puzzle options</h2>
@@ -624,6 +608,15 @@
         <p class="message" id="front-message" role="status" aria-live="polite"></p>
       </div>
     </section>
+
+    <aside class="card" aria-label="Your progress">
+        <h2 class="section">Calvin vs Cheryl vs Tyler</h2>
+        <div id="scoreboard"></div>
+        <h3 style="margin-top:16px;font-size:1.1rem">This puzzle</h3>
+        <div class="done-badges" id="done-badges"></div>
+        <h3 style="margin-top:16px;font-size:1.1rem">Done &amp; scored puzzles</h3>
+        <div class="done-list" id="done-list"></div>
+    </aside>
 
   <details class="disclosure" id="rules">
     <summary>Rules</summary>
@@ -2685,13 +2678,9 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       return "<strong>" + match + "</strong>";
     });
   }
-  /* ---------- sounds (small WebAudio tones, original-game feel) ---------- */
-  const LS_SOUND = "whos-fibbing:v2:sound";
-  let soundOn = true;
-  try { soundOn = localStorage.getItem(LS_SOUND) !== "off"; } catch (e) { /* ignore */ }
+  /* ---------- sounds (small WebAudio tones, original-game feel; always on) ---------- */
   let audioCtx = null;
   function ensureAudio() {
-    if (!soundOn) return null;
     try {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -2723,7 +2712,6 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     } catch (e) { /* sound is decoration; never break play */ }
   }
   function playSound(name) {
-    if (!soundOn) return;
     if (name === "select") {
       tone(660, 0, 0.055, "sine", 0.045);
     } else if (name === "honest") {
@@ -2739,19 +2727,6 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
         tone(f, i * 0.1, 0.24, "sine", 0.075));
     }
   }
-  function renderSoundToggle() {
-    const btn = $("sound-toggle");
-    btn.setAttribute("aria-pressed", String(soundOn));
-    btn.textContent = soundOn ? "Sound: on" : "Sound: off";
-  }
-  renderSoundToggle();
-  $("sound-toggle").addEventListener("click", () => {
-    soundOn = !soundOn;
-    try { localStorage.setItem(LS_SOUND, soundOn ? "on" : "off"); } catch (e) { /* ignore */ }
-    renderSoundToggle();
-    if (soundOn) playSound("select");
-  });
-
   const LS_MARKERS = "whos-fibbing:v2:markers";
   let markersOn = false;
   try { markersOn = localStorage.getItem(LS_MARKERS) === "on"; } catch (e) { /* ignore */ }
