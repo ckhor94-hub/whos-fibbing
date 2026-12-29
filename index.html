@@ -320,7 +320,7 @@
     width:9px;height:9px;border-radius:50%;background:var(--ink);z-index:2}
   details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:#fafafa;margin-top:10px}
   summary{cursor:pointer;font-weight:900;min-height:36px;display:flex;align-items:center}
-  /* Collapsed bottom disclosures: Puzzle options, Rules, backup. */
+  /* Collapsed disclosures on the front page: Rules and tallies. */
   details.disclosure{background:#ffffff;border-radius:18px;padding:8px 16px;margin-top:14px;
     scroll-margin-top:130px}
   details.disclosure>summary{min-height:44px;font-size:1.05rem}
@@ -393,103 +393,186 @@
   textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;background:#ffffff;padding:9px}
   .kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:.85em;background:var(--soft)}
   .small{font-size:.88rem;color:var(--grey);line-height:1.55;font-weight:600}
-  @media print{.controls,.actions,.mark-row,.header-actions,.action-bar,.play-header,details.disclosure{display:none}}
+  /* ---------- front page + fixed game screen ---------- */
+  [hidden]{display:none!important}
+  :root{--wrap-pad:14px}
+  body.game-mode{overflow:hidden}
+  body.game-mode .wrap{height:100svh;height:100dvh;padding-bottom:0;
+    display:flex;flex-direction:column}
+  .front-screen{max-width:760px;width:100%;margin:0 auto;padding:16px 0 8px}
+  .front-hero{text-align:center;margin:8px 0 18px;display:grid;justify-items:center;gap:8px}
+  .front-brand{justify-content:center}
+  .front-brand svg{width:54px;height:54px}
+  .front-brand h1{font-size:2.25rem}
+  .front-tagline{font-size:1.12rem;font-weight:700;color:var(--grey);margin:0}
+  .front-hero .sync-warning{width:100%;text-align:left}
+  .front-card{padding:18px}
+  .front-player-seg,.mode-seg,.size-seg{display:flex;width:100%}
+  .front-player-seg button,.mode-seg button,.size-seg button{flex:1 1 0;padding:8px 6px}
+  .play-today-btn,.continue-btn{width:100%;min-height:60px;border-radius:16px;
+    font-size:1.22rem;font-weight:900;display:grid;gap:1px;justify-items:center;padding:10px 14px}
+  .continue-btn{margin-top:14px;border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+  .play-today-btn{margin-top:10px}
+  .btn-sub{font-size:.86rem;font-weight:700;opacity:.75}
+  .front-identity{display:flex;justify-content:space-between;align-items:center;gap:12px;
+    margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  #front-message{margin:0;min-height:0}
+  #front-message:empty{display:none}
+  .front-screen details.disclosure{margin-top:14px}
+  /* The game is one fixed screen: header, rule, board and the
+     statement bar share exactly the dynamic viewport height, so
+     the board grows or shrinks as the browser address bar shows
+     or hides — nothing scrolls, peeks or is covered during play. */
+  .game-screen{flex:1;min-height:0;display:flex;flex-direction:column}
+  .play-header{position:static;flex:none;margin-bottom:10px;padding:8px 0}
+  .header-row{flex-wrap:nowrap}
+  .back-btn{flex:none;min-height:40px;border:1px solid var(--line);background:#ffffff;
+    border-radius:999px;padding:7px 14px;font-weight:800}
+  .back-btn:hover{border-color:var(--ink)}
+  .rule{flex:none;margin-bottom:10px}
+  .game-main{flex:1;min-height:0;display:grid;gap:14px;
+    grid-template-columns:minmax(0,1fr) 340px;padding-bottom:14px}
+  .game-main>section{min-height:0;display:flex;flex-direction:column}
+  .board-frame{flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr)}
+  .board{min-height:0;padding-bottom:10px;
+    grid-template-rows:repeat(var(--rows,3),minmax(0,1fr))}
+  .row-heads{min-height:0;padding-bottom:10px}
+  .person{min-height:0;height:100%;max-height:170px;align-self:center;justify-content:center}
+  .panel-card{margin:0;overflow:auto}
+  .win-actions{margin-top:12px}
+  .win-actions .btn{width:100%}
+  .finish-scoreboard{display:none;margin-top:10px}
+  .game-screen.is-finished .finish-scoreboard{display:block}
+  .finish-scoreboard .score-table th,.finish-scoreboard .score-table td{padding:5px 8px}
+  .bar-win{display:none;background:var(--blue-bg);border:1px solid var(--blue);
+    border-radius:12px;padding:9px 12px;line-height:1.45;font-weight:700}
+  .game-screen.is-finished .bar-win{display:block}
+  .game-screen.is-finished .action-bar .bar-who,
+  .game-screen.is-finished .action-bar .bar-statement,
+  .game-screen.is-finished .action-bar .bar-truth,
+  .game-screen.is-finished .action-bar .bar-message,
+  .game-screen.is-finished .action-bar .mark-row,
+  .game-screen.is-finished .panel-card .panel-who,
+  .game-screen.is-finished .panel-card .panel-statement,
+  .game-screen.is-finished .panel-card .truth,
+  .game-screen.is-finished .panel-card .mark-row,
+  .game-screen.is-finished .panel-card .message{display:none}
+  @media(max-width:899px){
+    .wrap{padding-bottom:40px}
+    body.game-mode .wrap{padding-bottom:0}
+    .game-main{grid-template-columns:minmax(0,1fr);gap:0;padding-bottom:6px}
+    .panel-card{display:none}
+    .action-bar{display:block;position:static;flex:none;
+      margin:0 calc(-1 * var(--wrap-pad));
+      padding:8px 12px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .person{max-height:150px}
+    .board.cols-4 .person{max-height:120px}
+    .board:not(.cols-4):has(>.person:nth-child(18)) .person{max-height:110px}
+  }
+  @media(max-width:720px){
+    :root{--wrap-pad:10px}
+    .front-brand svg{width:46px;height:46px}
+    .front-brand h1{font-size:1.9rem}
+    .front-card{padding:14px}
+    .play-header{margin-bottom:8px;padding:5px 0}
+    .header-row{display:flex;gap:6px;align-items:center}
+    .back-btn{min-height:32px;padding:4px 10px}
+    .back-label{display:none}
+    .timer{position:static;transform:none;margin-left:auto}
+    .sync-indicator{margin-right:0}
+    .game-screen .sync-label{display:none}
+    .front-screen .sync-label{display:inline}
+    .rule{margin-bottom:8px}
+  }
+  @media(max-width:560px){
+    .person,.board.cols-4 .person,
+    .board:not(.cols-4):has(>.person:nth-child(18)) .person{min-height:0}
+  }
+  /* Short viewports (address bar showing, small phones): shrink
+     the rule strip, statement bar and card padding so the tall
+     18/20 boards still fit the fixed screen. */
+  @media(max-width:899px) and (max-height:700px){
+    .rule .strip{padding:3px 10px}
+    .rule .text{padding:6px 10px;font-size:.98rem}
+    .action-bar .bar-statement{font-size:1rem}
+    .action-bar .mark-btn{min-height:44px}
+    .board{gap:9px 8px}
+    .board.cols-4{gap:8px 6px}
+    .row-heads{gap:9px}
+    .person{padding-top:5px;padding-bottom:7px}
+  }
+  @media(max-width:899px) and (max-height:600px){
+    .rule .text{font-size:.9rem;line-height:1.22}
+    .action-bar .bar-who{font-size:.9rem}
+    .action-bar .bar-statement{font-size:.94rem;line-height:1.25}
+    .action-bar .mark-btn{min-height:42px;font-size:1rem}
+    .action-bar .mark-row{margin-top:6px}
+    .board.cols-4 .person .name{font-size:clamp(.62rem,3.2vw,.78rem)}
+    .board.cols-4 .person .job{font-size:clamp(.55rem,2.5vw,.64rem)}
+    .board.cols-4 .person .job-icon{width:14px;height:14px}
+    .board:not(.cols-4):has(>.person:nth-child(18)) .person .name{font-size:.88rem}
+    .board:not(.cols-4):has(>.person:nth-child(18)) .person .job{font-size:.7rem}
+    .board:not(.cols-4):has(>.person:nth-child(18)) .person .job-icon{width:20px;height:20px}
+    .bar-win{font-size:.92rem;padding:7px 10px}
+  }
+  .front-brand{display:flex}
+  .front-player-seg{grid-row:auto;grid-column:auto}
+  .front-player-seg button{min-height:40px}
+  .front-screen .sync-indicator{grid-column:auto;grid-row:auto;margin:0}
+  .game-main{grid-template-rows:minmax(0,1fr)}
+  .game-screen{position:relative}
+  .finish-overlay{display:none}
+  @media(max-width:899px){
+    .game-screen.is-finished .action-bar{display:none}
+    .game-screen.is-finished .finish-overlay{display:grid;position:absolute;inset:0;z-index:60;
+      background:rgba(255,255,255,.8);place-items:center;padding:18px}
+    .finish-card{background:#ffffff;border:1px solid var(--line);border-radius:18px;
+      padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.18);width:min(420px,100%)}
+  }
+  .game-player{flex:none;font-weight:900;background:var(--ink);color:#ffffff;
+    border-radius:999px;padding:7px 16px;min-height:38px;display:inline-flex;align-items:center}
+  .front-screen .sync-indicator{justify-self:center}
+  @media(max-width:720px){.game-player{min-height:32px;padding:4px 13px;font-size:.92rem}}
+  .sound-row{margin-top:12px}
+  .sound-toggle{min-height:38px;border:1px solid var(--line);background:#ffffff;
+    border-radius:999px;padding:6px 16px;font-weight:800;color:var(--grey)}
+  .sound-toggle[aria-pressed="true"]{color:var(--ink);border-color:var(--ink)}
+  @media(max-width:899px){.game-main>section.panel-card{display:none}}
+  @media print{.controls,.actions,.mark-row,.header-actions,.action-bar,.play-header,.front-screen,.win-actions,details.disclosure{display:none}}
 </style>
 </head>
 <body>
 <main class="wrap">
-  <header class="play-header">
-    <div class="header-row">
-      <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 6h34a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H24l-12 10v-10H8a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z" transform="translate(4 2)" fill="#ffffff" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round"/><path d="M17 22l6 6 11-12" fill="none" stroke="#1a1a1a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 34h24a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5H44l-9 7v-7h-5a5 5 0 0 1-5-5V39a5 5 0 0 1 5-5z" transform="translate(1 3)" fill="#e63946" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round"/><path d="M39 45l9 9M48 45l-9 9" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/></svg><h1>Who's Fibbing?</h1></div>
-      <div class="segmented player-seg" role="group" aria-label="Who is playing?">
-        <button type="button" id="player-calvin" aria-pressed="true">Calvin</button>
-        <button type="button" id="player-cheryl" aria-pressed="false">Cheryl</button>
-        <button type="button" id="player-tyler" aria-pressed="false">Tyler</button>
+  <section class="front-screen" id="front-screen" aria-label="Front page">
+    <div class="front-hero">
+      <div class="brand front-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 6h34a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H24l-12 10v-10H8a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z" transform="translate(4 2)" fill="#ffffff" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round"/><path d="M17 22l6 6 11-12" fill="none" stroke="#1a1a1a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 34h24a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5H44l-9 7v-7h-5a5 5 0 0 1-5-5V39a5 5 0 0 1 5-5z" transform="translate(1 3)" fill="#e63946" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round"/><path d="M39 45l9 9M48 45l-9 9" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/></svg><h1>Who's Fibbing?</h1></div>
+      <p class="front-tagline">Work out who's <span class="kw-honest">honest</span> and who's <span class="kw-liar">lying</span>.</p>
+      <span class="sync-indicator" data-state="syncing" role="status" aria-label="Sync status: syncing"><span class="sync-dot" aria-hidden="true"></span><span class="sync-label">Syncing…</span></span>
+      <div class="sync-warning" role="alert">
+        <span class="warn-text"><span class="warn-long">Could not sync — ticks are saved on this device only and may not be shared yet.</span><span class="warn-short">Could not sync — saved on this device only.</span></span>
+        <button type="button" class="btn small sync-retry-btn">Retry</button>
       </div>
-      <div class="identity-block">
+    </div>
+
+    <section class="card front-card" aria-label="Play">
+      <div class="field">
+        <label id="front-player-label">Who is playing?</label>
+        <div class="segmented player-seg front-player-seg" role="group" aria-labelledby="front-player-label">
+          <button type="button" class="front-player-btn" data-player="calvin" aria-pressed="true">Calvin</button>
+          <button type="button" class="front-player-btn" data-player="cheryl" aria-pressed="false">Cheryl</button>
+          <button type="button" class="front-player-btn" data-player="tyler" aria-pressed="false">Tyler</button>
+        </div>
+      </div>
+      <button type="button" class="btn continue-btn" id="continue-btn" hidden>Continue<span class="btn-sub" id="continue-label"></span></button>
+      <button type="button" class="btn primary play-today-btn" id="play-today">Play today's puzzle<span class="btn-sub" id="today-label"></span></button>
+      <div class="front-identity">
         <div class="identity"><span class="identity-title" id="identity-title">Loading…</span><span class="identity-sub" id="identity-sub"></span></div>
         <button type="button" class="copy-link-btn" id="copy-link-btn" aria-label="Copy puzzle link" title="Copy puzzle link">Copy link</button>
       </div>
-      <span class="sync-indicator" id="sync-indicator" data-state="syncing" role="status" aria-label="Sync status: syncing"><span class="sync-dot" aria-hidden="true"></span><span class="sync-label" id="sync-label">Syncing…</span></span>
-      <div class="timer" id="stat-time" aria-label="Elapsed time">0:00</div>
-      <div class="header-actions">
-        <button type="button" class="icon-btn" id="markers-toggle" aria-pressed="false" aria-label="Toggle markers" title="Markers"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#1a1a1a" stroke-width="2.6"/><path d="M20 11v11" stroke="#1a1a1a" stroke-width="3.4" stroke-linecap="round"/><circle cx="20" cy="28" r="2" fill="#1a1a1a"/></svg></button>
+      <div class="sound-row">
+        <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="true">Sound: on</button>
       </div>
-    </div>
-    <div class="sync-warning" id="sync-warning" role="alert">
-      <span class="warn-text" id="sync-warning-text"><span class="warn-long">Could not sync — ticks are saved on this device only and may not be shared yet.</span><span class="warn-short">Could not sync — saved on this device only.</span></span>
-      <button type="button" class="btn small" id="sync-retry-btn">Retry</button>
-    </div>
-  </header>
-
-  <div class="rule" id="rule-banner"><div class="strip">THE RULE</div><div class="text" id="rule-text"></div></div>
-
-  <div class="layout">
-    <div>
-      <section aria-label="Board">
-        <div class="board-frame">
-          <span></span>
-          <div class="col-heads" id="col-heads" aria-hidden="true"></div>
-          <div class="row-heads" id="row-heads" aria-hidden="true"><span>1</span><span>2</span><span>3</span></div>
-          <div class="board" id="board"></div>
-        </div>
-      </section>
-
-      <section class="card panel-card" aria-label="Selected person">
-        <div class="panel-who" id="panel-who">Tap a person to read their statement.</div>
-        <p class="panel-statement" id="panel-statement"></p>
-        <div class="truth" id="truth-line"></div>
-        <div class="mark-row">
-          <button type="button" class="mark-btn honest" id="mark-honest">Honest</button>
-          <button type="button" class="mark-btn liar" id="mark-liar">Liar</button>
-        </div>
-        <p class="message" id="message" role="status" aria-live="polite"></p>
-        <div class="win" id="win-box"></div>
-      </section>
-    </div>
-
-    <div class="sidebar">
-      <details class="disclosure" id="puzzle-options">
-        <summary><span id="options-summary">Puzzle options</span></summary>
-        <div class="controls">
-          <div class="control-row">
-            <div class="field">
-              <label id="mode-label">Mode</label>
-              <div class="segmented" role="group" aria-labelledby="mode-label">
-                <button type="button" id="mode-standard" aria-pressed="true">Standard clues</button>
-                <button type="button" id="mode-alt" aria-pressed="false">Alternative mode</button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="size-select">Board size</label>
-              <select id="size-select">
-                <option value="auto">Auto by weekday</option>
-                <option value="9">9 people (3 columns × 3 rows)</option>
-                <option value="12">12 people (3 columns × 4 rows)</option>
-                <option value="15">15 people (3 columns × 5 rows)</option>
-                <option value="18">18 people (3 columns × 6 rows) — super hard</option>
-                <option value="20">20 people (4 columns × 5 rows) — super hard</option>
-              </select>
-            </div>
-          </div>
-          <div class="control-row">
-            <div class="field">
-              <label for="date-input">Date puzzle</label>
-              <input type="date" id="date-input">
-            </div>
-            <button type="button" class="btn primary" id="play-date">Play this date</button>
-            <button type="button" class="btn" id="play-today">Today</button>
-            <div class="field" style="flex:1 1 180px">
-              <label for="seed-input">Seed puzzle</label>
-              <input type="text" id="seed-input" placeholder="Type any word or phrase" autocomplete="off">
-            </div>
-            <button type="button" class="btn" id="play-seed">Play seed</button>
-            <button type="button" class="btn" id="play-random">Random puzzle</button>
-            <button type="button" class="btn options-copy" id="copy-link-btn-options">Copy link</button>
-          </div>
-          <p class="mode-note" id="mode-note">Standard clues: neighbours, rows, columns, jobs, directions and comparisons.</p>
-        </div>
-      </details>
+    </section>
 
       <aside class="card" aria-label="Your progress">
         <h2 class="section">Calvin vs Cheryl vs Tyler</h2>
@@ -499,8 +582,48 @@
         <h3 style="margin-top:16px;font-size:1.1rem">Done &amp; scored puzzles</h3>
         <div class="done-list" id="done-list"></div>
       </aside>
-    </div>
-  </div>
+
+    <section class="card front-card" id="puzzle-options" aria-label="Puzzle options">
+      <h2 class="section">Puzzle options</h2>
+      <div class="controls">
+        <div class="field">
+          <label id="mode-label">Mode</label>
+          <div class="segmented mode-seg" role="group" aria-labelledby="mode-label">
+            <button type="button" id="mode-standard" aria-pressed="true">Standard clues</button>
+            <button type="button" id="mode-alt" aria-pressed="false">Alternative mode</button>
+          </div>
+          <p class="mode-note" id="mode-note">Standard clues: neighbours, rows, columns, jobs, directions and comparisons.</p>
+        </div>
+        <div class="field">
+          <label id="size-label">Board size</label>
+          <div class="segmented size-seg" role="group" aria-labelledby="size-label">
+            <button type="button" class="size-btn" data-size="auto" aria-pressed="true" aria-label="Auto board size by weekday">Auto</button>
+            <button type="button" class="size-btn" data-size="9" aria-pressed="false" aria-label="9 people, 3 columns by 3 rows">9</button>
+            <button type="button" class="size-btn" data-size="12" aria-pressed="false" aria-label="12 people, 3 columns by 4 rows">12</button>
+            <button type="button" class="size-btn" data-size="15" aria-pressed="false" aria-label="15 people, 3 columns by 5 rows">15</button>
+            <button type="button" class="size-btn" data-size="18" aria-pressed="false" aria-label="18 people, 3 columns by 6 rows, super hard">18</button>
+            <button type="button" class="size-btn" data-size="20" aria-pressed="false" aria-label="20 people, 4 columns by 5 rows, super hard">20</button>
+          </div>
+          <p class="mode-note">People on the board. Auto follows the weekday (9 Mon–Tue, 12 Wed–Thu, 15 Fri–Sun); 18 and 20 are super hard.</p>
+        </div>
+        <div class="control-row">
+          <div class="field" style="flex:1 1 160px">
+            <label for="date-input">Date puzzle</label>
+            <input type="date" id="date-input">
+          </div>
+          <button type="button" class="btn" id="play-date">Play this date</button>
+        </div>
+        <div class="control-row">
+          <div class="field" style="flex:1 1 180px">
+            <label for="seed-input">Seed puzzle</label>
+            <input type="text" id="seed-input" placeholder="Type any word or phrase" autocomplete="off">
+          </div>
+          <button type="button" class="btn" id="play-seed">Play seed</button>
+          <button type="button" class="btn" id="play-random">Random puzzle</button>
+        </div>
+        <p class="message" id="front-message" role="status" aria-live="polite"></p>
+      </div>
+    </section>
 
   <details class="disclosure" id="rules">
     <summary>Rules</summary>
@@ -626,8 +749,8 @@
       <summary>Tracking and sharing</summary>
       <div class="body">
         <ul>
-          <li>Choose <strong>Calvin</strong>, <strong>Cheryl</strong> or <strong>Tyler</strong> in the bar at the top. Finishing a puzzle ticks it off for that person automatically, with the time and mistakes. Replaying keeps the best result. Standard and alternative versions of the same date are tracked separately.</li>
-          <li>Tick records are <strong>saved in this browser</strong> and survive reloads, and they sync between Calvin's, Cheryl's and Tyler's copies of the page. Use the export/import backup to move them between browsers or devices.</li>
+          <li>Choose <strong>Calvin</strong>, <strong>Cheryl</strong> or <strong>Tyler</strong> on the front page. Finishing a puzzle ticks it off for that person automatically, with the time and mistakes. Replaying keeps the best result. Standard and alternative versions of the same date are tracked separately.</li>
+          <li>Tick records are <strong>saved in this browser</strong> and survive reloads, and they sync between Calvin's, Cheryl's and Tyler's copies of the page.</li>
           <li>“Copy puzzle link” copies a link ending such as <span class="kbd">?date=2026-12-29&amp;size=12&amp;mode=alt</span>. Add it to the end of this page's address to reopen the exact puzzle; random puzzles get a seed so they can be reopened too.</li>
         </ul>
       </div>
@@ -643,26 +766,52 @@
     </div>
   </details>
 
-  <details class="disclosure" id="backup">
-      <summary>Back up or restore ticks</summary>
-      <div class="body">
-        <p>Export copies Calvin's, Cheryl's and Tyler's records as JSON. Import merges records and keeps the best result for each person and puzzle.</p>
-        <div class="actions">
-          <button type="button" class="btn small" id="export-copy-btn">Copy export</button>
-          <button type="button" class="btn small" id="export-download-btn">Download export</button>
-        </div>
-        <p><label for="import-text"><strong>Paste an export to import</strong></label></p>
-        <textarea id="import-text" placeholder="Paste exported JSON here"></textarea>
-        <div class="actions">
-          <button type="button" class="btn small" id="import-paste-btn">Import pasted data</button>
-          <label class="btn small" style="display:inline-flex;align-items:center">Import from file
-            <input type="file" id="import-file" accept="application/json,.json" style="display:none">
-          </label>
-        </div>
-        <p class="message" id="import-message" role="status" aria-live="polite"></p>
-      </div>
-    </details>
+  </section>
 
+  <section class="game-screen" id="game-screen" aria-label="Game" hidden>
+  <header class="play-header">
+    <div class="header-row">
+      <button type="button" class="back-btn" id="back-btn" aria-label="Back to front page"><span aria-hidden="true">←</span><span class="back-label">Front page</span></button>
+      <span class="game-player" id="game-player" aria-label="Current player">Calvin</span>
+      <div class="identity-block"><span class="identity-title" id="game-identity">Loading…</span></div>
+      <span class="sync-indicator" id="sync-indicator" data-state="syncing" role="status" aria-label="Sync status: syncing"><span class="sync-dot" aria-hidden="true"></span><span class="sync-label" id="sync-label">Syncing…</span></span>
+      <div class="timer" id="stat-time" aria-label="Elapsed time">0:00</div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="markers-toggle" aria-pressed="false" aria-label="Toggle markers" title="Markers"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#1a1a1a" stroke-width="2.6"/><path d="M20 11v11" stroke="#1a1a1a" stroke-width="3.4" stroke-linecap="round"/><circle cx="20" cy="28" r="2" fill="#1a1a1a"/></svg></button>
+      </div>
+    </div>
+    <div class="sync-warning" role="alert">
+      <span class="warn-text"><span class="warn-long">Could not sync — ticks are saved on this device only and may not be shared yet.</span><span class="warn-short">Could not sync — saved on this device only.</span></span>
+      <button type="button" class="btn small sync-retry-btn">Retry</button>
+    </div>
+  </header>
+
+  <div class="rule" id="rule-banner"><div class="strip">THE RULE</div><div class="text" id="rule-text"></div></div>
+
+    <div class="game-main">
+      <section aria-label="Board">
+        <div class="board-frame">
+          <span></span>
+          <div class="col-heads" id="col-heads" aria-hidden="true"></div>
+          <div class="row-heads" id="row-heads" aria-hidden="true"><span>1</span><span>2</span><span>3</span></div>
+          <div class="board" id="board"></div>
+        </div>
+      </section>
+
+      <section class="card panel-card" aria-label="Selected person">
+        <div class="panel-who" id="panel-who">Tap a person to read their statement.</div>
+        <p class="panel-statement" id="panel-statement"></p>
+        <div class="truth" id="truth-line"></div>
+        <div class="mark-row">
+          <button type="button" class="mark-btn honest" id="mark-honest">Honest</button>
+          <button type="button" class="mark-btn liar" id="mark-liar">Liar</button>
+        </div>
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+        <div class="win" id="win-box"></div>
+        <div class="finish-scoreboard" id="finish-scoreboard-panel"></div>
+        <div class="win-actions" hidden><button type="button" class="btn primary to-front-btn">Back to front page</button></div>
+      </section>
+    </div>
   <div class="action-bar" aria-label="Selected person">
     <div class="bar-who" id="bar-who"></div>
     <p class="bar-statement" id="bar-statement"></p>
@@ -673,6 +822,15 @@
       <button type="button" class="mark-btn liar" id="mark-liar-bar">Liar</button>
     </div>
   </div>
+
+    <div class="finish-overlay" aria-label="Puzzle finished">
+    <div class="finish-card">
+    <div class="bar-win" id="bar-win"></div>
+    <div class="finish-scoreboard" id="finish-scoreboard"></div>
+    <div class="win-actions" hidden><button type="button" class="btn primary to-front-btn">Back to front page</button></div>
+    </div>
+  </div>
+</section>
 
   <div class="confirm-overlay" id="confirm-overlay">
     <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
@@ -2264,7 +2422,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   /* ---------- done records: local storage + merge ---------- */
   // Scores were reset on 29 Dec 2026. Records only count if they
   // carry this resetId, so old local saves, old shared data and old
-  // backups cannot bring the pre-reset scores back.
+  // old saves cannot bring the pre-reset scores back.
   const RESET_ID = "2026-12-29-reset";
   function emptyStore() { return { version: 2, resetId: RESET_ID, puzzles: {} }; }
   function isCurrentStore(data) {
@@ -2358,17 +2516,20 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   /* ---------- shared sync (jsonstorage bin) ---------- */
   let syncState = BIN_URL ? "idle" : "unconfigured";
   let lastSyncAction = "load";
-  // Success is just the tiny dot/label in the sticky header; a
-  // failure also shows the prominent warning bar with Retry.
+  // Success is just the tiny dot/label (front page and game
+  // header); a failure also shows the warning bar with Retry.
   function setSyncState(state) {
     syncState = state;
     const labels = { idle: "Sync…", syncing: "Syncing…", synced: "Synced",
                      failed: "Sync failed", unconfigured: "This device only" };
-    const indicator = $("sync-indicator");
-    indicator.dataset.state = state;
-    $("sync-label").textContent = labels[state] || state;
-    indicator.setAttribute("aria-label", "Sync status: " + (labels[state] || state).toLowerCase());
-    $("sync-warning").classList.toggle("show", state === "failed");
+    document.querySelectorAll(".sync-indicator").forEach(indicator => {
+      indicator.dataset.state = state;
+      const label = indicator.querySelector(".sync-label");
+      if (label) label.textContent = labels[state] || state;
+      indicator.setAttribute("aria-label", "Sync status: " + (labels[state] || state).toLowerCase());
+    });
+    document.querySelectorAll(".sync-warning").forEach(w =>
+      w.classList.toggle("show", state === "failed"));
   }
   async function fetchShared() {
     const res = await fetch(BIN_URL, { cache: "no-store" });
@@ -2465,6 +2626,11 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   let selected = 0;
   let mistakes = 0;
   let startAt = null, finalSeconds = null, finished = false;
+  // Front-page choices for the next puzzle played, and whether
+  // the game screen has been entered (so Continue can resume it).
+  let chosenMode = "standard";
+  let chosenSize = "auto";
+  let enteredGame = false;
   let player = "calvin";
   try {
     const saved = localStorage.getItem(LS_PLAYER);
@@ -2519,6 +2685,73 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       return "<strong>" + match + "</strong>";
     });
   }
+  /* ---------- sounds (small WebAudio tones, original-game feel) ---------- */
+  const LS_SOUND = "whos-fibbing:v2:sound";
+  let soundOn = true;
+  try { soundOn = localStorage.getItem(LS_SOUND) !== "off"; } catch (e) { /* ignore */ }
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!soundOn) return null;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  // Audio can only start from a tap (iOS/Android autoplay rules),
+  // so warm it up on the first pointer down anywhere.
+  document.addEventListener("pointerdown", () => { ensureAudio(); }, { passive: true });
+  function tone(freq, delay, dur, type, gain, slideTo) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const t0 = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const amp = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      amp.gain.setValueAtTime(0.0001, t0);
+      amp.gain.exponentialRampToValueAtTime(gain, t0 + 0.012);
+      amp.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(amp); amp.connect(ctx.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.02);
+    } catch (e) { /* sound is decoration; never break play */ }
+  }
+  function playSound(name) {
+    if (!soundOn) return;
+    if (name === "select") {
+      tone(660, 0, 0.055, "sine", 0.045);
+    } else if (name === "honest") {
+      tone(659.25, 0, 0.11, "sine", 0.07);
+      tone(880, 0.07, 0.16, "sine", 0.07);
+    } else if (name === "liar") {
+      tone(440, 0, 0.11, "triangle", 0.075);
+      tone(329.63, 0.07, 0.17, "triangle", 0.075);
+    } else if (name === "wrong") {
+      tone(185, 0, 0.18, "square", 0.04, 138);
+    } else if (name === "finish") {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
+        tone(f, i * 0.1, 0.24, "sine", 0.075));
+    }
+  }
+  function renderSoundToggle() {
+    const btn = $("sound-toggle");
+    btn.setAttribute("aria-pressed", String(soundOn));
+    btn.textContent = soundOn ? "Sound: on" : "Sound: off";
+  }
+  renderSoundToggle();
+  $("sound-toggle").addEventListener("click", () => {
+    soundOn = !soundOn;
+    try { localStorage.setItem(LS_SOUND, soundOn ? "on" : "off"); } catch (e) { /* ignore */ }
+    renderSoundToggle();
+    if (soundOn) playSound("select");
+  });
+
   const LS_MARKERS = "whos-fibbing:v2:markers";
   let markersOn = false;
   try { markersOn = localStorage.getItem(LS_MARKERS) === "on"; } catch (e) { /* ignore */ }
@@ -2535,16 +2768,15 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     selected = puzzle.revealed;
     mistakes = 0;
     startAt = null; finalSeconds = null; finished = false;
-    $("mode-standard").setAttribute("aria-pressed", String(id.mode === "standard"));
-    $("mode-alt").setAttribute("aria-pressed", String(id.mode === "alt"));
-    $("mode-note").textContent = id.mode === "alt"
-      ? "Alternative mode: an alternative rule (mirror symmetry, connected liars, dotted squares and more) plus knight's moves, conditionals, mirrors and majorities mixed with standard clues. Dotted squares have a small dark dot in the top-right corner; people a statement mentions get a pale sage backdrop."
-      : "Standard clues: neighbours, rows, columns, jobs, directions and comparisons.";
+    setChosenMode(id.mode);
     if (id.type === "date") $("date-input").value = id.value;
     else $("seed-input").value = id.value;
     setMessage("", "");
+    $("front-message").textContent = "";
     $("win-box").className = "win";
     $("win-box").textContent = "";
+    $("bar-win").textContent = "";
+    $("game-screen").classList.remove("is-finished");
     renderAll();
   }
 
@@ -2552,7 +2784,8 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     $("identity-title").textContent = puzzleSummary(identity);
     $("identity-sub").textContent = identityTitle(identity) + " · " +
       puzzle.cols + "×" + puzzle.rows;
-    $("options-summary").textContent = "Puzzle options · " + puzzleSummary(identity);
+    $("game-identity").textContent = puzzleSummary(identity);
+    updateFrontLabels();
     $("rule-text").innerHTML = highlight(puzzle.rule.text);
     renderBoard(); renderPanel(); renderStats(); renderDoneBadges(); renderProgress();
   }
@@ -2567,6 +2800,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     const board = $("board");
     board.style.gridTemplateColumns = "repeat(" + puzzle.cols + ", 1fr)";
     board.classList.toggle("cols-4", puzzle.cols === 4);
+    board.style.setProperty("--rows", String(puzzle.rows));
     const colHeads = $("col-heads");
     colHeads.style.gridTemplateColumns = "repeat(" + puzzle.cols + ", 1fr)";
     colHeads.classList.toggle("cols-4", puzzle.cols === 4);
@@ -2612,6 +2846,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
          marks[i] === 0 ? ", marked honest" : marks[i] === 1 ? ", marked liar" : ", unmarked") +
         (markerSet.has(i) ? ", marker: can be worked out from their own statement" : ""));
       btn.addEventListener("click", () => {
+        playSound("select");
         ensureTimerStarted();
         if (i !== selected && messagePerson !== i) setMessage("", "");
         selected = i; renderBoard(); renderPanel();
@@ -2653,6 +2888,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     barTruth.innerHTML = marks[i] === 1 ? truth.innerHTML : "";
     $("mark-honest-bar").disabled = !canMark;
     $("mark-liar-bar").disabled = !canMark;
+    document.querySelectorAll(".win-actions").forEach(el => { el.hidden = !finished; });
   }
   // The message line describes one person (a mark result, a mistake
   // or nobody in particular. Changing the selection to a
@@ -2699,6 +2935,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     ensureTimerStarted();
     const truth = (puzzle.solutionMask >>> selected) & 1;
     if (kind !== truth) {
+      playSound("wrong");
       mistakes++;
       renderStats();
       const recordedNotClean = recordNotCleanIfUnscored("mistake");
@@ -2718,6 +2955,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       return;
     }
     marks[selected] = kind;
+    if (!marks.every(m => m !== -1)) playSound(kind === 0 ? "honest" : "liar");
     setMessage(kind === 0
       ? puzzle.names[selected] + " is honest, so their statement is true."
       : puzzle.names[selected] + " is a liar — read the flipped truth below their statement.", "good", selected);
@@ -2726,6 +2964,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   }
 
   function onWin() {
+    playSound("finish");
     finished = true;
     finalSeconds = elapsedSeconds();
     renderStats(); renderPanel();
@@ -2734,13 +2973,17 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     const result = HearsayCore.puzzleResult(entry);
     const win = $("win-box");
     win.className = "win show";
-    win.textContent = "Case closed, " + PLAYER_LABEL[player] + "! " + identityTitle(identity) +
+    const winText = "Case closed, " + PLAYER_LABEL[player] + "! " + identityTitle(identity) +
       " · " + puzzle.size + " people · " + modeLabel(identity.mode) + " — " +
       fmtTime(finalSeconds) + ", " +
       mistakes + (mistakes === 1 ? " mistake" : " mistakes") +
       ". Ticked off for " + PLAYER_LABEL[player] + ". " +
       result.text + "." +
       (rec && typeof rec.bestTime === "number" ? " Best time for this puzzle: " + fmtTime(rec.bestTime) + "." : "");
+    win.textContent = winText;
+    $("bar-win").textContent = winText;
+    $("game-screen").classList.add("is-finished");
+    renderPanel();
     renderDoneBadges(); renderProgress();
     syncWrite();
   }
@@ -2849,34 +3092,39 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       BOARD_SIZES.includes(e.identity.size) &&
       ["standard", "alt"].includes(e.identity.mode));
     const counts = HearsayCore.scoreboard(entries);
-    const board = $("scoreboard");
-    board.innerHTML = "";
-    const table = document.createElement("table");
-    table.className = "score-table";
-    table.innerHTML = "<thead><tr><th scope=\"col\">Player</th>" +
-      "<th scope=\"col\">Wins</th><th scope=\"col\">Completed</th>" +
-      "<th scope=\"col\">Done</th></tr></thead><tbody></tbody>";
-    const tbody = table.querySelector("tbody");
-    for (const p of PLAYERS) {
-      const c = counts[p];
-      const doneCount = entries.filter(e => e[p] && e[p].done).length;
-      const row = document.createElement("tr");
-      if (p === player) {
-        row.className = "selected-player";
-        row.setAttribute("aria-current", "true");
+    // The same Wins/Completed/Done tallies sit on the front page
+    // and on the finish screen; never on the game screen itself.
+    for (const boardId of ["scoreboard", "finish-scoreboard", "finish-scoreboard-panel"]) {
+      const board = $(boardId);
+      if (!board) continue;
+      board.innerHTML = "";
+      const table = document.createElement("table");
+      table.className = "score-table";
+      table.innerHTML = "<thead><tr><th scope=\"col\">Player</th>" +
+        "<th scope=\"col\">Wins</th><th scope=\"col\">Completed</th>" +
+        "<th scope=\"col\">Done</th></tr></thead><tbody></tbody>";
+      const tbody = table.querySelector("tbody");
+      for (const p of PLAYERS) {
+        const c = counts[p];
+        const doneCount = entries.filter(e => e[p] && e[p].done).length;
+        const row = document.createElement("tr");
+        if (p === player) {
+          row.className = "selected-player";
+          row.setAttribute("aria-current", "true");
+        }
+        const name = document.createElement("th");
+        name.scope = "row";
+        name.textContent = PLAYER_LABEL[p];
+        row.appendChild(name);
+        for (const value of [c.wins, c.clean, doneCount]) {
+          const td = document.createElement("td");
+          td.textContent = String(value);
+          row.appendChild(td);
+        }
+        tbody.appendChild(row);
       }
-      const name = document.createElement("th");
-      name.scope = "row";
-      name.textContent = PLAYER_LABEL[p];
-      row.appendChild(name);
-      for (const value of [c.wins, c.clean, doneCount]) {
-        const td = document.createElement("td");
-        td.textContent = String(value);
-        row.appendChild(td);
-      }
-      tbody.appendChild(row);
+      board.appendChild(table);
     }
-    board.appendChild(table);
     renderDoneList(entries);
   }
 
@@ -2933,9 +3181,9 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       openBtn.className = "btn small";
       openBtn.textContent = "Open puzzle";
       openBtn.addEventListener("click", () => {
-        $("size-select").value = String(id.size);
+        setChosenSize(String(id.size));
         loadPuzzle(Object.assign({}, id));
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        showGame();
       });
       actions.appendChild(openBtn);
       for (const p of PLAYERS) {
@@ -2978,60 +3226,51 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       return ok;
     }
   }
-  function exportData() {
-    return JSON.stringify({ version: 2, resetId: RESET_ID, exportedAt: new Date().toISOString(), puzzles: store.puzzles }, null, 2);
-  }
-  function importData(text) {
-    const msg = $("import-message");
-    let parsed;
-    try {
-      parsed = JSON.parse(text);
-    } catch (e) {
-      msg.textContent = "Import failed: that is not valid JSON. Nothing was changed.";
-      msg.className = "message bad";
-      return;
-    }
-    if (!parsed || typeof parsed !== "object" || !parsed.puzzles || typeof parsed.puzzles !== "object") {
-      msg.textContent = "Import failed: no puzzle records found in that data. Nothing was changed.";
-      msg.className = "message bad";
-      return;
-    }
-    if (!isCurrentStore(parsed)) {
-      msg.textContent = "Import failed: that backup is from before the scores were reset. Nothing was changed.";
-      msg.className = "message bad";
-      return;
-    }
-    const valid = Object.values(parsed.puzzles).filter(e =>
-      e && e.identity && (e.identity.type === "date" || e.identity.type === "seed") &&
-      BOARD_SIZES.includes(e.identity.size) && ["standard", "alt"].includes(e.identity.mode));
-    // Old 21-person records are ignored; every other record in
-    // the same backup still imports.
-    const ignoredOld = Object.values(parsed.puzzles).filter(e =>
-      e && e.identity && e.identity.size === 21).length;
-    if (!valid.length) {
-      msg.textContent = ignoredOld
-        ? "Import failed: that backup only has old 21-person records, which are no longer used. Nothing was changed."
-        : "Import failed: no valid puzzle records found. Nothing was changed.";
-      msg.className = "message bad";
-      return;
-    }
-    const incoming = { version: 2, resetId: RESET_ID, puzzles: {} };
-    for (const e of valid) incoming.puzzles[identityKey(e.identity)] = e;
-    mergeStores(store, incoming);
-    saveLocal();
-    renderProgress(); renderDoneBadges();
-    msg.textContent = "Imported " + valid.length + (valid.length === 1 ? " record" : " records") +
-      ", keeping the best result for each person and puzzle." +
-      (ignoredOld ? " Old 21-person records were ignored." : "");
-    msg.className = "message good";
-    syncWrite();
-  }
-
   /* ---------- controls ---------- */
   function resolvedSize(forDateStr) {
-    const sel = $("size-select").value;
-    if (sel !== "auto") return Number(sel);
+    if (chosenSize !== "auto") return Number(chosenSize);
     return HearsayCore.autoSizeForDate(forDateStr || todayStr());
+  }
+  function setChosenMode(mode) {
+    chosenMode = mode;
+    $("mode-standard").setAttribute("aria-pressed", String(mode === "standard"));
+    $("mode-alt").setAttribute("aria-pressed", String(mode === "alt"));
+    $("mode-note").textContent = mode === "alt"
+      ? "Alternative mode: an alternative rule (mirror symmetry, connected liars, dotted squares and more) plus knight's moves, conditionals, mirrors and majorities mixed with standard clues. Dotted squares have a small dark dot in the top-right corner; people a statement mentions get a pale sage backdrop."
+      : "Standard clues: neighbours, rows, columns, jobs, directions and comparisons.";
+    updateFrontLabels();
+  }
+  function setChosenSize(value) {
+    chosenSize = value;
+    document.querySelectorAll(".size-btn").forEach(btn =>
+      btn.setAttribute("aria-pressed", String(btn.dataset.size === value)));
+    updateFrontLabels();
+  }
+  function updateFrontLabels() {
+    const today = todayStr();
+    $("today-label").textContent = shortIdentity({ type: "date", value: today }) +
+      " · " + modeShort(chosenMode) + " · " + resolvedSize(today) + " people";
+    const btn = $("continue-btn");
+    if (!identity || !enteredGame) { btn.hidden = true; return; }
+    btn.hidden = false;
+    const marked = marks.filter(m => m !== -1).length;
+    $("continue-label").textContent = puzzleSummary(identity) +
+      (finished ? " · finished" : marked > 1 ? " · " + marked + " of " + puzzle.size + " marked" : "");
+  }
+  function showGame() {
+    enteredGame = true;
+    $("front-screen").hidden = true;
+    $("game-screen").hidden = false;
+    document.body.classList.add("game-mode");
+    window.scrollTo(0, 0);
+    updateFrontLabels();
+  }
+  function showFront() {
+    $("game-screen").hidden = true;
+    $("front-screen").hidden = false;
+    document.body.classList.remove("game-mode");
+    window.scrollTo(0, 0);
+    updateFrontLabels();
   }
   let confirmOnOk = null;
   let confirmReturnFocus = null;
@@ -3064,7 +3303,9 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   function applyPlayer(p) {
     player = p;
     try { localStorage.setItem(LS_PLAYER, p); } catch (e) { /* ignore */ }
-    for (const q of PLAYERS) $("player-" + q).setAttribute("aria-pressed", String(p === q));
+    $("game-player").textContent = PLAYER_LABEL[p];
+    document.querySelectorAll(".front-player-btn").forEach(btn =>
+      btn.setAttribute("aria-pressed", String(btn.dataset.player === p)));
     if (puzzle) { renderDoneBadges(); renderProgress(); }
   }
   function setPlayer(p) {
@@ -3087,27 +3328,40 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     }
     applyPlayer(p);
   }
-  function setMode(mode) {
-    if (!identity || identity.mode === mode) return;
-    loadPuzzle({ type: identity.type, value: identity.value, size: identity.size, mode });
-  }
+  function setMode(mode) { setChosenMode(mode); }
 
   $("mode-standard").addEventListener("click", () => setMode("standard"));
   $("mode-alt").addEventListener("click", () => setMode("alt"));
-  for (const q of PLAYERS) $("player-" + q).addEventListener("click", () => setPlayer(q));
+  document.querySelectorAll(".front-player-btn").forEach(btn =>
+    btn.addEventListener("click", () => setPlayer(btn.dataset.player)));
+  document.querySelectorAll(".size-btn").forEach(btn =>
+    btn.addEventListener("click", () => setChosenSize(btn.dataset.size)));
+  $("back-btn").addEventListener("click", showFront);
+  $("continue-btn").addEventListener("click", showGame);
+  document.querySelectorAll(".to-front-btn").forEach(btn =>
+    btn.addEventListener("click", showFront));
   $("play-date").addEventListener("click", () => {
     const value = $("date-input").value || todayStr();
-    loadPuzzle({ type: "date", value, size: resolvedSize(value), mode: identity.mode });
+    loadPuzzle({ type: "date", value, size: resolvedSize(value), mode: chosenMode });
+    showGame();
   });
   $("play-today").addEventListener("click", () => {
     const value = todayStr();
     $("date-input").value = value;
-    loadPuzzle({ type: "date", value, size: resolvedSize(value), mode: identity.mode });
+    loadPuzzle({ type: "date", value, size: resolvedSize(value), mode: chosenMode });
+    showGame();
   });
   $("play-seed").addEventListener("click", () => {
     const value = $("seed-input").value.trim();
-    if (!value) { setMessage("Type a seed first — any word or phrase works.", "bad"); return; }
-    loadPuzzle({ type: "seed", value, size: resolvedSize(null), mode: identity.mode });
+    if (!value) {
+      const msg = $("front-message");
+      msg.textContent = "Type a seed first — any word or phrase works.";
+      msg.className = "message bad";
+      $("seed-input").focus();
+      return;
+    }
+    loadPuzzle({ type: "seed", value, size: resolvedSize(null), mode: chosenMode });
+    showGame();
   });
   $("seed-input").addEventListener("keydown", e => { if (e.key === "Enter") $("play-seed").click(); });
   $("play-random").addEventListener("click", () => {
@@ -3116,14 +3370,8 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     const seed = wordsA[Math.floor(Math.random() * wordsA.length)] + "-" +
                  wordsB[Math.floor(Math.random() * wordsB.length)] + "-" +
                  Math.floor(100 + Math.random() * 900);
-    loadPuzzle({ type: "seed", value: seed, size: resolvedSize(null), mode: identity.mode });
-  });
-  $("size-select").addEventListener("change", () => {
-    if (!identity) return;
-    const size = resolvedSize(identity.type === "date" ? identity.value : null);
-    if (size !== identity.size) {
-      loadPuzzle({ type: identity.type, value: identity.value, size, mode: identity.mode });
-    }
+    loadPuzzle({ type: "seed", value: seed, size: resolvedSize(null), mode: chosenMode });
+    showGame();
   });
 
   $("mark-honest").addEventListener("click", () => markSelected(0));
@@ -3142,11 +3390,12 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       return;
     }
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) return;
+    if ($("game-screen").hidden) return;
     if (e.key === "h" || e.key === "H") markSelected(0);
     if (e.key === "l" || e.key === "L") markSelected(1);
   });
 
-  ["copy-link-btn", "copy-link-btn-options"].forEach(id => {
+  ["copy-link-btn"].forEach(id => {
     $(id).addEventListener("click", async () => {
       const btn = $(id);
       const ok = await copyText(queryFor(identity),
@@ -3156,33 +3405,11 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       setTimeout(() => { btn.textContent = "Copy link"; }, 2000);
     });
   });
-  $("sync-retry-btn").addEventListener("click", () =>
-    lastSyncAction === "write" ? syncWrite() : syncLoad());
-  $("export-copy-btn").addEventListener("click", () => copyText(exportData(), "Export copied — Calvin's, Cheryl's and Tyler's records."));
-  $("export-download-btn").addEventListener("click", () => {
-    const blob = new Blob([exportData()], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "whos-fibbing-ticks.json";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
-  $("import-paste-btn").addEventListener("click", () => importData($("import-text").value));
-  $("import-file").addEventListener("change", e => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    file.text().then(importData).catch(() => {
-      const msg = $("import-message");
-      msg.textContent = "Import failed: could not read that file. Nothing was changed.";
-      msg.className = "message bad";
-    });
-    e.target.value = "";
-  });
-
+  document.querySelectorAll(".sync-retry-btn").forEach(btn =>
+    btn.addEventListener("click", () =>
+      lastSyncAction === "write" ? syncWrite() : syncLoad()));
   /* ---------- initial puzzle from URL parameters ---------- */
+  let initialFromLink = false;
   function initialIdentity() {
     let params;
     try { params = new URLSearchParams(window.location.search); }
@@ -3193,23 +3420,25 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     const sizeParam = rawSize === 21 ? 18 : rawSize;
     const date = params.get("date");
     const seed = params.get("seed");
+    if (BOARD_SIZES.includes(sizeParam)) setChosenSize(String(sizeParam));
     if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      initialFromLink = true;
       const size = BOARD_SIZES.includes(sizeParam) ? sizeParam : HearsayCore.autoSizeForDate(date);
-      if (BOARD_SIZES.includes(sizeParam)) $("size-select").value = String(sizeParam);
       return { type: "date", value: date, size, mode };
     }
     if (seed) {
+      initialFromLink = true;
       const size = BOARD_SIZES.includes(sizeParam) ? sizeParam : HearsayCore.autoSizeForDate(todayStr());
-      if (BOARD_SIZES.includes(sizeParam)) $("size-select").value = String(sizeParam);
       return { type: "seed", value: seed, size, mode };
     }
     const today = todayStr();
-    return { type: "date", value: today, size: HearsayCore.autoSizeForDate(today), mode };
+    return { type: "date", value: today, size: resolvedSize(today), mode };
   }
 
   setPlayer(player);
   $("date-input").value = todayStr();
   loadPuzzle(initialIdentity());
+  if (initialFromLink) showGame(); else showFront();
   syncLoad();
 })();
 </script>
