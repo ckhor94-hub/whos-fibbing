@@ -413,18 +413,28 @@
   .continue-btn{margin-top:14px;border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
   .play-today-btn{margin-top:10px}
   .btn-sub{font-size:.86rem;font-weight:700;opacity:.75}
-  .alt-rules-link{background:none;border:0;padding:6px 2px;color:var(--blue);
+  .alt-mode-jump{background:none;border:0;padding:6px 2px;color:var(--blue);
     font-weight:800;text-decoration:underline;text-underline-offset:3px;
     justify-self:start;min-height:36px;text-align:left}
-  .alt-rules-link:hover{color:var(--ink)}
-  .seed-actions{display:flex;gap:8px;flex:2 1 320px;flex-wrap:wrap}
-  .seed-actions .btn{flex:1 1 0;padding-left:8px;padding-right:8px;white-space:nowrap}
-  .alt-rules-screen{max-width:760px;width:100%;margin:0 auto;padding:16px 0 8px}
-  .alt-rules-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px}
-  .alt-rules-head h2{font-size:1.7rem}
-  .alt-rules-screen>details{background:#ffffff;border-radius:18px;padding:12px 16px;margin-top:14px}
-  .alt-rules-screen>details>summary{font-size:1.12rem;min-height:44px}
-  .alt-rules-back-bottom{margin-top:16px}
+  .alt-mode-jump:hover{color:var(--ink)}
+  .seed-actions{display:flex;gap:8px;flex:2 1 320px;flex-wrap:nowrap}
+  /* Play seed, Random seed and Copy link stay on one row, so Copy
+     link sits beside Random seed at every width. This selector
+     outranks the sidebar rule that gives option buttons a 40%
+     basis, which wrapped Copy link onto its own row on desktop. */
+  #puzzle-options .seed-actions .btn{flex:1 1 0;min-width:0;
+    padding-left:8px;padding-right:8px;white-space:nowrap}
+  @media(max-width:560px){
+    #puzzle-options .seed-actions{gap:6px}
+    #puzzle-options .seed-actions .btn{font-size:.88rem;padding-left:4px;padding-right:4px}
+  }
+  /* Alternative clues and alternative rules live on the front page
+     under the one "Alternative mode" heading; the button in Puzzle
+     options scrolls down to this section. */
+  details.disclosure.alt-mode-section{scroll-margin-top:14px}
+  .alt-mode-heading{display:inline;font-size:1.3rem}
+  .alt-subhead{font-size:1.12rem;margin:20px 0 6px}
+  .alt-subhead:first-of-type{margin-top:8px}
   #front-message{margin:0;min-height:0}
   #front-message:empty{display:none}
   .front-screen details.disclosure{margin-top:14px}
@@ -581,7 +591,7 @@
             <button type="button" id="mode-standard" aria-pressed="true">Standard clues</button>
             <button type="button" id="mode-alt" aria-pressed="false">Alternative mode</button>
           </div>
-          <button type="button" class="alt-rules-link" id="alt-rules-link">Alternative mode rules</button>
+          <button type="button" class="alt-mode-jump" id="alt-mode-jump" aria-controls="alternative-mode">Alternative mode rules <span aria-hidden="true">↓</span></button>
         </div>
         <div class="field">
           <label id="size-label">Board size</label>
@@ -655,50 +665,23 @@
         <p><strong>The “me and someone else” trick.</strong> If someone says “Cleo and I are opposite: one honest, one a liar”, Cleo must be a liar either way: if the speaker is honest, exactly one of them is a liar and it is not the speaker; if the speaker is lying, they are actually the same, so Cleo is a liar too. Likewise “Cleo and I are the same: both honest or both liars” always makes Cleo honest. These settle Cleo without knowing anything about the speaker.</p>
       </div>
     </details>
-    <details>
-      <summary>Calvin vs Cheryl vs Tyler scoring — Wins, Completed and Done</summary>
-      <div class="body">
-        <ul>
-          <li>Your <strong>first attempt</strong> at each puzzle is the one that counts, and it is permanent. Replaying a puzzle can improve your best time, but it can never change your first attempt.</li>
-          <li>There are three tallies: <strong>Wins</strong>, <strong>Completed</strong> and <strong>Done</strong>.</li>
-          <li><strong>Wins:</strong> a puzzle counts as a win for you as soon as you finish it with <strong>no mistakes</strong> and <strong>nobody has a faster clean time</strong> on that puzzle yet. You do not need to wait for anyone else: a lone clean finish is a win straight away. If another player later finishes cleanly in a faster time, the win moves to them. Equal fastest clean times each count as a win.</li>
-          <li><strong>Completed:</strong> every puzzle you finish with no mistakes counts, whatever your time and whoever is fastest. A win counts in both Wins and Completed.</li>
-          <li><strong>Done:</strong> every puzzle you finish counts, and a clean finish counts in Done as well. If you make a mistake, that attempt cannot count towards Wins or Completed for that puzzle, but finishing it still counts towards Done.</li>
-          <li>The timer starts on your <strong>first tap on the board or first mark</strong>, the same for everyone, so reading the rule first costs nothing. It stops when the puzzle is completed.</li>
-        </ul>
-      </div>
-    </details>
-    <details>
-      <summary>Tracking and sharing</summary>
-      <div class="body">
-        <ul>
-          <li>Choose <strong>Calvin</strong>, <strong>Cheryl</strong> or <strong>Tyler</strong> on the front page. Finishing a puzzle ticks it off for that person automatically, with the time and mistakes. Replaying keeps the best result. Standard and alternative versions of the same date are tracked separately.</li>
-          <li>Tick records are <strong>saved in this browser</strong> and survive reloads, and they sync between Calvin's, Cheryl's and Tyler's copies of the page.</li>
-          <li>“Copy puzzle link” copies a link ending such as <span class="kbd">?date=2026-12-29&amp;size=12&amp;mode=alt</span>. Add it to the end of this page's address to reopen the exact puzzle; random puzzles get a seed so they can be reopened too.</li>
-        </ul>
-      </div>
-    </details>
   </details>
 
-    <details class="disclosure" id="tally-explanation">
+  <details class="disclosure" id="tally-explanation">
     <summary>What Wins, Completed and Done mean</summary>
     <div class="body small tally-defs">
       <p><strong>Wins</strong> — you finished with no mistakes and nobody has a faster clean time on that puzzle yet. If someone later finishes cleanly in a faster time, the win moves to them.</p>
       <p><strong>Completed</strong> — you finished with no mistakes, whatever your time. A win counts in both Wins and Completed.</p>
       <p><strong>Done</strong> — you finished the puzzle. A clean finish counts in Done as well.</p>
+      <p>Your <strong>first attempt</strong> at each puzzle is the one that counts, and it is permanent. Equal fastest clean times each count as a win.</p>
+      <p>The timer starts on your <strong>first tap on the board or first mark</strong>, so reading the rule first costs nothing. It stops when the puzzle is completed.</p>
     </div>
   </details>
 
-  </section>
-
-  <section class="alt-rules-screen" id="alt-rules-screen" aria-label="Alternative mode rules" hidden>
-    <div class="alt-rules-head">
-      <button type="button" class="back-btn alt-rules-back" aria-label="Back to front page"><span aria-hidden="true">←</span> Front page</button>
-      <h2>Alternative mode rules</h2>
-    </div>
-    <details open>
-      <summary>Alternative clues</summary>
-      <div class="body">
+  <details class="disclosure alt-mode-section" id="alternative-mode" open>
+    <summary><h2 class="alt-mode-heading">Alternative mode</h2></summary>
+    <h3 class="alt-subhead">Alternative clues</h3>
+    <div class="body">
         <p>Alternative mode mixes the standard clues with these extra types, and its rule always comes from the alternative rules below. In alternative mode, dotted squares are marked with a small dark dot in the top-right corner and have no shading.</p>
         <ul>
           <li><strong>Knight's move:</strong> squares a chess knight could reach — two squares in one direction and one square sideways, in any combination.</li>
@@ -714,11 +697,9 @@
           <li><strong>Job comparison:</strong> which of two jobs has more liars among its people.</li>
           <li><strong>Down-right diagonal:</strong> the diagonal line running from top-left to bottom-right through a person, counting everyone on that line except the person themself.</li>
         </ul>
-      </div>
-    </details>
-    <details open>
-      <summary>Alternative rules</summary>
-      <div class="body">
+    </div>
+    <h3 class="alt-subhead">Alternative rules</h3>
+    <div class="body">
         <p>In alternative mode the rule at the top of the board always comes from this list, never from the standard rules. Like every rule, it is always true for the whole board.</p>
         <ul>
           <li><strong>“The liar pattern is mirror-symmetric left to right.”</strong> Each person and their <strong>mirror opposite</strong> — the person in the same row, on the other side of the board's vertical centre line — are always the same kind: if one is a liar, the other is too, and likewise for honest. On a 3-column board the pairs are <strong>column A with column C</strong> in each row, and <strong>column B is the centre column</strong>: people in column B mirror to themselves, so the rule says nothing about them and they can be either kind. On the 4-column super hard board there is no centre column, and the pairs are <strong>column A with column D</strong> and <strong>column B with column C</strong>.</li>
@@ -771,8 +752,8 @@
           <li><strong>“Everyone in the middle row is the same kind.”</strong> The middle row — row 2 on a 9-person board, row 3 on a 15- or 20-person board — is either all honest or all liars, and the rule says nothing about the other rows. This rule does not appear on a 12- or 18-person board, which has 4 or 6 rows and no single middle row.</li>
         </ul>
       </div>
-    </details>
-    <button type="button" class="btn alt-rules-back alt-rules-back-bottom">Back to front page</button>
+  </details>
+
   </section>
 
   <section class="game-screen" id="game-screen" aria-label="Game" hidden>
@@ -3255,7 +3236,6 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   function showGame() {
     enteredGame = true;
     $("front-screen").hidden = true;
-    $("alt-rules-screen").hidden = true;
     $("game-screen").hidden = false;
     document.body.classList.add("game-mode");
     window.scrollTo(0, 0);
@@ -3263,7 +3243,6 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   }
   function showFront() {
     $("game-screen").hidden = true;
-    $("alt-rules-screen").hidden = true;
     $("front-screen").hidden = false;
     document.body.classList.remove("game-mode");
     window.scrollTo(0, 0);
@@ -3334,14 +3313,14 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   document.querySelectorAll(".size-btn").forEach(btn =>
     btn.addEventListener("click", () => setChosenSize(btn.dataset.size)));
   $("back-btn").addEventListener("click", showFront);
-  $("alt-rules-link").addEventListener("click", () => {
-    $("front-screen").hidden = true;
-    $("game-screen").hidden = true;
-    $("alt-rules-screen").hidden = false;
-    window.scrollTo(0, 0);
+  // The Alternative mode button just brings the reader down to the
+  // Alternative mode section further down the front page.
+  $("alt-mode-jump").addEventListener("click", () => {
+    const section = $("alternative-mode");
+    section.open = true;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   });
-  document.querySelectorAll(".alt-rules-back").forEach(btn =>
-    btn.addEventListener("click", showFront));
   $("continue-btn").addEventListener("click", showGame);
   document.querySelectorAll(".to-front-btn").forEach(btn =>
     btn.addEventListener("click", showFront));
