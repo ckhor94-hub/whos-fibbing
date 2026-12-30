@@ -18,7 +18,7 @@
     /* Mentioned/affected people keep the original pale sage wash.
        Dotted squares (alternative mode only) have no shading at all:
        just a small dark dot in the top-right corner. */
-    --sage:#e9ebdd;
+    --sage:#e4e7d3;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -120,7 +120,15 @@
   .col-heads{display:grid;gap:12px;text-align:center;font-size:.82rem;font-weight:800;color:var(--grey);text-transform:uppercase;padding-bottom:2px}
   .row-heads{display:grid;grid-template-rows:repeat(3,1fr);gap:16px;text-align:center;font-size:.82rem;font-weight:800;color:var(--grey)}
   .row-heads span{display:grid;place-items:center}
-  .board{display:grid;gap:16px 12px}
+  .board{display:grid;gap:16px 12px;position:relative}
+  /* Mentioned scope: pale sage/olive halo patches BEHIND the
+     tiles (original game). One patch per mentioned tile, expanded
+     into the gaps so contiguous tiles merge into one rounded
+     band/patch; marked tiles keep their fill, border and badge
+     on top of the halo. */
+  .halo-layer{position:absolute;inset:0;pointer-events:none;z-index:0}
+  .halo-patch{position:absolute;background:var(--sage)}
+  .board .person{z-index:1}
   .person{position:relative;text-align:center;border:1.5px solid var(--line);background:#ffffff;border-radius:16px;
     padding:10px 6px 16px;min-height:106px;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}
   .person .job-icon{width:30px;height:30px;color:var(--ink)}
@@ -133,15 +141,9 @@
   .person.is-honest .badge{display:inline-block;background:var(--blue)}
   .person.is-liar{border-color:var(--red);background:var(--red-bg)}
   .person.is-liar .badge{display:inline-block;background:var(--red)}
-  /* Affected by the selected statement: the original pale sage wash
-     filling the card. Marked honest/liar colours still win inside
-     the card, so blue and red stay readable. */
-  .person.mentioned{background:var(--sage)}
-  .person.mentioned.is-honest{background:var(--blue-bg)}
-  .person.mentioned.is-liar{background:var(--red-bg)}
-  .person.selected{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+  .person.selected{border-color:var(--ink);border-width:3.5px}
   .person.settled{opacity:.55}
-  .person.settled.mentioned{opacity:.8}
+  .person.settled.mentioned{opacity:.85}
   .person.settled::after{content:"✓";position:absolute;top:5px;left:9px;font-weight:900;color:var(--grey)}
   .person .marker-dot{position:absolute;top:-9px;right:-7px;width:25px;height:25px;border-radius:50%;
     background:var(--amber);color:var(--ink);font-weight:900;font-size:.95rem;display:grid;place-items:center;
@@ -260,11 +262,15 @@
   .panel-who .sub{color:var(--grey);font-weight:700;font-size:.95rem}
   .panel-statement{font-size:1.38rem;font-weight:600;line-height:1.4;margin:8px 0}
   .panel-statement strong{font-weight:900}
-  .truth{border-radius:12px;padding:10px 14px;margin:10px 0;line-height:1.45;display:none;font-weight:600}
+  .truth{margin:8px 0;line-height:1.45;display:none;font-weight:600;font-size:1.15rem}
   .truth.show{display:block}
-  .truth.honest{background:var(--blue-bg)}
-  .truth.liar{background:var(--red-bg)}
-  .truth b{text-transform:uppercase;font-size:.72rem;letter-spacing:.08em;display:block;margin-bottom:2px}
+  .truth .truth-label{font-weight:900}
+  /* A liar's statement is shown crossed out in red, as in the
+     original, with the Truth line under it. */
+  .statement-struck{color:var(--red);text-decoration:line-through;
+    text-decoration-thickness:2px}
+  .statement-struck .kw-honest,.statement-struck .kw-liar,
+  .statement-struck strong{color:var(--red)}
   .mark-row{display:flex;gap:12px;margin-top:14px}
   .mark-btn{flex:1;min-height:56px;border-radius:999px;font-size:1.15rem;font-weight:900;border:2px solid;color:#ffffff}
   .mark-btn.honest{border-color:var(--blue);background:var(--blue)}
@@ -314,7 +320,7 @@
   .example-card.honest .badge{background:var(--blue)}
   .example-card.liar{border-color:var(--red);background:var(--red-bg)}
   .example-card.liar .badge{background:var(--red)}
-  .example-card.mentioned{background:var(--sage)}
+  .example-card.mentioned{box-shadow:0 0 0 7px var(--sage)}
   .example-card.dotted-square::before{content:"";position:absolute;right:10px;top:20px;
     width:9px;height:9px;border-radius:50%;background:var(--ink);z-index:2}
   details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:#fafafa;margin-top:10px}
@@ -336,13 +342,10 @@
     .action-bar .bar-who{font-weight:900;font-size:.96rem;line-height:1.2}
     .action-bar .bar-who .sub{color:var(--grey);font-weight:700;font-size:.88rem}
     .action-bar .bar-statement{font-size:1.06rem;font-weight:600;line-height:1.3;margin:2px 0 0}
-    .action-bar .bar-truth{border-radius:10px;padding:6px 10px;margin-top:6px;
-      line-height:1.35;display:none;font-weight:600;font-size:.92rem}
+    .action-bar .bar-truth{margin-top:4px;
+      line-height:1.35;display:none;font-weight:600;font-size:.98rem}
     .action-bar .bar-truth.show{display:block}
-    .action-bar .bar-truth.honest{background:var(--blue-bg)}
-    .action-bar .bar-truth.liar{background:var(--red-bg)}
-    .action-bar .bar-truth b{text-transform:uppercase;font-size:.7rem;letter-spacing:.08em;
-      display:block;margin-bottom:1px}
+    .action-bar .bar-truth .truth-label{font-weight:900}
     .action-bar .bar-message{display:none;margin-top:6px;font-weight:700;line-height:1.35;font-size:.92rem}
     .action-bar .bar-message.show{display:block}
     .action-bar .bar-message.bad{color:var(--red)}
@@ -736,7 +739,7 @@
       <summary>Scoreboard: Calvin vs Cheryl vs Tyler</summary>
       <div class="body">
         <div id="scoreboard"></div>
-        <h3 style="margin-top:16px;font-size:1.1rem">This puzzle</h3>
+        <h3 style="margin-top:16px;font-size:1.1rem" id="this-puzzle-heading">This puzzle</h3>
         <div class="done-badges" id="done-badges"></div>
         <h3 style="margin-top:16px;font-size:1.1rem">Done &amp; scored puzzles</h3>
         <div class="done-list" id="done-list"></div>
@@ -757,24 +760,24 @@
       <ol>
         <li>Everyone is either <strong>honest</strong> or a <strong>liar</strong>. An honest person&rsquo;s statement is true; a liar&rsquo;s statement is false.</li>
         <li>Every statement is available from the start. One honest person is <strong>revealed</strong>, already marked, so you know their side.</li>
-        <li>Tap a person to read their statement. Everyone the statement mentions gets a <strong>pale sage backdrop</strong>; the selected person keeps the thick black border.</li>
+        <li>Tap a person to read their statement. Everyone the statement mentions gets a <strong>pale sage halo behind their card</strong> — a whole row or column shows as one band — including people already marked, who keep their blue or red card on top of the halo. The selected person keeps the thick black border.</li>
         <li>When you can prove it, tap <strong>Honest</strong> or <strong>Liar</strong> to mark them.</li>
-        <li>The <strong>rule</strong> at the top is always true, for the whole board. Start there: once you find the one liar in a row, a rule saying exactly 1 person in each row is a liar settles the rest of that row.</li>
+        <li>The <strong>rule</strong> at the top is always true, for the whole board. Start there: once you find the one liar in a row, a rule saying every row has exactly one liar settles the rest of that row.</li>
         <li>Mark everyone correctly to finish. A wrong mark is a <strong>mistake</strong> — it is counted, there is no limit, and you cannot lose.</li>
       </ol>
       <h3 class="alt-subhead">When you mark a liar</h3>
-      <p>The panel shows the <strong>truth</strong>: the flipped version of their statement. A lie flipped over is just as useful as an honest statement. For example, the truth behind &ldquo;I have exactly 2 honest neighbours&rdquo; is that they do not have exactly 2.</p>
+      <p>Their statement is crossed out in red and the panel shows the <strong>Truth</strong> line: the exact opposite of what they said. For example, &ldquo;None of my neighbors are liars&rdquo; becomes &ldquo;Truth &rarr; At least one of my neighbors is a liar.&rdquo;</p>
       <h3 class="alt-subhead">What statements talk about</h3>
       <ul>
-        <li><strong>Neighbour counts</strong> — &ldquo;I have exactly 2 liars as neighbours.&rdquo; Neighbours include diagonals: all squares touching a person, corners included.</li>
+        <li><strong>Neighbour counts</strong> — &ldquo;I have exactly 2 liars as neighbors&rdquo; or &ldquo;None of my neighbors are liars.&rdquo; Neighbors include diagonals: all squares touching a person, corners included.</li>
         <li><strong>Row and column counts</strong> — &ldquo;There is exactly 1 liar in column B.&rdquo; Columns are lettered A&ndash;D, rows numbered from the top.</li>
         <li><strong>Job counts</strong> — &ldquo;Exactly 1 of the 3 coders is a liar.&rdquo; Everyone&rsquo;s job is on their card.</li>
-        <li><strong>Direction</strong> — &ldquo;There are no liars to the left of Dex&rdquo;, and likewise right, above and below.</li>
+        <li><strong>Direction</strong> — &ldquo;There are no liars to the left of Dex&rdquo; and &ldquo;There is no honest person directly above me&rdquo;, and likewise right and below.</li>
         <li><strong>Same or opposite</strong> — &ldquo;Ada and Gwen are the same: both honest or both liars&rdquo;, or opposite: one honest, one a liar.</li>
         <li><strong>Comparisons</strong> — &ldquo;Row 1 has more liars than row 3.&rdquo;</li>
-        <li><strong>One of N</strong> — &ldquo;Finn is one of 2 liars in row 2.&rdquo;</li>
+        <li><strong>One of N</strong> — &ldquo;Finn is one of 2 liars in column B&rdquo; or &ldquo;Finn is the only liar in row 2.&rdquo;</li>
         <li><strong>Connected groups</strong> — &ldquo;All liars in column A are connected&rdquo; means at least 2 liars with no gaps between them along the column, and likewise for a row. Its flipped truth means fewer than 2 liars, or a gap between them.</li>
-        <li><strong>Every liar is a neighbour</strong> — &ldquo;Every liar in row 3 is my neighbour&rdquo; means row 3 has at least 1 liar, and every liar in row 3 touches the speaker, diagonals included.</li>
+        <li><strong>Every liar is a neighbour</strong> — &ldquo;Every liar in row 3 is my neighbor&rdquo; means row 3 has at least 1 liar, and every liar in row 3 touches the speaker, diagonals included.</li>
         <li><strong>Between two people</strong> — &ldquo;There is exactly 1 liar between Ada and Cleo.&rdquo;</li>
         <li><strong>Odd or even</strong> — &ldquo;Row 2 has an even number of liars.&rdquo;</li>
         <li><strong>Corners</strong> — &ldquo;None of the four corners are liars.&rdquo;</li>
@@ -1087,10 +1090,10 @@ const HearsayCore = (function () {
     const exactN = 3 + rngInt(rng, Math.max(1, Math.floor((n - 1) / 2) - 2));
     const rules = [
       { id: "row-exact-1", weight: 3,
-        text: "Exactly 1 person in each row is a liar.",
+        text: "Every row has exactly one liar.",
         test: m => rowMasks.every(rm => popcount(m & rm) === 1) },
       { id: "col-exact-1", weight: 3,
-        text: "Exactly 1 person in each column is a liar.",
+        text: "Every column has exactly one liar.",
         test: m => colMasks.every(cm => popcount(m & cm) === 1) },
       // Only offered where one liar per job gives a sensible liar
       // total: 3 jobs on a 9 board (3 liars), or 6-7 jobs on a
@@ -1106,7 +1109,7 @@ const HearsayCore = (function () {
         text: "There are more honest people than liars.",
         test: m => popcount(m) >= 2 && popcount(m) * 2 < n },
       { id: "liar-neighbour", weight: 2,
-        text: "Every liar has another liar next to them, counting diagonals.",
+        text: "Every liar has another liar next to them, even diagonally.",
         test: m => {
           if (popcount(m) < 2) return false;
           for (let i = 0; i < n; i++) if (bit(m, i) && (m & neighbourMasks[i]) === 0) return false;
@@ -1120,12 +1123,12 @@ const HearsayCore = (function () {
           return true;
         } },
       { id: "row-at-least-1", weight: 2,
-        text: "At least 1 person in each row is a liar.",
+        text: "Every row has at least one liar.",
         test: m => rowMasks.every(rm => popcount(m & rm) >= 1) },
       { id: "col-at-least-1", weight: 2,
-        text: "At least 1 person in each column is a liar.",
+        text: "Every column has at least one liar.",
         test: m => colMasks.every(cm => popcount(m & cm) >= 1) },
-      { id: "no-corner-liar", weight: 1, text: "None of the four corners is a liar.",
+      { id: "no-corner-liar", weight: 1, text: "None of the four corners are liars.",
         test: m => (m & cornerMask) === 0 && popcount(m) >= 2 }
     ];
     return rules;
@@ -1289,14 +1292,19 @@ const HearsayCore = (function () {
 
     // "There is exactly 1 liar in column B." / "There are exactly 3
     // honest people in row 3." / "There are no liars to the left of
-    // Dex." The where phrase carries the place.
+    // Dex." / "There is no honest person directly above me."
+    // The where phrase carries the place.
     function thereWording(where) {
       return (target, value) => {
         const sing = target === "liar" ? "liar" : "honest person";
         const plural = target === "liar" ? "liars" : "honest people";
+        if (value === 0 && target === "honest") return {
+          text: "There is no honest person " + where + ".",
+          neg: "There is at least one honest person " + where + "."
+        };
         if (value === 0) return {
-          text: "There are no " + plural + " " + where + ".",
-          neg: "There is at least 1 " + sing + " " + where + "."
+          text: "There are no liars " + where + ".",
+          neg: "There is at least one liar " + where + "."
         };
         if (value === 1) return {
           text: "There is exactly 1 " + sing + " " + where + ".",
@@ -1322,11 +1330,11 @@ const HearsayCore = (function () {
         };
         if (value === 0) return {
           text: "None of " + groupOf + " are " + plural + ".",
-          neg: "At least 1 of " + groupOf + " is " + sing + "."
+          neg: "At least one of " + groupOf + " is " + sing + "."
         };
         if (value === total) return {
           text: allSubject + " are " + plural + ".",
-          neg: "At least 1 of " + groupOf + " is " + otherSing + "."
+          neg: "At least one of " + groupOf + " is " + otherSing + "."
         };
         if (value === 1) return {
           text: "Exactly 1 of " + groupOf + " is " + sing + ".",
@@ -1339,29 +1347,32 @@ const HearsayCore = (function () {
       };
     }
 
-    // "I have exactly 2 liars as neighbours." / "I have exactly 1
-    // honest neighbour." / "Gwen has exactly 1 liar neighbour."
+    // "I have exactly 2 liars as neighbors." / "I have exactly 1
+    // honest neighbor." / "Gwen has exactly 1 liar neighbor." /
+    // "None of my neighbors are liars." (original spelling kept).
     function neighbourWording(t, speaker) {
       const self = t === speaker;
       const subj = self ? "I" : name(t);
       const verb = self ? "have" : "has";
       const notVerb = self ? "do not have" : "does not have";
-      const poss = self ? "my" : name(t) + "'s";
+      const poss = self ? "my" : name(t) + "\u2019s";
       return (target, value, total) => {
         if (value === 0) return {
-          text: subj + " " + verb + " no " + target + " neighbours.",
-          neg: subj + " " + verb + " at least 1 " + target + " neighbour."
+          text: "None of " + poss + " neighbors are " +
+            (target === "liar" ? "liars" : "honest") + ".",
+          neg: "At least one of " + poss + " neighbors is " +
+            (target === "liar" ? "a liar" : "honest") + "."
         };
         if (value === total) return {
-          text: "All of " + poss + " neighbours are " + (target === "liar" ? "liars" : "honest") + ".",
-          neg: "At least 1 of " + poss + " neighbours is " + (target === "liar" ? "honest" : "a liar") + "."
+          text: "All of " + poss + " neighbors are " + (target === "liar" ? "liars" : "honest") + ".",
+          neg: "At least one of " + poss + " neighbors is " + (target === "liar" ? "honest" : "a liar") + "."
         };
         if (value === 1) return {
-          text: subj + " " + verb + " exactly 1 " + target + " neighbour.",
-          neg: subj + " " + notVerb + " exactly 1 " + target + " neighbour."
+          text: subj + " " + verb + " exactly 1 " + target + " neighbor.",
+          neg: subj + " " + notVerb + " exactly 1 " + target + " neighbor."
         };
-        const counted = target === "liar" ? value + " liars as neighbours"
-                                          : value + " honest neighbours";
+        const counted = target === "liar" ? value + " liars as neighbors"
+                                          : value + " honest neighbors";
         return {
           text: subj + " " + verb + " exactly " + counted + ".",
           neg: subj + " " + notVerb + " exactly " + counted + "."
@@ -1421,7 +1432,7 @@ const HearsayCore = (function () {
         const who = t === speaker ? "me" : name(t);
         const where = (dir === "left" || dir === "right")
           ? "to the " + dir + " of " + who
-          : dir + " " + who;
+          : "directly " + dir + " " + who;
         return countClue("direction", false, set, speaker, [t], thereWording(where));
       },
       comparison(speaker) {
@@ -1467,7 +1478,7 @@ const HearsayCore = (function () {
           if (testFn(solution) !== desiredTruth(speaker)) continue;
           return clue("connected", false,
             "All liars in " + line.label + " are connected.",
-            "Not all liars in " + line.label + " are connected.",
+            "Either " + line.label + " has fewer than 2 liars, or its liars are not all connected.",
             set, testFn);
         }
         return null;
@@ -1498,16 +1509,23 @@ const HearsayCore = (function () {
       oneOfN(speaker) {
         for (let attempt = 0; attempt < 24; attempt++) {
           const t = rngInt(rng, n);
-          const r = rowOf(t);
-          const set = rowSets[r], setMask = maskOf(set);
-          const v = 1 + rngInt(rng, cols);
+          const useRow = rng() < 0.5;
+          const set = useRow ? rowSets[rowOf(t)] : colSets[colOf(t)];
+          const setMask = maskOf(set);
+          const v = 1 + rngInt(rng, set.length);
           const testFn = m => bit(m, t) === 1 && liarCount(m, setMask) === v;
           if (testFn(solution) !== desiredTruth(speaker)) continue;
           const who = t === speaker ? "I am" : name(t) + " is";
-          const whoNeg = t === speaker ? "I am not" : name(t) + " is not";
-          const tail = v === 1 ? " the only liar in row " + (r + 1) + "."
-                               : " one of " + v + " liars in row " + (r + 1) + ".";
-          return clue("oneOfN", false, who + tail, whoNeg + tail, set, testFn);
+          const scope = useRow ? "row " + (rowOf(t) + 1)
+                               : "column " + colLetter(colOf(t));
+          const tail = v === 1 ? " the only liar in " + scope + "."
+                               : " one of " + v + " liars in " + scope + ".";
+          const text = who + tail;
+          // Exact negation only: "Quinn is not the only liar..."
+          // would wrongly imply Quinn is a liar.
+          return clue("oneOfN", false, text,
+                      "It is not true that " + text,
+                      set, testFn);
         }
         return null;
       },
@@ -1522,7 +1540,7 @@ const HearsayCore = (function () {
             return rowLiars !== 0 && (rowLiars & ~neighMask) === 0;
           };
           if (testFn(solution) !== desiredTruth(speaker)) continue;
-          const whose = t === speaker ? "my neighbour" : name(t) + "'s neighbour";
+          const whose = t === speaker ? "my neighbor" : name(t) + "\u2019s neighbor";
           return clue("everyLiarNeighbour", false,
             "Every liar in row " + (r + 1) + " is " + whose + ".",
             "Either row " + (r + 1) + " has no liars, or a liar in row " + (r + 1) +
@@ -1541,10 +1559,10 @@ const HearsayCore = (function () {
           const total = set.length, many = jobList[j].many;
           const variants = [
             clue("allJob", false, "All " + total + " " + many + " are liars.",
-                 "At least 1 of the " + total + " " + many + " is honest.",
+                 "At least one of the " + total + " " + many + " is honest.",
                  set, m => liarCount(m, setMask) === set.length),
             clue("allJob", false, "All " + total + " " + many + " are honest.",
-                 "At least 1 of the " + total + " " + many + " is a liar.",
+                 "At least one of the " + total + " " + many + " is a liar.",
                  set, m => liarCount(m, setMask) === 0)
           ];
           const picked = pickVariant(rng, variants, solution, desiredTruth(speaker));
@@ -1640,10 +1658,10 @@ const HearsayCore = (function () {
         const mentions = [centre, sideA, sideB];
         const variants = [
           clue("sandwich", true, subject + " are both liars.",
-               "At least 1 of " + ofSubject + " is honest.",
+               "At least one of " + ofSubject + " is honest.",
                mentions, m => bit(m, sideA) === 1 && bit(m, sideB) === 1),
           clue("sandwich", true, subject + " are both honest.",
-               "At least 1 of " + ofSubject + " is a liar.",
+               "At least one of " + ofSubject + " is a liar.",
                mentions, m => bit(m, sideA) === 0 && bit(m, sideB) === 0),
           clue("sandwich", true, subject + " are opposite: one honest, one a liar.",
                subject + " are the same: both honest or both liars.",
@@ -2774,11 +2792,20 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   // Original highlighting: "honest" bold blue, "liar(s)" bold red,
   // referred-to names and jobs bold black.
   function highlight(text) {
-    const jobs = puzzle ? puzzle.jobList.flatMap(j => [j, JOB_PLURAL[j]]) : [];
+    // Original styling: names and scopes (row 5, column B, the
+    // 4 clerks, four corners, neighbors) bold black; liar/liars
+    // bold red; honest bold blue.
+    const plurals = puzzle ? puzzle.jobList.map(j => JOB_PLURAL[j]) : [];
+    const jobs = puzzle ? puzzle.jobList.concat(plurals) : [];
     const names = puzzle ? puzzle.names : [];
-    const words = ["honest", "liars", "liar"].concat(names, jobs)
+    const scopes = ["four corners", "neighbors", "neighbor"];
+    const words = ["honest", "liars", "liar"].concat(names, jobs, scopes)
       .sort((a, b) => b.length - a.length);
-    const re = new RegExp("\\b(" + words.join("|") + ")\\b", "gi");
+    const counted = plurals.length
+      ? "\\d+\\s+(?:" + plurals.join("|") + ")|" : "";
+    const re = new RegExp(
+      "\\b(" + counted + "row\\s+\\d+|column\\s+[A-D]|" +
+      words.join("|") + ")\\b", "gi");
     return escapeHtml(text).replace(re, match => {
       const lower = match.toLowerCase();
       if (lower === "honest") return '<span class="kw-honest">' + match + "</span>";
@@ -2911,7 +2938,12 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       const r = Math.floor(i / puzzle.cols), c = i % puzzle.cols;
       if (identity.mode === "alt" && ((r + 1) + (c + 1)) % 2 === 0) btn.classList.add("dotted-square");
       if (i === selected) btn.classList.add("selected");
-      if (mentioned.has(i) && i !== selected) btn.classList.add("mentioned");
+      // Everyone the statement mentions gets the halo, including
+      // people already marked honest/liar and the selected
+      // speaker when they are inside the scope, so a whole
+      // row/column stays one merged band; the selected tile's
+      // thick black border sits on top of the halo.
+      if (mentioned.has(i)) btn.classList.add("mentioned");
       if (marks[i] === 0) btn.classList.add("is-honest");
       if (marks[i] === 1) btn.classList.add("is-liar");
       if (isSettled(i)) btn.classList.add("settled");
@@ -2934,7 +2966,49 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       });
       board.appendChild(btn);
     }
+    renderHalo(board);
   }
+  // Pale sage halo behind mentioned tiles: one expanded patch per
+  // tile, sized from the actual grid gaps so contiguous tiles
+  // (a whole row/column, neighbours, corners, a job scattered
+  // across the board) merge into one rounded band/patch, while
+  // each tile's own fill, border and badge stay on top. A named
+  // person inside the scope gets no extra individual border.
+  function renderHalo(board) {
+    const tiles = Array.from(board.querySelectorAll(".person"));
+    const mentionedTiles = tiles.filter(t => t.classList.contains("mentioned"));
+    if (!mentionedTiles.length || !tiles.length) return;
+    let gapX = 12, gapY = 16;
+    if (tiles.length > 1 && puzzle.cols > 1) {
+      gapX = tiles[1].offsetLeft - (tiles[0].offsetLeft + tiles[0].offsetWidth);
+    }
+    if (tiles.length > puzzle.cols) {
+      const below = tiles[puzzle.cols];
+      gapY = below.offsetTop - (tiles[0].offsetTop + tiles[0].offsetHeight);
+    }
+    const padX = Math.max(4, gapX / 2 + 2);
+    const padY = Math.max(4, gapY / 2 + 2);
+    const layer = document.createElement("div");
+    layer.className = "halo-layer";
+    layer.setAttribute("aria-hidden", "true");
+    for (const t of mentionedTiles) {
+      const patch = document.createElement("div");
+      patch.className = "halo-patch";
+      patch.style.left = (t.offsetLeft - padX) + "px";
+      patch.style.top = (t.offsetTop - padY) + "px";
+      patch.style.width = (t.offsetWidth + padX * 2) + "px";
+      patch.style.height = (t.offsetHeight + padY * 2) + "px";
+      patch.style.borderRadius = (16 + Math.max(padX, padY)) + "px";
+      layer.appendChild(patch);
+    }
+    board.insertBefore(layer, board.firstChild);
+  }
+  let haloResizeTimer = null;
+  window.addEventListener("resize", () => {
+    if (!puzzle || $("game-screen").hidden) return;
+    clearTimeout(haloResizeTimer);
+    haloResizeTimer = setTimeout(renderBoard, 120);
+  });
   function renderPanel() {
     const i = selected;
     $("panel-who").innerHTML = jobIcon(puzzle.jobs[i]) +
@@ -2948,14 +3022,16 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     const condHelp = puzzle.clues[i].kind === "conditional"
       ? ' <button type="button" class="cond-help-btn" aria-label="Explain conditional clues" aria-haspopup="dialog">?</button>'
       : "";
-    $("panel-statement").innerHTML = "“" + highlight(puzzle.clues[i].text) + "”" + condHelp;
+    const isLiar = marks[i] === 1;
+    const statementHtml = isLiar
+      ? '<span class="statement-struck">\u201c' + highlight(puzzle.clues[i].text) + '\u201d</span>'
+      : "\u201c" + highlight(puzzle.clues[i].text) + "\u201d";
+    $("panel-statement").innerHTML = statementHtml + condHelp;
     const truth = $("truth-line");
-    if (marks[i] === 0) {
-      truth.className = "truth show honest";
-      truth.innerHTML = "<b>Honest — statement is true</b>" + highlight(puzzle.clues[i].text);
-    } else if (marks[i] === 1) {
-      truth.className = "truth show liar";
-      truth.innerHTML = "<b>Liar — the truth is</b>" + highlight(puzzle.clues[i].neg);
+    if (isLiar) {
+      truth.className = "truth show";
+      truth.innerHTML = '<span class="truth-label">Truth \u2192</span> ' +
+        highlight(puzzle.clues[i].neg);
     } else {
       truth.className = "truth";
       truth.textContent = "";
@@ -2969,10 +3045,10 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     $("bar-who").querySelector(".bar-name").textContent = puzzle.names[i];
     $("bar-who").querySelector(".sub").textContent = puzzle.jobs[i] + " · " + puzzle.coords[i] +
       (i === puzzle.revealed ? " · revealed honest" : "");
-    $("bar-statement").innerHTML = "“" + highlight(puzzle.clues[i].text) + "”" + condHelp;
+    $("bar-statement").innerHTML = statementHtml + condHelp;
     const barTruth = $("bar-truth");
-    barTruth.className = "bar-truth" + (marks[i] === 1 ? " show liar" : "");
-    barTruth.innerHTML = marks[i] === 1 ? truth.innerHTML : "";
+    barTruth.className = "bar-truth" + (isLiar ? " show" : "");
+    barTruth.innerHTML = isLiar ? truth.innerHTML : "";
     $("mark-honest-bar").disabled = !canMark;
     $("mark-liar-bar").disabled = !canMark;
     document.querySelectorAll(".win-actions").forEach(el => { el.hidden = !finished; });
@@ -3045,7 +3121,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     if (!marks.every(m => m !== -1)) playSound(kind === 0 ? "honest" : "liar");
     setMessage(kind === 0
       ? puzzle.names[selected] + " is honest, so their statement is true."
-      : puzzle.names[selected] + " is a liar — read the flipped truth below their statement.", "good", selected);
+      : puzzle.names[selected] + " is a liar — read the Truth line below their statement.", "good", selected);
     renderBoard(); renderPanel(); renderStats();
     if (marks.every(m => m !== -1)) onWin();
   }
@@ -3106,70 +3182,24 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   function currentEntry() {
     return store.puzzles[identityKey(identity)] || null;
   }
-  function recordSummary(rec) {
-    const parts = [];
-    if (rec && rec.done) {
-      parts.push(typeof rec.bestTime === "number"
-        ? "done ✓ best " + fmtTime(rec.bestTime)
-        : "done ✓");
-    } else {
-      parts.push("not done yet");
-    }
-    if (rec && rec.firstAttempt && rec.firstAttempt.outcome === "clean") {
-      const eff = HearsayCore.effectiveOf(rec.firstAttempt);
-      parts.push("clean in " + fmtTime(eff));
-    }
-    return parts.join(" · ");
-  }
-  function personStatus(entry, p) {
-    const rec = entry ? entry[p] : null;
-    const result = HearsayCore.puzzleResult(entry);
-    const outcome = result.perPlayer[p].outcome;
-    if (outcome === "win") {
-      return "win — fastest clean in " + fmtTime(HearsayCore.effectiveOf(rec.firstAttempt));
-    }
-    if (outcome === "clean") {
-      return "clean in " + fmtTime(HearsayCore.effectiveOf(rec.firstAttempt));
-    }
-    if (rec && rec.done) return "done ✓";
-    return "not done";
-  }
   function renderDoneBadges() {
+    // This puzzle: only the yellow summary box, and only once a
+    // clean finish decides it. No per-player pills, no best-time
+    // pill, no mention of players who have not done it, and no
+    // information repeated from the yellow box.
     const wrap = $("done-badges");
     wrap.innerHTML = "";
-    const entry = currentEntry();
-    for (const p of PLAYERS) {
-      const rec = entry ? entry[p] : null;
-      const span = document.createElement("span");
-      span.className = "done-badge" + (rec && rec.done ? " done" : "");
-      span.textContent = PLAYER_LABEL[p] + ": " + personStatus(entry, p);
-      wrap.appendChild(span);
+    const result = HearsayCore.puzzleResult(currentEntry());
+    const heading = $("this-puzzle-heading");
+    if (result.state === "unscored") {
+      if (heading) heading.style.display = "none";
+      return;
     }
-    const result = HearsayCore.puzzleResult(entry);
-    if (result.state !== "unscored") {
-      const span = document.createElement("span");
-      span.className = "result-badge";
-      span.textContent = result.text;
-      wrap.appendChild(span);
-    }
-    const best = bestTimeFor(player, puzzle.size, identity.mode);
-    if (best !== null) {
-      const span = document.createElement("span");
-      span.className = "done-badge";
-      span.textContent = PLAYER_LABEL[player] + "'s best at " + puzzle.size + " people, " +
-        modeLabel(identity.mode).toLowerCase() + ": " + fmtTime(best);
-      wrap.appendChild(span);
-    }
-  }
-  function bestTimeFor(person, size, mode) {
-    let best = null;
-    for (const key of Object.keys(store.puzzles)) {
-      const e = store.puzzles[key];
-      if (!e.identity || e.identity.size !== size || e.identity.mode !== mode) continue;
-      const rec = e[person];
-      if (rec && typeof rec.bestTime === "number" && (best === null || rec.bestTime < best)) best = rec.bestTime;
-    }
-    return best;
+    if (heading) heading.style.display = "";
+    const span = document.createElement("span");
+    span.className = "result-badge";
+    span.textContent = result.text;
+    wrap.appendChild(span);
   }
   function renderProgress() {
     // Records for the old 21-person board stay in the store (so
@@ -3250,16 +3280,27 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       tag.className = "done-badge";
       tag.textContent = id.size + " people · " + modeLabel(id.mode);
       top.appendChild(title); top.appendChild(tag);
-      const meta = document.createElement("div");
-      meta.className = "meta";
-      meta.textContent = PLAYERS.map(p => PLAYER_LABEL[p] + ": " + recordSummary(entry[p])).join("  ·  ");
+      div.appendChild(top);
       const result = HearsayCore.puzzleResult(entry);
       if (result.state !== "unscored") {
+        const meta = document.createElement("div");
+        meta.className = "meta";
         const badge = document.createElement("span");
         badge.className = "result-badge";
         badge.textContent = result.text;
-        meta.appendChild(document.createElement("br"));
         meta.appendChild(badge);
+        div.appendChild(meta);
+      } else {
+        // No clean finish yet: name only who has done it, with
+        // no mention of anyone who has not and no repeated times.
+        const doneNames = PLAYERS.filter(p => entry[p] && entry[p].done)
+          .map(p => PLAYER_LABEL[p] + ": done \u2713");
+        if (doneNames.length) {
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          meta.textContent = doneNames.join("  \u00b7  ");
+          div.appendChild(meta);
+        }
       }
       const actions = document.createElement("div");
       actions.className = "row-actions";
@@ -3273,23 +3314,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
         showGame();
       });
       actions.appendChild(openBtn);
-      for (const p of PLAYERS) {
-        if (entry[p] && entry[p].done) {
-          const removeBtn = document.createElement("button");
-          removeBtn.type = "button";
-          removeBtn.className = "btn small";
-          removeBtn.textContent = "Remove " + PLAYER_LABEL[p] + "'s tick";
-          removeBtn.addEventListener("click", () => {
-            entry[p] = clearedRecord(entry[p]);
-            entry[p + "ClearedAt"] = new Date().toISOString();
-            saveLocal();
-            renderProgress(); renderDoneBadges();
-            syncWrite();
-          });
-          actions.appendChild(removeBtn);
-        }
-      }
-      div.appendChild(top); div.appendChild(meta); div.appendChild(actions);
+      div.appendChild(actions);
       list.appendChild(div);
     }
   }
@@ -3354,6 +3379,10 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     $("front-screen").hidden = true;
     $("game-screen").hidden = false;
     document.body.classList.add("game-mode");
+    // Re-render now the board is visible, so the halo patches
+    // behind mentioned tiles are measured at their real size
+    // (a puzzle loaded behind the front page has no layout).
+    renderBoard(); renderPanel();
     window.scrollTo(0, 0);
     updateFrontLabels();
   }
