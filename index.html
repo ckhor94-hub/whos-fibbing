@@ -301,6 +301,12 @@
   .result-badge{display:inline-block;border:1px solid var(--amber);color:#8a5d00;background:#fff7e0;
     border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:800;margin-top:6px}
   .done-list{display:grid;gap:8px;margin-top:10px}
+  /* Done & scored puzzles is a collapsible tab under Waiting
+     for you, inside the scoreboard. */
+  details.done-disclosure{background:#ffffff;border-radius:14px;
+    padding:4px 14px 12px;margin-top:16px}
+  details.done-disclosure>summary{min-height:44px;font-size:1.1rem}
+  details.done-disclosure .done-list{margin-top:2px}
   .done-entry{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#ffffff}
   .done-entry .top{display:flex;justify-content:space-between;gap:8px;align-items:start;flex-wrap:wrap}
   .done-entry .title{font-weight:900}
@@ -741,8 +747,12 @@
         <div id="scoreboard"></div>
         <h3 style="margin-top:16px;font-size:1.1rem" id="this-puzzle-heading">This puzzle</h3>
         <div class="done-badges" id="done-badges"></div>
-        <h3 style="margin-top:16px;font-size:1.1rem">Done &amp; scored puzzles</h3>
-        <div class="done-list" id="done-list"></div>
+        <h3 style="margin-top:16px;font-size:1.1rem">Waiting for you</h3>
+        <div class="done-list" id="waiting-list"></div>
+        <details class="done-disclosure" id="done-section">
+          <summary>Done &amp; scored puzzles</summary>
+          <div class="done-list" id="done-list"></div>
+        </details>
       </div>
     </details>
 
@@ -3246,28 +3256,47 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   }
 
   function renderDoneList(entries) {
-    const list = $("done-list");
-    list.innerHTML = "";
+    // Waiting for you: puzzles another player has done (the done
+    // tick) that the current player has not. Done & scored
+    // puzzles: only puzzles the current player has already done.
+    // A scored first attempt without the done tick (a mistake or
+    // give-up before finishing) counts as neither, so that puzzle
+    // still waits for the current player once someone else does it.
+    const hasDone = (entry, p) => !!(entry[p] && entry[p].done);
+    const byLatest = (a, b) => {
+      const latest = e => Math.max.apply(null, PLAYERS.map(p => {
+        if (!e[p]) return 0;
+        const times = [e[p].lastCompletedAt,
+                       e[p].firstAttempt && e[p].firstAttempt.completedAt]
+          .filter(Boolean).map(t => Date.parse(t) || 0);
+        return times.length ? Math.max.apply(null, times) : 0;
+      }));
+      return latest(b) - latest(a);
+    };
+    const waitingEntries = entries
+      .filter(e => !hasDone(e, player) &&
+        PLAYERS.some(p => p !== player && hasDone(e, p)))
+      .sort(byLatest);
     const doneEntries = entries
-      .filter(e => PLAYERS.some(p => e[p] && (e[p].done || e[p].firstAttempt)))
-      .sort((a, b) => {
-        const latest = e => Math.max.apply(null, PLAYERS.map(p => {
-          if (!e[p]) return 0;
-          const times = [e[p].lastCompletedAt,
-                         e[p].firstAttempt && e[p].firstAttempt.completedAt]
-            .filter(Boolean).map(t => Date.parse(t) || 0);
-          return times.length ? Math.max.apply(null, times) : 0;
-        }));
-        return latest(b) - latest(a);
-      });
-    if (!doneEntries.length) {
+      .filter(e => hasDone(e, player))
+      .sort(byLatest);
+    renderPuzzleList($("waiting-list"), waitingEntries,
+      "No puzzles waiting for you right now.");
+    renderPuzzleList($("done-list"), doneEntries,
+      "No puzzles ticked off yet. Finish one and it will appear here.");
+  }
+
+  function renderPuzzleList(list, listEntries, emptyText) {
+    if (!list) return;
+    list.innerHTML = "";
+    if (!listEntries.length) {
       const p = document.createElement("p");
       p.className = "empty";
-      p.textContent = "No puzzles ticked off yet. Finish one and it will appear here for whoever is playing.";
+      p.textContent = emptyText;
       list.appendChild(p);
       return;
     }
-    for (const entry of doneEntries) {
+    for (const entry of listEntries) {
       const id = entry.identity;
       const div = document.createElement("div");
       div.className = "done-entry";
@@ -3456,7 +3485,10 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     $("game-player").textContent = PLAYER_LABEL[p];
     document.querySelectorAll(".front-player-btn").forEach(btn =>
       btn.setAttribute("aria-pressed", String(btn.dataset.player === p)));
-    if (puzzle) { renderDoneBadges(); renderProgress(); }
+    // Switching player re-splits Waiting for you and Done &
+    // scored puzzles for the new current player.
+    if (puzzle) renderDoneBadges();
+    renderProgress();
   }
   function setPlayer(p) {
     if (p === player) { applyPlayer(p); return; }
