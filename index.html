@@ -368,6 +368,49 @@
   .confirm-dialog p{line-height:1.5;font-weight:600;color:#333333;margin:0}
   .confirm-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;justify-content:flex-end}
   .confirm-actions .btn.danger{background:var(--red);border-color:var(--red);color:#ffffff}
+  /* Discreet circled question mark at the end of the statement
+     line, shown only for conditional clues. It is sized in em so
+     it sits inside the statement's line box and never grows the
+     fixed game screen; the invisible ::after padding gives it a
+     comfortable tap target without changing the layout. */
+  .cond-help-btn{position:relative;display:inline-grid;place-items:center;
+    width:1.3em;height:1.3em;margin-left:.34em;padding:0;vertical-align:-.24em;
+    border:1.6px solid #9ca3af;border-radius:50%;background:#ffffff;
+    color:var(--grey);font-size:.76em;font-weight:900;line-height:1}
+  .cond-help-btn::after{content:"";position:absolute;inset:-11px;border-radius:50%}
+  .cond-help-btn:hover{border-color:var(--ink);color:var(--ink)}
+  /* Conditional-clue explanation: a small card over the board.
+     The overlay is fixed, so opening it cannot scroll or resize
+     the game screen behind it; the card itself scrolls only on
+     very short viewports. */
+  .cond-help-overlay{position:fixed;inset:0;z-index:90;background:rgba(20,20,20,.38);
+    display:none;align-items:center;justify-content:center;padding:16px}
+  .cond-help-overlay.show{display:flex}
+  .cond-help-card{position:relative;background:#ffffff;border-radius:18px;padding:18px;
+    width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;
+    box-shadow:0 18px 50px rgba(0,0,0,.25)}
+  .cond-help-card h2{font-size:1.2rem;padding-right:42px}
+  .cond-help-card p{line-height:1.5;font-weight:600;margin:8px 0}
+  .cond-help-card .example-clue{font-size:1.06rem;margin-top:2px}
+  .cond-help-close{position:absolute;top:10px;right:10px;width:36px;height:36px;
+    border-radius:50%;border:0;background:var(--soft);padding:0;
+    font-size:1.05rem;font-weight:900;display:grid;place-items:center}
+  .cond-help-close:hover{background:var(--line)}
+  /* Short viewports: compact the card so it fits outright
+     instead of scrolling inside itself. */
+  @media(max-height:660px){
+    .cond-help-card{padding:13px 14px}
+    .cond-help-card h2{font-size:1.08rem}
+    .cond-help-card p{font-size:.9rem;line-height:1.38;margin:5px 0}
+    .cond-help-card .example-clue{font-size:.98rem}
+    .cond-help-card .tf{padding:2px 6px}
+    .cond-help-card .tf:nth-child(n+3){padding-top:7px;margin-top:7px}
+    .cond-help-card .board-label{font-size:.72rem;margin-bottom:3px;white-space:nowrap}
+    .cond-help-card .mini-cell.named{padding:3px 2px}
+    .cond-help-card .mini-cell.named small{font-size:.7rem}
+    .cond-help-card .mini-cell.named b{font-size:.72rem}
+    .cond-help-card .tf figcaption{font-size:.8rem;line-height:1.2;margin-top:4px}
+  }
   details .body{line-height:1.55;font-size:.95rem;font-weight:600}
   details li{margin-bottom:6px}
   .mirror-examples{display:grid;gap:16px;margin:12px 0}
@@ -893,6 +936,22 @@
       <div class="confirm-actions">
         <button type="button" class="btn" id="confirm-cancel"></button>
         <button type="button" class="btn primary" id="confirm-ok"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cond-help-overlay" id="cond-help-overlay">
+    <div class="cond-help-card" role="dialog" aria-modal="true" aria-labelledby="cond-help-title">
+      <button type="button" class="cond-help-close" id="cond-help-close" aria-label="Close conditional clue explanation">✕</button>
+      <h2 id="cond-help-title">Conditional clues</h2>
+      <p><span class="example-clue">&ldquo;If Ada is honest, then Dex is a liar.&rdquo;</span></p>
+      <p>An if&ndash;then statement is <strong>only false when the first part holds and the second part fails</strong> — here, Ada honest but Dex honest too.</p>
+      <p>If the first part doesn&rsquo;t hold — Ada is a liar — the statement counts as <strong>true whatever Dex is</strong>, because its promise never came into play. That is called <strong>vacuously true</strong>: true because the case that would test it never happens.</p>
+      <div class="tf-row cond-row">
+        <figure class="tf true" role="img" aria-label="Conditional true: Ada honest and Dex liar."><span class="board-label">Example board 1</span><div class="mini-board named-board" style="--cols:2" aria-hidden="true"><span class="mini-cell named honest"><small>Ada</small><b>Honest</b></span><span class="mini-cell named liar"><small>Dex</small><b>Liar</b></span></div><figcaption>✓ True</figcaption></figure>
+        <figure class="tf false" role="img" aria-label="Conditional false: Ada honest but Dex honest. This is the only false case."><span class="board-label">Example board 2</span><div class="mini-board named-board" style="--cols:2" aria-hidden="true"><span class="mini-cell named honest"><small>Ada</small><b>Honest</b></span><span class="mini-cell named honest"><small>Dex</small><b>Honest</b></span></div><figcaption>✕ False — the only false case</figcaption></figure>
+        <figure class="tf true" role="img" aria-label="Conditional vacuously true: Ada is a liar, so the if part does not hold, and Dex is a liar."><span class="board-label">Example board 3</span><div class="mini-board named-board" style="--cols:2" aria-hidden="true"><span class="mini-cell named liar"><small>Ada</small><b>Liar</b></span><span class="mini-cell named liar"><small>Dex</small><b>Liar</b></span></div><figcaption>✓ True — vacuously</figcaption></figure>
+        <figure class="tf true" role="img" aria-label="Conditional vacuously true: Ada is a liar, so the if part does not hold, and Dex is honest."><span class="board-label">Example board 4</span><div class="mini-board named-board" style="--cols:2" aria-hidden="true"><span class="mini-cell named liar"><small>Ada</small><b>Liar</b></span><span class="mini-cell named honest"><small>Dex</small><b>Honest</b></span></div><figcaption>✓ True — vacuously</figcaption></figure>
       </div>
     </div>
   </div>
@@ -2912,7 +2971,13 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     $("panel-who").querySelector(".who-name").textContent = puzzle.names[i];
     $("panel-who").querySelector(".sub").textContent = puzzle.jobs[i] + " · " + puzzle.coords[i] +
       (i === puzzle.revealed ? " · revealed honest" : "");
-    $("panel-statement").innerHTML = "“" + highlight(puzzle.clues[i].text) + "”";
+    // Only conditional clues get the discreet circled question
+    // mark at the end of the statement line; tapping it explains
+    // the if-then truth cases. No other clue type shows one.
+    const condHelp = puzzle.clues[i].kind === "conditional"
+      ? ' <button type="button" class="cond-help-btn" aria-label="Explain conditional clues" aria-haspopup="dialog">?</button>'
+      : "";
+    $("panel-statement").innerHTML = "“" + highlight(puzzle.clues[i].text) + "”" + condHelp;
     const truth = $("truth-line");
     if (marks[i] === 0) {
       truth.className = "truth show honest";
@@ -2933,7 +2998,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     $("bar-who").querySelector(".bar-name").textContent = puzzle.names[i];
     $("bar-who").querySelector(".sub").textContent = puzzle.jobs[i] + " · " + puzzle.coords[i] +
       (i === puzzle.revealed ? " · revealed honest" : "");
-    $("bar-statement").innerHTML = "“" + highlight(puzzle.clues[i].text) + "”";
+    $("bar-statement").innerHTML = "“" + highlight(puzzle.clues[i].text) + "”" + condHelp;
     const barTruth = $("bar-truth");
     barTruth.className = "bar-truth" + (marks[i] === 1 ? " show liar" : "");
     barTruth.innerHTML = marks[i] === 1 ? truth.innerHTML : "";
@@ -3322,6 +3387,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     updateFrontLabels();
   }
   function showFront() {
+    closeCondHelp();
     $("game-screen").hidden = true;
     $("front-screen").hidden = false;
     document.body.classList.remove("game-mode");
@@ -3354,6 +3420,34 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   });
   $("confirm-overlay").addEventListener("click", e => {
     if (e.target === $("confirm-overlay")) closeConfirm();
+  });
+
+  // Conditional-clue explanation card. The question-mark button is
+  // recreated on every renderPanel, so clicks are delegated.
+  // Tapping outside the card, the close button or Escape dismisses
+  // it; while it is open the overlay covers the board, so nothing
+  // behind it can be tapped or marked.
+  let condHelpReturnFocus = null;
+  function openCondHelp(trigger) {
+    condHelpReturnFocus = trigger || null;
+    $("cond-help-overlay").classList.add("show");
+    $("cond-help-close").focus();
+  }
+  function closeCondHelp() {
+    if (!$("cond-help-overlay").classList.contains("show")) return;
+    $("cond-help-overlay").classList.remove("show");
+    if (condHelpReturnFocus && document.contains(condHelpReturnFocus)) {
+      condHelpReturnFocus.focus();
+    }
+    condHelpReturnFocus = null;
+  }
+  document.addEventListener("click", e => {
+    const btn = e.target && e.target.closest ? e.target.closest(".cond-help-btn") : null;
+    if (btn) openCondHelp(btn);
+  });
+  $("cond-help-close").addEventListener("click", closeCondHelp);
+  $("cond-help-overlay").addEventListener("click", e => {
+    if (e.target === $("cond-help-overlay")) closeCondHelp();
   });
 
   function applyPlayer(p) {
@@ -3458,6 +3552,10 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     if (puzzle) renderBoard();
   });
   document.addEventListener("keydown", e => {
+    if ($("cond-help-overlay").classList.contains("show")) {
+      if (e.key === "Escape") closeCondHelp();
+      return;
+    }
     if ($("confirm-overlay").classList.contains("show")) {
       if (e.key === "Escape") closeConfirm();
       return;
