@@ -470,8 +470,8 @@
     justify-self:start;min-height:36px;text-align:left}
   .alt-mode-jump:hover{color:var(--ink)}
   .seed-actions{display:flex;gap:8px;flex:2 1 320px;flex-wrap:nowrap}
-  /* Play seed, Random seed and Copy link stay on one row, so Copy
-     link sits beside Random seed at every width. This selector
+  /* Random seed, Play seed and Copy link stay on one row, so Copy
+     link sits beside Play seed at every width. This selector
      outranks the sidebar rule that gives option buttons a 40%
      basis, which wrapped Copy link onto its own row on desktop. */
   #puzzle-options .seed-actions .btn{flex:1 1 0;min-width:0;
@@ -732,8 +732,8 @@
             <input type="text" id="seed-input" placeholder="Type any word or phrase" autocomplete="off">
           </div>
           <div class="seed-actions">
-            <button type="button" class="btn" id="play-seed">Play seed</button>
             <button type="button" class="btn" id="random-seed">Random seed</button>
+            <button type="button" class="btn" id="play-seed">Play seed</button>
             <button type="button" class="btn" id="copy-link-btn" aria-label="Copy puzzle link" title="Copy puzzle link">Copy link</button>
           </div>
         </div>
