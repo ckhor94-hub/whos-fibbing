@@ -4132,10 +4132,23 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     showGame();
   });
   $("seed-input").addEventListener("keydown", e => { if (e.key === "Enter") $("play-seed").click(); });
-  // Next seed counts up from 1: first click seed 1, then 2, 3, ...
-  let nextSeedCounter = 1;
+  // Next seed increments from the seed currently shown in the
+  // box, so playing seed 7 (typed in, or opened from a link) and
+  // coming back to the front page gives seed 8, never seed 1.
+  // An empty box starts at 1. A word seed counts up from its
+  // trailing number ("banana" -> "banana2" -> "banana3").
+  function nextSeedValue(current) {
+    const value = String(current || "").trim();
+    if (!value) return "1";
+    if (/^-\d+$/.test(value)) return (BigInt(value) + 1n).toString();
+    const match = value.match(/^(.*?)(\d+)$/);
+    if (!match) return value + "2";
+    const next = (BigInt(match[2]) + 1n).toString()
+      .padStart(match[2].length, "0");
+    return match[1] + next;
+  }
   $("next-seed").addEventListener("click", () => {
-    $("seed-input").value = String(nextSeedCounter++);
+    $("seed-input").value = nextSeedValue($("seed-input").value);
     selectedPuzzle = { type: "seed", value: $("seed-input").value };
     $("front-message").textContent = "";
     updateFrontLabels();
