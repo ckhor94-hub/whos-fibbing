@@ -318,6 +318,8 @@
   .done-entry .title{font-weight:900}
   .done-entry .meta{font-size:.84rem;color:var(--grey);line-height:1.55;margin-top:3px;font-weight:600}
   .done-entry .row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .done-entry .remove-btn{color:var(--grey)}
+  .done-entry .remove-btn:hover{border-color:var(--red);color:var(--red)}
   .empty{color:var(--grey);line-height:1.5;font-weight:600}
   .example-cards{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 4px}
   .example-card{position:relative;flex:1 1 96px;max-width:150px;text-align:center;border:1.5px solid var(--line);
@@ -2976,6 +2978,21 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   const PLAYER_LABEL = { calvin: "Calvin", cheryl: "Cheryl", tyler: "Tyler" };
   const LS_DONE = "whos-fibbing:v1:done";
   const LS_PLAYER = "whos-fibbing:v1:player";
+  const LS_SEED = "whos-fibbing:v1:seed";
+  // The seed box keeps its last text across returning to the
+  // front page and across refreshes. Clearing the box clears
+  // the saved text too; playing a date puzzle never touches it.
+  function saveSeedText(text) {
+    try {
+      const value = String(text || "");
+      if (value.trim()) localStorage.setItem(LS_SEED, value);
+      else localStorage.removeItem(LS_SEED);
+    } catch (e) { /* storage unavailable */ }
+  }
+  function savedSeedText() {
+    try { return localStorage.getItem(LS_SEED) || ""; }
+    catch (e) { return ""; }
+  }
 
   /* ---------- done records: local storage + merge ---------- */
   // Scores were reset on 29 Dec 2026. Records only count if they
@@ -3064,6 +3081,14 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
         }
         if (incoming[p + "ClearedAt"] && (!existing[p + "ClearedAt"] || incoming[p + "ClearedAt"] > existing[p + "ClearedAt"])) {
           existing[p + "ClearedAt"] = incoming[p + "ClearedAt"];
+        }
+        // A Waiting-for-you dismissal is per player and permanent:
+        // keep the latest timestamp, exactly like ClearedAt, so a
+        // sync (load, write or finish polling) can never resurrect
+        // a dismissed puzzle into that player's Waiting list.
+        // Old records simply have no such field.
+        if (incoming[p + "DismissedAt"] && (!existing[p + "DismissedAt"] || incoming[p + "DismissedAt"] > existing[p + "DismissedAt"])) {
+          existing[p + "DismissedAt"] = incoming[p + "DismissedAt"];
         }
       }
       target.puzzles[key] = existing;
@@ -3325,8 +3350,16 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     mistakes = 0;
     startAt = null; finalSeconds = null; finished = false; viewingPuzzle = false;
     setChosenMode(id.mode);
-    if (id.type === "date") $("date-input").value = id.value;
-    else $("seed-input").value = id.value;
+    if (id.type === "date") {
+      // A date puzzle leaves the seed box (and its saved text)
+      // exactly as it was.
+      $("date-input").value = id.value;
+    } else {
+      // Any seed puzzle loaded — typed, Next seed, a link, or
+      // Open puzzle — becomes the seed box's saved text.
+      $("seed-input").value = id.value;
+      saveSeedText(id.value);
+    }
     setMessage("", "");
     $("front-message").textContent = "";
     stopFinishPolling();
@@ -3886,8 +3919,11 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
 
   function renderDoneList(entries) {
     // Waiting for you: puzzles another player has done (the done
-    // tick) that the current player has not. Completed:
-    // only puzzles the current player has already done.
+    // tick) that the current player has not, minus any the
+    // current player has permanently removed (DismissedAt) —
+    // removal hides it for that player only and deletes nothing.
+    // Completed: only puzzles the current player has already
+    // done, including a dismissed puzzle they later play anyway.
     // A scored first attempt without the done tick (a mistake or
     // give-up before finishing) counts as neither, so that puzzle
     // still waits for the current player once someone else does it.
@@ -3903,19 +3939,19 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       return latest(b) - latest(a);
     };
     const waitingEntries = entries
-      .filter(e => !hasDone(e, player) &&
+      .filter(e => !hasDone(e, player) && !e[player + "DismissedAt"] &&
         PLAYERS.some(p => p !== player && hasDone(e, p)))
       .sort(byLatest);
     const doneEntries = entries
       .filter(e => hasDone(e, player))
       .sort(byLatest);
     renderPuzzleList($("waiting-list"), waitingEntries,
-      "No puzzles waiting for you right now.");
+      "No puzzles waiting for you right now.", true);
     renderPuzzleList($("done-list"), doneEntries,
-      "No puzzles ticked off yet. Finish one and it will appear here.");
+      "No puzzles ticked off yet. Finish one and it will appear here.", false);
   }
 
-  function renderPuzzleList(list, listEntries, emptyText) {
+  function renderPuzzleList(list, listEntries, emptyText, showRemove) {
     if (!list) return;
     list.innerHTML = "";
     if (!listEntries.length) {
@@ -3961,6 +3997,30 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
         showGame();
       });
       actions.appendChild(openBtn);
+      if (showRemove) {
+        // Waiting for you only (never Completed): permanently
+        // hide this puzzle from the current player's Waiting
+        // list. Nothing is deleted — results, ticks and scores
+        // stay, the other players still see it waiting, and
+        // playing it anyway later counts normally. The
+        // dismissal syncs through the shared bin like a tick.
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "btn small remove-btn";
+        removeBtn.textContent = "Remove";
+        removeBtn.setAttribute("aria-label",
+          "Remove " + identityTitle(id) + " from Waiting for you");
+        removeBtn.addEventListener("click", () => {
+          const key = identityKey(id);
+          const target = store.puzzles[key] || entry;
+          target[player + "DismissedAt"] = new Date().toISOString();
+          store.puzzles[key] = target;
+          saveLocal();
+          renderProgress();
+          syncWrite();
+        });
+        actions.appendChild(removeBtn);
+      }
       div.appendChild(actions);
       list.appendChild(div);
     }
@@ -4127,6 +4187,9 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   $("date-input").addEventListener("change", selectDatePuzzle);
   $("date-input").addEventListener("input", selectDatePuzzle);
   $("seed-input").addEventListener("input", () => {
+    // Save as they type (clearing the box clears the saved
+    // text), so a refresh keeps the last text in the box.
+    saveSeedText($("seed-input").value);
     const seed = $("seed-input").value.trim();
     selectedPuzzle = seed
       ? { type: "seed", value: seed }
@@ -4146,6 +4209,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       $("seed-input").focus();
       return;
     }
+    saveSeedText(value);
     loadPuzzle({ type: "seed", value, size: resolvedSize(null), mode: chosenMode });
     showGame();
   });
@@ -4167,6 +4231,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   }
   $("next-seed").addEventListener("click", () => {
     $("seed-input").value = nextSeedValue($("seed-input").value);
+    saveSeedText($("seed-input").value);
     selectedPuzzle = { type: "seed", value: $("seed-input").value };
     $("front-message").textContent = "";
     updateFrontLabels();
@@ -4254,13 +4319,28 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     if (BOARD_SIZES.includes(sizeParam)) setChosenSize(String(sizeParam));
     if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
       initialFromLink = true;
+      // No seed in the URL: the saved seed text goes back in
+      // the box for when they return to the front page, while
+      // the linked date puzzle is the one that opens.
+      $("seed-input").value = savedSeedText();
       const size = BOARD_SIZES.includes(sizeParam) ? sizeParam : HearsayCore.autoSizeForDate(date);
       return { type: "date", value: date, size, mode };
     }
     if (seed) {
+      // A seed in the URL wins over the saved text and becomes
+      // the saved text (loadPuzzle saves it).
       initialFromLink = true;
       const size = BOARD_SIZES.includes(sizeParam) ? sizeParam : HearsayCore.autoSizeForDate(todayStr());
       return { type: "seed", value: seed, size, mode };
+    }
+    const savedSeed = savedSeedText();
+    if (savedSeed.trim()) {
+      // Restore the last seed text, and make it the front-page
+      // selection so the Play puzzle label matches the box —
+      // Next seed then keeps incrementing from it.
+      $("seed-input").value = savedSeed;
+      const size = BOARD_SIZES.includes(sizeParam) ? sizeParam : resolvedSize(null);
+      return { type: "seed", value: savedSeed.trim(), size, mode };
     }
     const today = todayStr();
     return { type: "date", value: today, size: resolvedSize(today), mode };
