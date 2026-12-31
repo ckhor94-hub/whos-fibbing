@@ -381,49 +381,6 @@
   .confirm-dialog p{line-height:1.5;font-weight:600;color:#333333;margin:0}
   .confirm-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;justify-content:flex-end}
   .confirm-actions .btn.danger{background:var(--red);border-color:var(--red);color:#ffffff}
-  /* Discreet circled question mark at the end of the statement
-     line, shown only for conditional clues. It is sized in em so
-     it sits inside the statement's line box and never grows the
-     fixed game screen; the invisible ::after padding gives it a
-     comfortable tap target without changing the layout. */
-  .cond-help-btn{position:relative;display:inline-grid;place-items:center;
-    width:1.3em;height:1.3em;margin-left:.34em;padding:0;vertical-align:-.24em;
-    border:1.6px solid #9ca3af;border-radius:50%;background:#ffffff;
-    color:var(--grey);font-size:.76em;font-weight:900;line-height:1}
-  .cond-help-btn::after{content:"";position:absolute;inset:-11px;border-radius:50%}
-  .cond-help-btn:hover{border-color:var(--ink);color:var(--ink)}
-  /* Conditional-clue explanation: a small card over the board.
-     The overlay is fixed, so opening it cannot scroll or resize
-     the game screen behind it; the card itself scrolls only on
-     very short viewports. */
-  .cond-help-overlay{position:fixed;inset:0;z-index:90;background:rgba(20,20,20,.38);
-    display:none;align-items:center;justify-content:center;padding:16px}
-  .cond-help-overlay.show{display:flex}
-  .cond-help-card{position:relative;background:#ffffff;border-radius:18px;padding:18px;
-    width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;
-    box-shadow:0 18px 50px rgba(0,0,0,.25)}
-  .cond-help-card h2{font-size:1.2rem;padding-right:42px}
-  .cond-help-card p{line-height:1.5;font-weight:600;margin:8px 0}
-  .cond-help-card .example-clue{font-size:1.06rem;margin-top:2px}
-  .cond-help-close{position:absolute;top:10px;right:10px;width:36px;height:36px;
-    border-radius:50%;border:0;background:var(--soft);padding:0;
-    font-size:1.05rem;font-weight:900;display:grid;place-items:center}
-  .cond-help-close:hover{background:var(--line)}
-  /* Short viewports: compact the card so it fits outright
-     instead of scrolling inside itself. */
-  @media(max-height:660px){
-    .cond-help-card{padding:13px 14px}
-    .cond-help-card h2{font-size:1.08rem}
-    .cond-help-card p{font-size:.9rem;line-height:1.38;margin:5px 0}
-    .cond-help-card .example-clue{font-size:.98rem}
-    .cond-help-card .tf{padding:2px 6px}
-    .cond-help-card .tf:nth-child(n+3){padding-top:7px;margin-top:7px}
-    .cond-help-card .board-label{font-size:.72rem;margin-bottom:3px;white-space:nowrap}
-    .cond-help-card .mini-cell.named{padding:3px 2px}
-    .cond-help-card .mini-cell.named small{font-size:.7rem}
-    .cond-help-card .mini-cell.named b{font-size:.72rem}
-    .cond-help-card .tf figcaption{font-size:.8rem;line-height:1.2;margin-top:4px}
-  }
   details .body{line-height:1.55;font-size:.95rem;font-weight:600}
   details li{margin-bottom:6px}
   .mirror-examples{display:grid;gap:16px;margin:12px 0}
@@ -464,9 +421,8 @@
   .front-card{padding:18px}
   .front-player-seg,.mode-seg,.size-seg{display:flex;width:100%}
   .front-player-seg button,.mode-seg button,.size-seg button{flex:1 1 0;padding:8px 6px}
-  .play-today-btn,.continue-btn{width:100%;min-height:60px;border-radius:16px;
+  .play-today-btn{width:100%;min-height:60px;border-radius:16px;
     font-size:1.22rem;font-weight:900;display:grid;gap:1px;justify-items:center;padding:10px 14px}
-  .continue-btn{margin-top:14px;border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
   .play-today-btn{margin-top:10px}
   .btn-sub{font-size:.86rem;font-weight:700;opacity:.75}
   .alt-mode-jump{background:none;border:0;padding:6px 2px;color:var(--blue);
@@ -609,7 +565,6 @@
     border:1.5px solid #d9d9d9;display:grid;place-items:center;
     color:#ffffff;font-size:1.35rem;font-weight:900;line-height:1}
   .week-day.is-puzzle-day .week-tile{background:#ee2c3c;border:3px solid var(--ink)}
-  .week-day.is-seed .week-letter{letter-spacing:.04em}
   .finish-divider{border:0;border-top:1px solid #e3e3e3;margin:30px 0 0}
   .finish-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
     gap:24px 8px;margin-top:28px}
@@ -738,7 +693,6 @@
           <button type="button" class="front-player-btn" data-player="tyler" aria-pressed="false">Tyler</button>
         </div>
       </div>
-      <button type="button" class="btn continue-btn" id="continue-btn" hidden>Continue<span class="btn-sub" id="continue-label"></span></button>
       <button type="button" class="btn primary play-today-btn" id="play-today">Play puzzle<span class="btn-sub" id="today-label"></span></button>
     </section>
 
@@ -813,7 +767,7 @@
       <h3 class="alt-subhead">How to play</h3>
       <ol>
         <li>Everyone is either <strong>honest</strong> or a <strong>liar</strong>. An honest person&rsquo;s statement is true; a liar&rsquo;s statement is false.</li>
-        <li>Every statement is available from the start. One honest person is <strong>revealed</strong>, already marked, so you know their side.</li>
+        <li>Every statement is available from the start. One person is <strong>revealed</strong>, already marked honest or liar, so you know their side.</li>
         <li>Tap a person to read their statement. Everyone the statement mentions gets a <strong>pale sage halo behind their card</strong> — a whole row or column shows as one band — including people already marked, who keep their blue or red card on top of the halo. The selected person keeps the thick black border.</li>
         <li>When you can prove it, tap <strong>Honest</strong> or <strong>Liar</strong> to mark them.</li>
         <li>The <strong>rule</strong> at the top is always true, for the whole board. Start there: once you find the one liar in a row, a rule saying every row has exactly one liar settles the rest of that row.</li>
@@ -823,17 +777,17 @@
       <p>Their statement is crossed out in red and the panel shows the <strong>Truth</strong> line: the exact opposite of what they said. For example, &ldquo;None of my neighbors are liars&rdquo; becomes &ldquo;Truth &rarr; At least one of my neighbors is a liar.&rdquo;</p>
       <h3 class="alt-subhead">What statements talk about</h3>
       <ul>
-        <li><strong>Neighbour counts</strong> — &ldquo;I have exactly 2 liars as neighbors&rdquo; or &ldquo;None of my neighbors are liars.&rdquo; Neighbors include diagonals: all squares touching a person, corners included.</li>
+        <li><strong>Neighbor counts</strong> — &ldquo;I have exactly 2 liar neighbors&rdquo; or &ldquo;None of my neighbors are liars.&rdquo; Neighbors include diagonals: all squares touching a person, corners included.</li>
         <li><strong>Row and column counts</strong> — &ldquo;There is exactly 1 liar in column B.&rdquo; Columns are lettered A&ndash;D, rows numbered from the top.</li>
         <li><strong>Job counts</strong> — &ldquo;Exactly 1 of the 3 coders is a liar.&rdquo; Everyone&rsquo;s job is on their card.</li>
-        <li><strong>Direction</strong> — &ldquo;There are no liars to the left of Dex&rdquo; and &ldquo;There is no honest person directly above me&rdquo;, and likewise right and below.</li>
+        <li><strong>Direction</strong> — &ldquo;There are no liars to the left of Dex&rdquo; and &ldquo;There are no honest people above me&rdquo;, and likewise right and below.</li>
         <li><strong>Same or opposite</strong> — &ldquo;Ada and Gwen are the same: both honest or both liars&rdquo;, or opposite: one honest, one a liar.</li>
-        <li><strong>Comparisons</strong> — &ldquo;Row 1 has more liars than row 3.&rdquo;</li>
-        <li><strong>One of N</strong> — &ldquo;Finn is one of 2 liars in column B&rdquo; or &ldquo;Finn is the only liar in row 2.&rdquo;</li>
+        <li><strong>Comparisons</strong> — &ldquo;Row 1 has more liars than row 3&rdquo; or &ldquo;Column A and column C have the same number of honest people.&rdquo;</li>
+        <li><strong>One of N</strong> — &ldquo;Finn is one of 2 liars in column B&rdquo;, &ldquo;Finn is the only liar in row 2&rdquo; or &ldquo;Finn is one of 2 honest people in column B.&rdquo;</li>
         <li><strong>Connected groups</strong> — &ldquo;All liars in column A are connected&rdquo; means at least 2 liars with no gaps between them along the column, and likewise for a row. Its flipped truth means fewer than 2 liars, or a gap between them.</li>
-        <li><strong>Every liar is a neighbour</strong> — &ldquo;Every liar in row 3 is my neighbor&rdquo; means row 3 has at least 1 liar, and every liar in row 3 touches the speaker, diagonals included.</li>
+        <li><strong>Every one is a neighbor</strong> — &ldquo;Every liar in row 3 is my neighbor&rdquo; means row 3 has at least 1 liar, and every liar in row 3 touches the speaker, diagonals included. It can also name honest people, a column, or someone else: &ldquo;Every honest person in column C is a neighbor of Hugo.&rdquo;</li>
         <li><strong>Between two people</strong> — &ldquo;There is exactly 1 liar between Ada and Cleo.&rdquo;</li>
-        <li><strong>Odd or even</strong> — &ldquo;Row 2 has an even number of liars.&rdquo;</li>
+        <li><strong>Odd or even</strong> — &ldquo;Row 2 has an even number of liars (zero counts as even).&rdquo;</li>
         <li><strong>Corners</strong> — &ldquo;None of the four corners are liars.&rdquo;</li>
         <li><strong>All of a job</strong> — &ldquo;All 3 guards are liars&rdquo; or all honest.</li>
       </ul>
@@ -850,7 +804,7 @@
     </div>
   </details>
 
-  <details class="disclosure alt-mode-section" id="alternative-mode" open>
+  <details class="disclosure alt-mode-section" id="alternative-mode">
     <summary><h2 class="alt-mode-heading">Alternative mode</h2></summary>
     <div class="body">
       <p>Alternative mode mixes these clues in with the standard ones, and its rule always comes from the alternative rules below. Like every rule, it is always true for the whole board. Each True or False picture below is its own separate example board.</p>
@@ -863,7 +817,7 @@
 </div>
       <h3 class="alt-subhead">Alternative clues</h3>
       <div class="diagram-grid">
-        <article class="diagram-item"><h4>Knight&rsquo;s move</h4><p>Pink squares are a knight&rsquo;s move from ★.<span class="example-clue">&ldquo;Exactly 1 liar is a knight&rsquo;s move from me.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Knight move example true: one of the four knight squares from the starred person is a liar, the other three honest."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:4" aria-hidden="true"><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell focus">★</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span></div><figcaption>✓ True — 1 liar</figcaption></figure><figure class="tf false" role="img" aria-label="Knight move example false: two knight squares are liars, not exactly one."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:4" aria-hidden="true"><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell liar counted">L</span><span class="mini-cell blank">·</span><span class="mini-cell focus">★</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span></div><figcaption>✕ False — 2 liars</figcaption></figure></div></article><article class="diagram-item"><h4>Exactly two orthogonal steps away</h4><p>Pink squares are 2 up/down/left/right steps from ★, diagonals included.<span class="example-clue">&ldquo;Exactly 1 liar is exactly two orthogonal steps away from me.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Two steps example true: one liar among the five squares two orthogonal steps away."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell focus">★</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell liar counted">L</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span></div><figcaption>✓ True — 1 liar</figcaption></figure><figure class="tf false" role="img" aria-label="Two steps example false: two liars among those squares."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar counted">L</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell focus">★</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell liar counted">L</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span></div><figcaption>✕ False — 2 liars</figcaption></figure></div></article><article class="diagram-item"><h4>Sandwich</h4><p>The two people either side of ★ — left and right, or above and below.<span class="example-clue">&ldquo;The people immediately left and right of me are both liars.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Sandwich true: people left and right of starred person are both liars."><span class="board-label">Example board 1</span><div class="mini-board wide" style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell focus">★</span><span class="mini-cell liar">L</span></div><figcaption>✓ True — both liars</figcaption></figure><figure class="tf false" role="img" aria-label="Sandwich false: one side person is honest."><span class="board-label">Example board 2</span><div class="mini-board wide" style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell focus">★</span><span class="mini-cell honest">H</span></div><figcaption>✕ False — one honest</figcaption></figure></div></article><article class="diagram-item"><h4>Conditional</h4><p><span class="example-clue">&ldquo;If Ada is honest, then Dex is a liar.&rdquo;</span>Only false when the first part holds and the second fails.</p><div class="tf-row cond-row"><figure class="tf true" role="img" aria-label="Conditional true: Ada honest and Dex liar."><span class="board-label">Example board 1</span><div class="mini-board named-board" style="--cols:2" aria-hidden="true"><span class="mini-cell named honest"><small>Ada</small><b>Honest</b></span><span class="mini-cell named liar"><small>Dex</small><b>Liar</b></span></div><figcaption>✓ True</figcaption></figure><figure class="tf false" role="img" aria-label="Conditional false: Ada honest but Dex honest. This is the only false case."><span class="board-label">Example board 2</span><div class="mini-board named-board" style="--cols:2" aria-hidden="true"><span class="mini-cell named honest"><small>Ada</small><b>Honest</b></span><span class="mini-cell named honest"><small>Dex</small><b>Honest</b></span></div><figcaption>✕ False</figcaption></figure><figure class="tf true" role="img" aria-label="Conditional true: Ada is a liar, so the if part does not hold."><span class="board-label">Example board 3</span><div class="mini-board named-board" style="--cols:2" aria-hidden="true"><span class="mini-cell named liar"><small>Ada</small><b>Liar</b></span><span class="mini-cell named liar"><small>Dex</small><b>Liar</b></span></div><figcaption>✓ True</figcaption></figure><figure class="tf true" role="img" aria-label="Conditional true: Ada is a liar, so the if part does not hold."><span class="board-label">Example board 4</span><div class="mini-board named-board" style="--cols:2" aria-hidden="true"><span class="mini-cell named liar"><small>Ada</small><b>Liar</b></span><span class="mini-cell named honest"><small>Dex</small><b>Honest</b></span></div><figcaption>✓ True</figcaption></figure></div></article><article class="diagram-item"><h4>Exactly 1 of three</h4><p><span class="example-clue">&ldquo;Exactly 1 of Ada, Bram and Cleo is a liar.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Exactly one of three true: Ada liar, Bram and Cleo honest."><span class="board-label">Example board 1</span><div class="mini-board named-board" style="--cols:3" aria-hidden="true"><span class="mini-cell named liar"><small>Ada</small><b>Liar</b></span><span class="mini-cell named honest"><small>Bram</small><b>Honest</b></span><span class="mini-cell named honest"><small>Cleo</small><b>Honest</b></span></div><figcaption>✓ True — 1 liar</figcaption></figure><figure class="tf false" role="img" aria-label="Exactly one of three false: Ada and Bram are liars."><span class="board-label">Example board 2</span><div class="mini-board named-board" style="--cols:3" aria-hidden="true"><span class="mini-cell named liar"><small>Ada</small><b>Liar</b></span><span class="mini-cell named liar"><small>Bram</small><b>Liar</b></span><span class="mini-cell named honest"><small>Cleo</small><b>Honest</b></span></div><figcaption>✕ False — 2 liars</figcaption></figure></div></article><article class="diagram-item"><h4>Arithmetic</h4><p>Liars in two rows added together, or a row&rsquo;s liar count matched against a column&rsquo;s.<span class="example-clue">&ldquo;There are exactly 2 liars in rows 1 and 3 combined.&rdquo;</span><span class="example-clue">&ldquo;Row 2 and column B have the same number of liars.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Arithmetic true: rows 1 and 3 together have exactly 2 liars."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span></div><figcaption>✓ True — rows 1+3 = 2</figcaption></figure><figure class="tf false" role="img" aria-label="Arithmetic false: rows 1 and 3 together have 3 liars, not 2."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar counted">L</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span></div><figcaption>✕ False — rows 1+3 = 3</figcaption></figure><figure class="tf true" role="img" aria-label="Arithmetic true: row 2 and column B each have 1 liar."><span class="board-label">Example board 3</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span></div><figcaption>✓ True — row 2 = column B = 1</figcaption></figure><figure class="tf false" role="img" aria-label="Arithmetic false: row 2 has 2 liars but column B has 1."><span class="board-label">Example board 4</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell liar counted">L</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span></div><figcaption>✕ False — row 2 = 2, column B = 1</figcaption></figure></div></article><article class="diagram-item"><h4>Majority</h4><p><span class="example-clue">&ldquo;Most of my neighbors are honest.&rdquo;</span>Most means more than half — exactly half is not most.</p><div class="tf-row"><figure class="tf true" role="img" aria-label="Majority true: 5 of 8 neighbors honest, more than half."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell honest counted">H</span><span class="mini-cell honest counted">H</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell focus">★</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell honest counted">H</span><span class="mini-cell liar counted">L</span></div><figcaption>✓ True — 5 of 8 honest</figcaption></figure><figure class="tf false" role="img" aria-label="Majority false: 4 of 8 neighbors honest is exactly half, not most."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell honest counted">H</span><span class="mini-cell honest counted">H</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell focus">★</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell liar counted">L</span><span class="mini-cell liar counted">L</span></div><figcaption>✕ False — 4 of 8 — half</figcaption></figure></div></article><article class="diagram-item"><h4>Dotted squares</h4><p>Dot in the top-right corner, checkerboard from A1.<span class="example-clue">&ldquo;There is exactly 1 liar on dotted squares.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Dotted squares true: one liar on a dotted square, other dotted squares honest."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar dotted">L</span><span class="mini-cell blank">·</span><span class="mini-cell honest dotted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest dotted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest dotted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest dotted">H</span></div><figcaption>✓ True — 1 dotted liar</figcaption></figure><figure class="tf false" role="img" aria-label="Dotted squares false: two liars on dotted squares."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar dotted">L</span><span class="mini-cell blank">·</span><span class="mini-cell liar dotted">L</span><span class="mini-cell blank">·</span><span class="mini-cell honest dotted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest dotted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest dotted">H</span></div><figcaption>✕ False — 2 dotted liars</figcaption></figure></div></article><article class="diagram-item"><h4>Block of exactly 2 liars side by side</h4><p>Exactly two liars side by side in a row, with no third liar next to them. Three in a row is a block of three, not a block of two.<span class="example-clue">&ldquo;Row 2 has exactly 1 block of exactly 2 liars side by side.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Block of exactly 2 liars side by side, true: liar liar honest is one block."><span class="board-label">Example board 1</span><div class="mini-board wide" style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span></div><figcaption>✓ True — 1 block</figcaption></figure><figure class="tf false" role="img" aria-label="Block of exactly 2 liars side by side, false: three liars in a row is a block of three, so there are no blocks of two."><span class="board-label">Example board 2</span><div class="mini-board wide" style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span></div><figcaption>✕ False — 0 blocks of two</figcaption></figure></div></article><article class="diagram-item"><h4>Block of exactly 3 liars side by side</h4><p>Exactly three liars side by side in a row, with no fourth liar next to them.<span class="example-clue">&ldquo;Row 2 has exactly 1 block of exactly 3 liars side by side.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Block of exactly 3 liars side by side, true: three liars in a row is one block."><span class="board-label">Example board 1</span><div class="mini-board wide" style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span></div><figcaption>✓ True — 1 block</figcaption></figure><figure class="tf false" role="img" aria-label="Block of exactly 3 liars side by side, false: liar liar honest is a block of two, not a block of three."><span class="board-label">Example board 2</span><div class="mini-board wide" style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span></div><figcaption>✕ False — 0 blocks of three</figcaption></figure></div></article><article class="diagram-item"><h4>Job comparison</h4><p><span class="example-clue">&ldquo;The 3 coders have more liars than the 3 guards.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Job comparison true: coders have 2 liars, guards 1."><span class="board-label">Example board 1</span><div class="group-board" aria-hidden="true"><div class="group-row"><span class="group-label">Coders</span><div class="mini-board" style="--cols:3"><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span></div></div><div class="group-row"><span class="group-label">Guards</span><div class="mini-board" style="--cols:3"><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div></div></div><figcaption>✓ True — 2 &gt; 1</figcaption></figure><figure class="tf false" role="img" aria-label="Job comparison false: both jobs have 1 liar, equal is not more."><span class="board-label">Example board 2</span><div class="group-board" aria-hidden="true"><div class="group-row"><span class="group-label">Coders</span><div class="mini-board" style="--cols:3"><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div></div><div class="group-row"><span class="group-label">Guards</span><div class="mini-board" style="--cols:3"><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div></div></div><figcaption>✕ False — 1 is not &gt; 1</figcaption></figure></div></article><article class="diagram-item"><h4>Down-right diagonal</h4><p>Top-left to bottom-right line through ★, not counting ★. The pink squares are the other people on that diagonal.<span class="example-clue">&ldquo;Exactly 1 other person on my down-right diagonal is a liar.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Down right diagonal true: one of the other two diagonal people is a liar."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar counted">L</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell focus">★</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span></div><figcaption>✓ True — 1 liar</figcaption></figure><figure class="tf false" role="img" aria-label="Down right diagonal false: both other diagonal people are liars."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar counted">L</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell focus">★</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell liar counted">L</span></div><figcaption>✕ False — 2 liars</figcaption></figure></div></article>
+        <article class="diagram-item"><h4>Knight&rsquo;s move</h4><p>Pink squares are a knight&rsquo;s move from ★.<span class="example-clue">&ldquo;Exactly 1 liar is a knight&rsquo;s move from me.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Knight move example true: one of the four knight squares from the starred person is a liar, the other three honest."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:4" aria-hidden="true"><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell focus">★</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span></div><figcaption>✓ True — 1 liar</figcaption></figure><figure class="tf false" role="img" aria-label="Knight move example false: two knight squares are liars, not exactly one."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:4" aria-hidden="true"><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell liar counted">L</span><span class="mini-cell blank">·</span><span class="mini-cell focus">★</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span></div><figcaption>✕ False — 2 liars</figcaption></figure></div></article><article class="diagram-item"><h4>Exactly two orthogonal steps away</h4><p>Pink squares are 2 up/down/left/right steps from ★, diagonals included.<span class="example-clue">&ldquo;Exactly 1 liar is exactly two orthogonal steps away from me.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Two steps example true: one liar among the five squares two orthogonal steps away."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell focus">★</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell liar counted">L</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span></div><figcaption>✓ True — 1 liar</figcaption></figure><figure class="tf false" role="img" aria-label="Two steps example false: two liars among those squares."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar counted">L</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell focus">★</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell liar counted">L</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span></div><figcaption>✕ False — 2 liars</figcaption></figure></div></article><article class="diagram-item"><h4>Sandwich</h4><p>The two people either side of ★ — left and right, or above and below.<span class="example-clue">&ldquo;The people immediately left and right of me are both liars.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Sandwich true: people left and right of starred person are both liars."><span class="board-label">Example board 1</span><div class="mini-board wide" style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell focus">★</span><span class="mini-cell liar">L</span></div><figcaption>✓ True — both liars</figcaption></figure><figure class="tf false" role="img" aria-label="Sandwich false: one side person is honest."><span class="board-label">Example board 2</span><div class="mini-board wide" style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell focus">★</span><span class="mini-cell honest">H</span></div><figcaption>✕ False — one honest</figcaption></figure></div></article><article class="diagram-item"><h4>Exactly 1 of three</h4><p><span class="example-clue">&ldquo;Exactly 1 of Ada, Bram and Cleo is a liar.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Exactly one of three true: Ada liar, Bram and Cleo honest."><span class="board-label">Example board 1</span><div class="mini-board named-board" style="--cols:3" aria-hidden="true"><span class="mini-cell named liar"><small>Ada</small><b>Liar</b></span><span class="mini-cell named honest"><small>Bram</small><b>Honest</b></span><span class="mini-cell named honest"><small>Cleo</small><b>Honest</b></span></div><figcaption>✓ True — 1 liar</figcaption></figure><figure class="tf false" role="img" aria-label="Exactly one of three false: Ada and Bram are liars."><span class="board-label">Example board 2</span><div class="mini-board named-board" style="--cols:3" aria-hidden="true"><span class="mini-cell named liar"><small>Ada</small><b>Liar</b></span><span class="mini-cell named liar"><small>Bram</small><b>Liar</b></span><span class="mini-cell named honest"><small>Cleo</small><b>Honest</b></span></div><figcaption>✕ False — 2 liars</figcaption></figure></div></article><article class="diagram-item"><h4>Arithmetic</h4><p>Liars in two rows added together, or a row&rsquo;s liar count matched against a column&rsquo;s.<span class="example-clue">&ldquo;There are exactly 2 liars in rows 1 and 3 combined.&rdquo;</span><span class="example-clue">&ldquo;Row 2 and column B have the same number of liars.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Arithmetic true: rows 1 and 3 together have exactly 2 liars."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span></div><figcaption>✓ True — rows 1+3 = 2</figcaption></figure><figure class="tf false" role="img" aria-label="Arithmetic false: rows 1 and 3 together have 3 liars, not 2."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar counted">L</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span></div><figcaption>✕ False — rows 1+3 = 3</figcaption></figure><figure class="tf true" role="img" aria-label="Arithmetic true: row 2 and column B each have 1 liar."><span class="board-label">Example board 3</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span></div><figcaption>✓ True — row 2 = column B = 1</figcaption></figure><figure class="tf false" role="img" aria-label="Arithmetic false: row 2 has 2 liars but column B has 1."><span class="board-label">Example board 4</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell liar counted">L</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span><span class="mini-cell blank">·</span></div><figcaption>✕ False — row 2 = 2, column B = 1</figcaption></figure></div></article><article class="diagram-item"><h4>Majority</h4><p><span class="example-clue">&ldquo;Most of my neighbors are honest.&rdquo;</span>Most means more than half — exactly half is not most.</p><div class="tf-row"><figure class="tf true" role="img" aria-label="Majority true: 5 of 8 neighbors honest, more than half."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell honest counted">H</span><span class="mini-cell honest counted">H</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell focus">★</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell honest counted">H</span><span class="mini-cell liar counted">L</span></div><figcaption>✓ True — 5 of 8 honest</figcaption></figure><figure class="tf false" role="img" aria-label="Majority false: 4 of 8 neighbors honest is exactly half, not most."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell honest counted">H</span><span class="mini-cell honest counted">H</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell focus">★</span><span class="mini-cell liar counted">L</span><span class="mini-cell honest counted">H</span><span class="mini-cell liar counted">L</span><span class="mini-cell liar counted">L</span></div><figcaption>✕ False — 4 of 8 — half</figcaption></figure></div></article><article class="diagram-item"><h4>Dotted squares</h4><p>Dot in the top-right corner, checkerboard from A1.<span class="example-clue">&ldquo;There is exactly 1 liar on dotted squares.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Dotted squares true: one liar on a dotted square, other dotted squares honest."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar dotted">L</span><span class="mini-cell blank">·</span><span class="mini-cell honest dotted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest dotted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest dotted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest dotted">H</span></div><figcaption>✓ True — 1 dotted liar</figcaption></figure><figure class="tf false" role="img" aria-label="Dotted squares false: two liars on dotted squares."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar dotted">L</span><span class="mini-cell blank">·</span><span class="mini-cell liar dotted">L</span><span class="mini-cell blank">·</span><span class="mini-cell honest dotted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest dotted">H</span><span class="mini-cell blank">·</span><span class="mini-cell honest dotted">H</span></div><figcaption>✕ False — 2 dotted liars</figcaption></figure></div></article><article class="diagram-item"><h4>Block of exactly 2 liars side by side</h4><p>Exactly two liars side by side in a row, with no third liar next to them. Three in a row is a block of three, not a block of two.<span class="example-clue">&ldquo;Row 2 has exactly 1 block of exactly 2 liars side by side.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Block of exactly 2 liars side by side, true: liar liar honest is one block."><span class="board-label">Example board 1</span><div class="mini-board wide" style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span></div><figcaption>✓ True — 1 block</figcaption></figure><figure class="tf false" role="img" aria-label="Block of exactly 2 liars side by side, false: three liars in a row is a block of three, so there are no blocks of two."><span class="board-label">Example board 2</span><div class="mini-board wide" style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span></div><figcaption>✕ False — 0 blocks of two</figcaption></figure></div></article><article class="diagram-item"><h4>Block of exactly 3 liars side by side</h4><p>Exactly three liars side by side in a row, with no fourth liar next to them.<span class="example-clue">&ldquo;Row 2 has exactly 1 block of exactly 3 liars side by side.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Block of exactly 3 liars side by side, true: three liars in a row is one block."><span class="board-label">Example board 1</span><div class="mini-board wide" style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span></div><figcaption>✓ True — 1 block</figcaption></figure><figure class="tf false" role="img" aria-label="Block of exactly 3 liars side by side, false: liar liar honest is a block of two, not a block of three."><span class="board-label">Example board 2</span><div class="mini-board wide" style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span></div><figcaption>✕ False — 0 blocks of three</figcaption></figure></div></article><article class="diagram-item"><h4>Job comparison</h4><p><span class="example-clue">&ldquo;The 3 coders have more liars than the 3 guards.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Job comparison true: coders have 2 liars, guards 1."><span class="board-label">Example board 1</span><div class="group-board" aria-hidden="true"><div class="group-row"><span class="group-label">Coders</span><div class="mini-board" style="--cols:3"><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span></div></div><div class="group-row"><span class="group-label">Guards</span><div class="mini-board" style="--cols:3"><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div></div></div><figcaption>✓ True — 2 &gt; 1</figcaption></figure><figure class="tf false" role="img" aria-label="Job comparison false: both jobs have 1 liar, equal is not more."><span class="board-label">Example board 2</span><div class="group-board" aria-hidden="true"><div class="group-row"><span class="group-label">Coders</span><div class="mini-board" style="--cols:3"><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div></div><div class="group-row"><span class="group-label">Guards</span><div class="mini-board" style="--cols:3"><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div></div></div><figcaption>✕ False — 1 is not &gt; 1</figcaption></figure></div></article><article class="diagram-item"><h4>Down-right diagonal</h4><p>Top-left to bottom-right line through ★, not counting ★. The pink squares are the other people on that diagonal.<span class="example-clue">&ldquo;Exactly 1 other person on my down-right diagonal is a liar.&rdquo;</span></p><div class="tf-row"><figure class="tf true" role="img" aria-label="Down right diagonal true: one of the other two diagonal people is a liar."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar counted">L</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell focus">★</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell honest counted">H</span></div><figcaption>✓ True — 1 liar</figcaption></figure><figure class="tf false" role="img" aria-label="Down right diagonal false: both other diagonal people are liars."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar counted">L</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell focus">★</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell liar counted">L</span></div><figcaption>✕ False — 2 liars</figcaption></figure></div></article>
       </div>
       <h3 class="alt-subhead">Alternative rules</h3>
       <div class="diagram-grid">
@@ -1025,21 +979,6 @@
     </div>
   </div>
 
-  <div class="cond-help-overlay" id="cond-help-overlay">
-    <div class="cond-help-card" role="dialog" aria-modal="true" aria-labelledby="cond-help-title">
-      <button type="button" class="cond-help-close" id="cond-help-close" aria-label="Close conditional clue explanation">✕</button>
-      <h2 id="cond-help-title">Conditional clues</h2>
-      <p><span class="example-clue">&ldquo;If Ada is honest, then Dex is a liar.&rdquo;</span></p>
-      <p>An if&ndash;then statement is <strong>only false when the first part holds and the second part fails</strong> — here, Ada honest but Dex honest too.</p>
-      <p>If the first part doesn&rsquo;t hold — Ada is a liar — the statement counts as <strong>true whatever Dex is</strong>, because its promise never came into play. That is called <strong>vacuously true</strong>: true because the case that would test it never happens.</p>
-      <div class="tf-row cond-row">
-        <figure class="tf true" role="img" aria-label="Conditional true: Ada honest and Dex liar."><span class="board-label">Example board 1</span><div class="mini-board named-board" style="--cols:2" aria-hidden="true"><span class="mini-cell named honest"><small>Ada</small><b>Honest</b></span><span class="mini-cell named liar"><small>Dex</small><b>Liar</b></span></div><figcaption>✓ True</figcaption></figure>
-        <figure class="tf false" role="img" aria-label="Conditional false: Ada honest but Dex honest. This is the only false case."><span class="board-label">Example board 2</span><div class="mini-board named-board" style="--cols:2" aria-hidden="true"><span class="mini-cell named honest"><small>Ada</small><b>Honest</b></span><span class="mini-cell named honest"><small>Dex</small><b>Honest</b></span></div><figcaption>✕ False — the only false case</figcaption></figure>
-        <figure class="tf true" role="img" aria-label="Conditional vacuously true: Ada is a liar, so the if part does not hold, and Dex is a liar."><span class="board-label">Example board 3</span><div class="mini-board named-board" style="--cols:2" aria-hidden="true"><span class="mini-cell named liar"><small>Ada</small><b>Liar</b></span><span class="mini-cell named liar"><small>Dex</small><b>Liar</b></span></div><figcaption>✓ True — vacuously</figcaption></figure>
-        <figure class="tf true" role="img" aria-label="Conditional vacuously true: Ada is a liar, so the if part does not hold, and Dex is honest."><span class="board-label">Example board 4</span><div class="mini-board named-board" style="--cols:2" aria-hidden="true"><span class="mini-cell named liar"><small>Ada</small><b>Liar</b></span><span class="mini-cell named honest"><small>Dex</small><b>Honest</b></span></div><figcaption>✓ True — vacuously</figcaption></figure>
-      </div>
-    </div>
-  </div>
 </main>
 <script>
 "use strict";
@@ -1164,56 +1103,107 @@ const HearsayCore = (function () {
     return { rows, cols, n, names, jobList, jobs, rowOf, colOf, idx, maskOf, rowSets, colSets, jobSets, neighbours, corners };
   }
 
-  function makeRules(rng, ctx) {
-    const { n, cols, rowSets, colSets, jobSets, jobList, neighbours, corners, maskOf } = ctx;
+  /* Standard rules: the original game's ten rule forms, with its
+     exact wording, restricted exactly as the original restricts
+     them. A date puzzle at its weekday's board size draws uniformly
+     from that weekday's pool. A seed puzzle draws from the union of
+     the weekday pools for its board size, plus the two hidden
+     original rules ("No two liars touch, even diagonally." and
+     "The four corners are all honest.") that no weekday uses, so
+     those two only ever appear on seed puzzles. The super hard
+     18/20 boards, which the original never gives, use the weekend
+     pool (the 15-person union) and no small-grid rules. A date
+     puzzle played at a size other than its weekday's size uses
+     that size's pool without the hidden rules, so a small-grid
+     rule still only appears on its own sized grid. */
+  const WEEKDAY_RULE_POOLS = [
+    ["liar-neighbour", "exact-n", "more-honest"],          // Sunday, 15
+    ["row-exact-1", "job-exact-1", "col-exact-1"],         // Monday, 9
+    ["row-exact-1", "col-exact-1", "job-exact-1"],         // Tuesday, 9
+    ["job-exact-1", "col-exact-2", "liar-neighbour"],      // Wednesday, 12
+    ["liar-neighbour", "row-at-least-1", "exact-n"],       // Thursday, 12
+    ["liar-neighbour", "row-at-least-1"],                  // Friday, 15
+    ["exact-n", "more-honest"]                             // Saturday, 15
+  ];
+  const SIZE_RULE_POOLS = {
+    9: ["row-exact-1", "col-exact-1", "job-exact-1"],
+    12: ["job-exact-1", "col-exact-2", "liar-neighbour",
+         "row-at-least-1", "exact-n"],
+    15: ["liar-neighbour", "row-at-least-1", "exact-n", "more-honest"],
+    18: ["liar-neighbour", "row-at-least-1", "exact-n", "more-honest"],
+    20: ["liar-neighbour", "row-at-least-1", "exact-n", "more-honest"]
+  };
+  const HIDDEN_RULES = ["no-adjacent-liars", "corners-honest"];
+  function rulePoolFor(seed, size) {
+    const text = String(seed);
+    if (text.startsWith("date:")) {
+      const dateStr = text.slice(5);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr) &&
+          autoSizeForDate(dateStr) === size) {
+        const parts = dateStr.split("-").map(Number);
+        const day = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]))
+          .getUTCDay();
+        return WEEKDAY_RULE_POOLS[day].slice();
+      }
+      return (SIZE_RULE_POOLS[size] || SIZE_RULE_POOLS[15]).slice();
+    }
+    return (SIZE_RULE_POOLS[size] || SIZE_RULE_POOLS[15])
+      .concat(HIDDEN_RULES);
+  }
+
+  function makeRules(rng, ctx, poolIds) {
+    const { n, rowSets, colSets, jobSets, neighbours, corners, maskOf } = ctx;
     const rowMasks = rowSets.map(maskOf), colMasks = colSets.map(maskOf), jobMasks = jobSets.map(maskOf);
     const cornerMask = maskOf(corners);
     const neighbourMasks = neighbours.map(maskOf);
-    const exactN = 3 + rngInt(rng, Math.max(1, Math.floor((n - 1) / 2) - 2));
-    const rules = [
-      { id: "row-exact-1", weight: 3,
+    // The original picks the exact liar total uniformly from
+    // 25-45% of the board.
+    const exactLo = Math.ceil(n * 0.25), exactHi = Math.floor(n * 0.45);
+    const exactN = exactLo + rngInt(rng, Math.max(1, exactHi - exactLo + 1));
+    const all = [
+      { id: "row-exact-1", weight: 1,
         text: "Every row has exactly one liar.",
         test: m => rowMasks.every(rm => popcount(m & rm) === 1) },
-      { id: "col-exact-1", weight: 3,
+      { id: "col-exact-1", weight: 1,
         text: "Every column has exactly one liar.",
         test: m => colMasks.every(cm => popcount(m & cm) === 1) },
-      // Only offered where one liar per job gives a sensible liar
-      // total: 3 jobs on a 9 board (3 liars), or 6-7 jobs on a
-      // super hard board (6-7 liars of 18-20). On 12/15 boards it
-      // would force too many liars, so it is not offered there.
-      ...((jobList.length === 3 || (n >= 18 && jobList.length >= 6)) ? [{ id: "job-exact-1", weight: 3,
+      { id: "col-exact-2", weight: 1,
+        text: "Every column has exactly two liars.",
+        test: m => colMasks.every(cm => popcount(m & cm) === 2) },
+      { id: "job-exact-1", weight: 1,
         text: "Every job has exactly one liar.",
-        test: m => jobMasks.every(jm => popcount(m & jm) === 1) }] : []),
-      { id: "exact-n", weight: 2, exactN,
+        test: m => jobMasks.every(jm => popcount(m & jm) === 1) },
+      { id: "exact-n", weight: 1, exactN,
         text: "There are exactly " + exactN + " liars.",
         test: m => popcount(m) === exactN },
-      { id: "more-honest", weight: 2,
+      { id: "more-honest", weight: 1,
         text: "There are more honest people than liars.",
         test: m => popcount(m) >= 2 && popcount(m) * 2 < n },
-      { id: "liar-neighbour", weight: 2,
+      { id: "liar-neighbour", weight: 1,
         text: "Every liar has another liar next to them, even diagonally.",
         test: m => {
           if (popcount(m) < 2) return false;
           for (let i = 0; i < n; i++) if (bit(m, i) && (m & neighbourMasks[i]) === 0) return false;
           return true;
         } },
-      { id: "no-adjacent-liars", weight: 2,
-        text: "No two liars are next to each other, even diagonally.",
-        test: m => {
-          if (popcount(m) < 2) return false;
-          for (let i = 0; i < n; i++) if (bit(m, i) && (m & neighbourMasks[i]) !== 0) return false;
-          return true;
-        } },
-      { id: "row-at-least-1", weight: 2,
+      { id: "row-at-least-1", weight: 1,
         text: "Every row has at least one liar.",
         test: m => rowMasks.every(rm => popcount(m & rm) >= 1) },
-      { id: "col-at-least-1", weight: 2,
-        text: "Every column has at least one liar.",
-        test: m => colMasks.every(cm => popcount(m & cm) >= 1) },
-      { id: "no-corner-liar", weight: 1, text: "None of the four corners are liars.",
+      { id: "no-adjacent-liars", weight: 1,
+        text: "No two liars touch, even diagonally.",
+        test: m => {
+          if (popcount(m) < 2) return false;
+          for (let i = 0; i < n; i++) {
+            if (bit(m, i) && (m & neighbourMasks[i]) !== 0) return false;
+          }
+          return true;
+        } },
+      { id: "corners-honest", weight: 1,
+        text: "The four corners are all honest.",
         test: m => (m & cornerMask) === 0 && popcount(m) >= 2 }
     ];
-    return rules;
+    const pool = poolIds && poolIds.length ? poolIds : SIZE_RULE_POOLS[n];
+    return all.filter(r => pool.includes(r.id));
   }
 
   /* Alternative-mode rules: original rules used only in alternative
@@ -1324,10 +1314,11 @@ const HearsayCore = (function () {
     const liarCount = (m, setMask) => popcount(m & setMask);
 
     /* Canonical statement wording, copied from the original game's
-       forms (with Australian "neighbour"). A statement is always the
+       forms exactly, including its American "neighbor" spelling in
+       standard clues. A statement is always the
        plain positive form — "Harry and I are opposite: one honest,
        one a liar.", "All liars in column C are connected.", "I have
-       exactly 2 liars as neighbours." — and the builder chooses the
+       exactly 2 liar neighbors." — and the builder chooses the
        parameters so the statement's truth matches the speaker:
        honest speakers make it true, liars make it false. Negated
        paraphrases ("do not form one unbroken group", "opposite
@@ -1354,7 +1345,11 @@ const HearsayCore = (function () {
     function countClue(kind, alt, set, speaker, mentionsExtra, wordingFn, fixedTarget, meta) {
       if (!set.length) return null;
       const setMask = maskOf(set);
-      const target = fixedTarget || (rng() < 0.72 ? "liar" : "honest");
+      // Standard count clues name honest and liar counts equally
+      // often, as in the original; alternative count clues keep
+      // their liar-leaning balance.
+      const target = fixedTarget ||
+        (rng() < (alt ? 0.72 : 0.5) ? "liar" : "honest");
       const actualLiars = liarCount(solution, setMask);
       const actual = target === "liar" ? actualLiars : set.length - actualLiars;
       let value;
@@ -1382,37 +1377,37 @@ const HearsayCore = (function () {
 
     // "There is exactly 1 liar in column B." / "There are exactly 3
     // honest people in row 3." / "There are no liars to the left of
-    // Dex." / "There is no honest person directly above me."
+    // Dex." / "There are no honest people above me."
     // The where phrase carries the place.
     function thereWording(where) {
       return (target, value) => {
         const sing = target === "liar" ? "liar" : "honest person";
         const plural = target === "liar" ? "liars" : "honest people";
-        if (value === 0 && target === "honest") return {
-          text: "There is no honest person " + where + ".",
-          neg: "There is at least one honest person " + where + "."
-        };
         if (value === 0) return {
-          text: "There are no liars " + where + ".",
-          neg: "There is at least one liar " + where + "."
+          text: "There are no " + plural + " " + where + ".",
+          neg: "There is at least one " + sing + " " + where + "."
         };
         if (value === 1) return {
           text: "There is exactly 1 " + sing + " " + where + ".",
-          neg: "There is not exactly 1 " + sing + " " + where + "."
+          neg: "The number of " + plural + " " + where +
+               " isn\u2019t 1."
         };
         return {
           text: "There are exactly " + value + " " + plural + " " + where + ".",
-          neg: "There are not exactly " + value + " " + plural + " " + where + "."
+          neg: "The number of " + plural + " " + where +
+               " isn\u2019t " + value + "."
         };
       };
     }
 
     // "Exactly 1 of the 3 coders is a liar." / "All 3 guards are
     // liars." / "None of the four corners are liars."
-    function ofWording(groupOf, allSubject, singularSubject) {
+    function ofWording(groupOf, allSubject, singularSubject, negWhere) {
       return (target, value, total) => {
         const sing = target === "liar" ? "a liar" : "honest";
         const plural = target === "liar" ? "liars" : "honest";
+        const counted = target === "liar" ? "liars" : "honest people";
+        const where = negWhere || ("among " + groupOf);
         const otherSing = target === "liar" ? "honest" : "a liar";
         if (total === 1 && value === 1 && singularSubject) return {
           text: singularSubject + " is " + sing + ".",
@@ -1428,51 +1423,45 @@ const HearsayCore = (function () {
         };
         if (value === 1) return {
           text: "Exactly 1 of " + groupOf + " is " + sing + ".",
-          neg: "It is not true that exactly 1 of " + groupOf + " is " + sing + "."
+          neg: "The number of " + counted + " " + where + " isn\u2019t 1."
         };
         return {
           text: "Exactly " + value + " of " + groupOf + " are " + plural + ".",
-          neg: "It is not true that exactly " + value + " of " + groupOf + " are " + plural + "."
+          neg: "The number of " + counted + " " + where +
+               " isn\u2019t " + value + "."
         };
       };
     }
 
-    // "I have exactly 2 liars as neighbors." / "I have exactly 1
+    // "I have exactly 2 liar neighbors." / "I have exactly 1
     // honest neighbor." / "Gwen has exactly 1 liar neighbor." /
     // "None of my neighbors are liars." (original spelling kept).
     function neighbourWording(t, speaker) {
       const self = t === speaker;
       const subj = self ? "I" : name(t);
       const verb = self ? "have" : "has";
-      const notVerb = self ? "do not have" : "does not have";
+      const notVerb = self ? "don\u2019t have" : "doesn\u2019t have";
       const poss = self ? "my" : name(t) + "\u2019s";
-      return (target, value, total) => {
+      return (target, value) => {
         if (value === 0) return {
           text: "None of " + poss + " neighbors are " +
             (target === "liar" ? "liars" : "honest") + ".",
           neg: "At least one of " + poss + " neighbors is " +
             (target === "liar" ? "a liar" : "honest") + "."
         };
-        if (value === total) return {
-          text: "All of " + poss + " neighbors are " + (target === "liar" ? "liars" : "honest") + ".",
-          neg: "At least one of " + poss + " neighbors is " + (target === "liar" ? "honest" : "a liar") + "."
-        };
+        // Even when every neighbor is of the named kind, the
+        // original gives the exact count, never "All of my
+        // neighbors are ...".
         if (value === 1) return {
           text: subj + " " + verb + " exactly 1 " + target + " neighbor.",
           neg: subj + " " + notVerb + " exactly 1 " + target + " neighbor."
         };
-        const counted = target === "liar" ? value + " liars as neighbors"
-                                          : value + " honest neighbors";
+        const counted = value + " " + target + " neighbors";
         return {
           text: subj + " " + verb + " exactly " + counted + ".",
           neg: subj + " " + notVerb + " exactly " + counted + "."
         };
       };
-    }
-
-    function personIs(i, kindWanted, speaker) {
-      if (i === speaker) return kindWanted === "honest" ? "I am honest" : "I am a liar";
-      return name(i) + (kindWanted === "honest" ? " is honest" : " is a liar");
     }
 
     const standardBuilders = {
@@ -1486,7 +1475,14 @@ const HearsayCore = (function () {
         return sameOpposite("pair", false, who, [a, b], a, b, speaker);
       },
       neighbourCount(speaker) {
-        const t = rng() < 0.6 ? speaker : rngInt(rng, n);
+        // The original names the speaker 60% of the time, else a
+        // picked cell: usually one of the speaker's neighbors,
+        // sometimes anyone.
+        let t;
+        if (rng() < 0.6) t = speaker;
+        else if (rng() < 0.55 && neighbours[speaker].length) {
+          t = choice(rng, neighbours[speaker]);
+        } else t = rngInt(rng, n);
         return countClue("neighbourCount", false, neighbours[t], speaker,
                          t === speaker ? [] : [t], neighbourWording(t, speaker));
       },
@@ -1505,10 +1501,11 @@ const HearsayCore = (function () {
         const total = jobSets[j].length;
         return countClue("jobCount", false, jobSets[j], speaker, [],
           ofWording("the " + total + " " + jobList[j].many,
-                    "All " + total + " " + jobList[j].many));
+                    "All " + total + " " + jobList[j].many, null,
+                    "among the " + total + " " + jobList[j].many));
       },
       direction(speaker) {
-        const t = rngInt(rng, n);
+        const t = rng() < 0.5 ? speaker : rngInt(rng, n);
         const dir = choice(rng, ["left", "right", "above", "below"]);
         const r = rowOf(t), c = colOf(t);
         let set = [];
@@ -1518,63 +1515,102 @@ const HearsayCore = (function () {
           if (dir === "above" && colOf(i) === c && rowOf(i) < r) set.push(i);
           if (dir === "below" && colOf(i) === c && rowOf(i) > r) set.push(i);
         }
-        if (!set.length) return null;
+        // The original never gives a direction clue about a
+        // region of fewer than two people.
+        if (set.length < 2) return null;
         const who = t === speaker ? "me" : name(t);
         const where = (dir === "left" || dir === "right")
           ? "to the " + dir + " of " + who
-          : "directly " + dir + " " + who;
+          : dir + " " + who;
         return countClue("direction", false, set, speaker, [t], thereWording(where));
       },
       comparison(speaker) {
-        const useRows = rng() < 0.6;
-        const lines = useRows ? rowSets : colSets;
-        const label = k => useRows ? "Row " + (k + 1) : "Column " + colLetter(k);
-        const labelLower = k => useRows ? "row " + (k + 1) : "column " + colLetter(k);
-        for (let attempt = 0; attempt < 16; attempt++) {
+        // Both kinds and both forms, as in the original: "more"
+        // and "the same number", for liars and honest people.
+        for (let attempt = 0; attempt < 24; attempt++) {
+          const useRows = rng() < 0.5;
+          const lines = useRows ? rowSets : colSets;
+          const label = k => useRows ? "Row " + (k + 1) : "Column " + colLetter(k);
+          const labelLower = k => useRows ? "row " + (k + 1) : "column " + colLetter(k);
           let a = rngInt(rng, lines.length), b;
           do { b = rngInt(rng, lines.length); } while (b === a);
+          const kind = rng() < 0.5 ? "liar" : "honest";
+          const counted = kind === "liar" ? "liars" : "honest people";
           const ma = maskOf(lines[a]), mb = maskOf(lines[b]);
-          const testFn = m => liarCount(m, ma) > liarCount(m, mb);
+          const countOf = (m, mask, len) => kind === "liar"
+            ? liarCount(m, mask) : len - liarCount(m, mask);
+          if (rng() < 0.5) {
+            const testFn = m => countOf(m, ma, lines[a].length) >
+                                countOf(m, mb, lines[b].length);
+            if (testFn(solution) !== desiredTruth(speaker)) continue;
+            return clue("comparison", false,
+              label(a) + " has more " + counted + " than " + labelLower(b) + ".",
+              label(b) + " has at least as many " + counted + " as " +
+                labelLower(a) + ".",
+              lines[a].concat(lines[b]), testFn);
+          }
+          const testFn = m => countOf(m, ma, lines[a].length) ===
+                              countOf(m, mb, lines[b].length);
           if (testFn(solution) !== desiredTruth(speaker)) continue;
           return clue("comparison", false,
-            label(a) + " has more liars than " + labelLower(b) + ".",
-            label(a) + " does not have more liars than " + labelLower(b) + ".",
+            label(a) + " and " + labelLower(b) +
+              " have the same number of " + counted + ".",
+            label(a) + " and " + labelLower(b) +
+              " have different numbers of " + counted + ".",
             lines[a].concat(lines[b]), testFn);
         }
         return null;
       },
       parity(speaker) {
-        const useRow = rng() < 0.6;
+        const useRow = rng() < 0.5;
         const k = useRow ? rngInt(rng, rows) : rngInt(rng, cols);
         const set = useRow ? rowSets[k] : colSets[k];
         const label = useRow ? "Row " + (k + 1) : "Column " + colLetter(k);
         const setMask = maskOf(set);
+        const kind = rng() < 0.5 ? "liar" : "honest";
+        const counted = kind === "liar" ? "liars" : "honest people";
+        const countOf = m => kind === "liar"
+          ? liarCount(m, setMask) : set.length - liarCount(m, setMask);
+        const wording = p => label + " has an " + p + " number of " +
+          counted + (p === "even" ? " (zero counts as even)." : ".");
         const variants = ["even", "odd"].map(p =>
-          clue("parity", false, label + " has an " + p + " number of liars.",
-               label + " has an " + (p === "even" ? "odd" : "even") + " number of liars.",
-               set, m => (liarCount(m, setMask) % 2 === 0) === (p === "even")));
+          clue("parity", false, wording(p),
+               wording(p === "even" ? "odd" : "even"),
+               set, m => (countOf(m) % 2 === 0) === (p === "even")));
         return pickVariant(rng, variants, solution, desiredTruth(speaker));
       },
       connected(speaker) {
+        const kind = rng() < 0.5 ? "liar" : "honest";
+        const kindBit = kind === "liar" ? 1 : 0;
+        const counted = kind === "liar" ? "liars" : "honest people";
         const lines = [];
-        for (let r = 0; r < rows; r++) lines.push({ set: rowSets[r], label: "row " + (r + 1), horizontal: true });
-        for (let c = 0; c < cols; c++) lines.push({ set: colSets[c], label: "column " + colLetter(c), horizontal: false });
+        for (let r = 0; r < rows; r++) lines.push({ set: rowSets[r], label: "row " + (r + 1), labelCap: "Row " + (r + 1), horizontal: true });
+        for (let c = 0; c < cols; c++) lines.push({ set: colSets[c], label: "column " + colLetter(c), labelCap: "Column " + colLetter(c), horizontal: false });
         for (const line of shuffle(rng, lines)) {
           const set = line.set;
+          // The original only gives this clue about a group of
+          // at least two in the board it was built from, so a
+          // liar's false version still names a line holding at
+          // least two of the kind, with a gap between them,
+          // never a line with none or one.
+          const inSolution = set.filter(i => bit(solution, i) === kindBit);
+          if (inSolution.length < 2) continue;
           const testFn = m => {
-            const pos = set.filter(i => bit(m, i)).map(i => line.horizontal ? colOf(i) : rowOf(i));
+            const pos = set.filter(i => bit(m, i) === kindBit)
+              .map(i => line.horizontal ? colOf(i) : rowOf(i));
             return pos.length >= 2 && Math.max.apply(null, pos) - Math.min.apply(null, pos) + 1 === pos.length;
           };
           if (testFn(solution) !== desiredTruth(speaker)) continue;
           return clue("connected", false,
-            "All liars in " + line.label + " are connected.",
-            "Either " + line.label + " has fewer than 2 liars, or its liars are not all connected.",
+            "All " + counted + " in " + line.label + " are connected.",
+            line.labelCap + " has fewer than two " + counted +
+              ", or there\u2019s a gap between them.",
             set, testFn);
         }
         return null;
       },
       between(speaker) {
-        const horizontal = rng() < 0.6;
+        const horizontal = rng() < 0.5;
         let a, b, set;
         if (horizontal) {
           const r = rngInt(rng, rows);
@@ -1591,85 +1627,112 @@ const HearsayCore = (function () {
           a = idx(pair[0], c); b = idx(pair[1], c);
           set = []; for (let r = pair[0] + 1; r < pair[1]; r++) set.push(idx(r, c));
         }
+        // "between me and X", never "between X and me".
+        if (b === speaker) { const t = a; a = b; b = t; }
         const whoA = a === speaker ? "me" : name(a);
         const whoB = b === speaker ? "me" : name(b);
         return countClue("between", false, set, speaker, [a, b],
                          thereWording("between " + whoA + " and " + whoB));
       },
       oneOfN(speaker) {
+        // The named person is never the speaker: "I am one of
+        // 3 liars in row 4" would prove the speaker is a liar
+        // from the clue alone, and the original rejects it.
+        // Both kinds occur, as in the original.
         for (let attempt = 0; attempt < 24; attempt++) {
           const t = rngInt(rng, n);
+          if (t === speaker) continue;
           const useRow = rng() < 0.5;
           const set = useRow ? rowSets[rowOf(t)] : colSets[colOf(t)];
           const setMask = maskOf(set);
-          const v = 1 + rngInt(rng, set.length);
-          const testFn = m => bit(m, t) === 1 && liarCount(m, setMask) === v;
+          const kind = rng() < 0.5 ? "liar" : "honest";
+          const kindBit = kind === "liar" ? 1 : 0;
+          const countOf = m => kind === "liar"
+            ? liarCount(m, setMask) : set.length - liarCount(m, setMask);
+          // An honest speaker states the true count of the
+          // named person's kind in their line; a liar's count
+          // is some other achievable count.
+          const v = desiredTruth(speaker) && bit(solution, t) === kindBit
+            ? countOf(solution)
+            : 1 + rngInt(rng, set.length);
+          const testFn = m => bit(m, t) === kindBit && countOf(m) === v;
           if (testFn(solution) !== desiredTruth(speaker)) continue;
-          const who = t === speaker ? "I am" : name(t) + " is";
           const scope = useRow ? "row " + (rowOf(t) + 1)
                                : "column " + colLetter(colOf(t));
-          const tail = v === 1 ? " the only liar in " + scope + "."
-                               : " one of " + v + " liars in " + scope + ".";
-          const text = who + tail;
-          // Exact negation only: "Quinn is not the only liar..."
-          // would wrongly imply Quinn is a liar.
-          return clue("oneOfN", false, text,
-                      "It is not true that " + text,
-                      set, testFn);
+          const only = kind === "liar" ? "the only liar" : "the only honest person";
+          const counted = kind === "liar" ? v + " liars" : v + " honest people";
+          const text = name(t) + " is " +
+            (v === 1 ? only : "one of " + counted) + " in " + scope + ".";
+          const neg = "Either " + name(t) + " is " +
+            (kind === "liar" ? "honest" : "a liar") + ", or " + scope +
+            " doesn\u2019t have exactly " +
+            (v === 1 ? (kind === "liar" ? "1 liar" : "1 honest person")
+                     : counted) + ".";
+          return clue("oneOfN", false, text, neg, set, testFn);
         }
         return null;
       },
-      everyLiarNeighbour(speaker) {
+      subset(speaker) {
+        // "Every liar in row 3 is my neighbor." / "Every honest
+        // person in column C is a neighbor of Hugo." Row or
+        // column, honest or liar, as in the original.
         for (let attempt = 0; attempt < 24; attempt++) {
-          const r = rngInt(rng, rows);
-          const t = rngInt(rng, n);
-          const rowMask = maskOf(rowSets[r]);
+          const t = rng() < 0.5 ? speaker : rngInt(rng, n);
+          const useRow = rng() < 0.5;
+          const k = useRow ? rngInt(rng, rows) : rngInt(rng, cols);
+          const set = useRow ? rowSets[k] : colSets[k];
+          const scope = useRow ? "row " + (k + 1)
+                               : "column " + colLetter(k);
+          const scopeCap = useRow ? "Row " + (k + 1)
+                                  : "Column " + colLetter(k);
+          const kind = rng() < 0.5 ? "liar" : "honest";
+          const kindBit = kind === "liar" ? 1 : 0;
+          const lineMask = maskOf(set);
           const neighMask = maskOf(neighbours[t]);
           // The named person must sit outside the stated row:
-          // "Every liar in row 6 is Quinn's neighbor" with Quinn
-          // in row 6 would force Quinn honest, since nobody is
-          // their own neighbor. The same ban covers the speaker
-          // form ("is my neighbor") when the speaker is in the row.
-          if (rowOf(t) === r) continue;
-          // The clue needs at least one liar in the row, and every
-          // such liar must touch t, so t's neighbours must actually
-          // reach into the row. With no overlap (t two or more rows
-          // away) the statement could never be true.
-          if ((rowMask & neighMask) === 0) continue;
+          // on these boards a person inside a row touches the
+          // whole row, and nobody is their own neighbor, so
+          // "Every liar in row 6 is a neighbor of Quinn" with
+          // Quinn in row 6 would force Quinn honest. Inside a
+          // tall column it can occur, when a far cell of the
+          // column does not touch them.
+          if (useRow && rowOf(t) === k) continue;
+          // At least one cell of the line must not touch the
+          // named person, or the clue says nothing about who
+          // in the line is of the named kind.
+          if (!set.some(i => i !== t && !neighbours[t].includes(i))) continue;
+          // The named person's neighbors must reach into the
+          // line, or the statement could never be true.
+          if ((lineMask & neighMask) === 0) continue;
+          // At least one person of the named kind is in the
+          // line in the board the clue was built from, so a
+          // liar's false version still names a line holding
+          // one, some of whom do not touch the named person.
+          const kindInSolution = set.filter(i => bit(solution, i) === kindBit);
+          if (!kindInSolution.length) continue;
           const testFn = m => {
-            const rowLiars = m & rowMask;
-            return rowLiars !== 0 && (rowLiars & ~neighMask) === 0;
+            const inLine = kind === "liar" ? (m & lineMask)
+                                           : (~m & lineMask);
+            return inLine !== 0 && (inLine & ~neighMask) === 0;
           };
           if (testFn(solution) !== desiredTruth(speaker)) continue;
-          const whose = t === speaker ? "my neighbor" : name(t) + "\u2019s neighbor";
-          return clue("everyLiarNeighbour", false,
-            "Every liar in row " + (r + 1) + " is " + whose + ".",
-            "Either row " + (r + 1) + " has no liars, or a liar in row " + (r + 1) +
-              " is not " + whose + ".",
-            rowSets[r].concat([t]), testFn);
+          const whose = t === speaker ? "my neighbor"
+                                      : "a neighbor of " + name(t);
+          const subject = kind === "liar" ? "Every liar"
+                                          : "Every honest person";
+          const counted = kind === "liar" ? "liars" : "honest people";
+          return clue("subset", false,
+            subject + " in " + scope + " is " + whose + ".",
+            scopeCap + " has no " + counted +
+              ", or at least one of them isn\u2019t " + whose + ".",
+            set.concat([t]), testFn);
         }
         return null;
       },
       cornerCount(speaker) {
         return countClue("cornerCount", false, corners, speaker, [],
-                         ofWording("the four corners", "All four corners"));
-      },
-      allJob(speaker) {
-        for (const j of shuffle(rng, jobList.map((_, k) => k))) {
-          const set = jobSets[j], setMask = maskOf(set);
-          const total = set.length, many = jobList[j].many;
-          const variants = [
-            clue("allJob", false, "All " + total + " " + many + " are liars.",
-                 "At least one of the " + total + " " + many + " is honest.",
-                 set, m => liarCount(m, setMask) === set.length),
-            clue("allJob", false, "All " + total + " " + many + " are honest.",
-                 "At least one of the " + total + " " + many + " is a liar.",
-                 set, m => liarCount(m, setMask) === 0)
-          ];
-          const picked = pickVariant(rng, variants, solution, desiredTruth(speaker));
-          if (picked) return picked;
-        }
-        return null;
+                         ofWording("the four corners", "All four corners",
+                                   null, "in the four corners"));
       }
     };
 
@@ -1772,24 +1835,6 @@ const HearsayCore = (function () {
                mentions, m => bit(m, sideA) === bit(m, sideB))
         ];
         return pickVariant(rng, variants, solution, desiredTruth(speaker));
-      },
-      conditional(speaker) {
-        for (let attempt = 0; attempt < 24; attempt++) {
-          const a = rngInt(rng, n);
-          let b; do { b = rngInt(rng, n); } while (b === a);
-          const anteKind = rng() < 0.5 ? "honest" : "liar";
-          const consKind = rng() < 0.5 ? "honest" : "liar";
-          const anteBit = anteKind === "liar" ? 1 : 0;
-          const consBit = consKind === "liar" ? 1 : 0;
-          const testFn = m => bit(m, a) !== anteBit || bit(m, b) === consBit;
-          if (testFn(solution) !== desiredTruth(speaker)) continue;
-          const text = "If " + personIs(a, anteKind, speaker) + ", then " +
-                       personIs(b, consKind, speaker) + ".";
-          const neg = personIs(a, anteKind, speaker) + " and " +
-                      personIs(b, consKind === "honest" ? "liar" : "honest", speaker) + ".";
-          return clue("conditional", true, text, neg, [a, b], testFn);
-        }
-        return null;
       },
       exactlyOneOfThree(speaker) {
         for (let attempt = 0; attempt < 24; attempt++) {
@@ -1908,12 +1953,12 @@ const HearsayCore = (function () {
     const STANDARD_TABLE = [
       ["pair", 13], ["neighbourCount", 16], ["rowCount", 10], ["colCount", 10],
       ["jobCount", 10], ["direction", 10], ["comparison", 7], ["parity", 6],
-      ["connected", 5], ["between", 6], ["oneOfN", 6], ["everyLiarNeighbour", 4],
-      ["cornerCount", 4], ["allJob", 5]
+      ["connected", 5], ["between", 6], ["oneOfN", 6], ["subset", 4],
+      ["cornerCount", 4]
     ];
     const ALT_TABLE = [
       ["knightCount", 10], ["twoSteps", 10], ["sandwich", 10],
-      ["conditional", 12], ["exactlyOneOfThree", 10], ["arithmetic", 9], ["majority", 9],
+      ["exactlyOneOfThree", 10], ["arithmetic", 9], ["majority", 9],
       ["darkSquares", 7], ["adjacentPairs", 8], ["adjacentTrios", 8],
       ["jobComparison", 7], ["diagonalCount", 9]
     ];
@@ -1923,7 +1968,7 @@ const HearsayCore = (function () {
        - Impossible statements never appear: a statement that is
          always true or always false over every assignment of the
          people it mentions (for example "Every liar in row 1 is
-         Hugo's neighbor" when none of row 1 touches Hugo, which
+         a neighbor of Hugo" when none of row 1 touches Hugo, which
          needs a row-1 liar who is also his neighbour) is rejected
          whatever clue type produced it.
        - Super hard boards (18/20) also cap how many people one
@@ -2091,12 +2136,11 @@ const HearsayCore = (function () {
         })(0, 0, 0);
         break;
       }
-      case "col-exact-1": case "col-at-least-1": {
+      case "col-exact-1": case "col-exact-2": {
         const colPatterns = colSets.map(set => {
           const list = [];
           for (let pat = 0; pat < (1 << rows); pat++) {
-            if (rule.id === "col-exact-1" && pc[pat] !== 1) continue;
-            if (rule.id === "col-at-least-1" && pc[pat] < 1) continue;
+            if (pc[pat] !== (rule.id === "col-exact-1" ? 1 : 2)) continue;
             let mask = 0;
             for (let r = 0; r < rows; r++) if ((pat >> r) & 1) mask |= 1 << set[r];
             list.push(mask);
@@ -2148,7 +2192,7 @@ const HearsayCore = (function () {
         scan(m => pc[m] >= 2 && (m & neighboursOf(m)) === 0); break;
       case "job-exact-1":
         scan(m => jobMasks.every(jm => pc[m & jm] === 1)); break;
-      case "no-corner-liar":
+      case "corners-honest":
         scan(m => (m & cornerMask) === 0 && pc[m] >= 2); break;
       case "alt-corners-same":
         scan(m => { const c = m & cornerMask; return c === 0 || c === cornerMask; }); break;
@@ -2175,8 +2219,8 @@ const HearsayCore = (function () {
     return null;
   }
 
-  /* A full provable path: starting from the revealed honest
-     person, repeatedly deduce someone new using only the rule,
+  /* A full provable path: starting from the revealed person
+     (honest or liar), repeatedly deduce someone new using only the rule,
      what is already known, and at most two clues at a time,
      until the whole board is known. This is the chain a player
      can actually follow, so super hard puzzles without one are
@@ -2294,8 +2338,11 @@ const HearsayCore = (function () {
     }
     const startBase = new Uint32Array(ruleMasks.length);
     let startLen = 0;
+    const revealedBit = bit(puzzle.solutionMask, puzzle.revealed);
     for (let i = 0; i < ruleMasks.length; i++) {
-      if (!bit(ruleMasks[i], puzzle.revealed)) startBase[startLen++] = ruleMasks[i];
+      if (bit(ruleMasks[i], puzzle.revealed) === revealedBit) {
+        startBase[startLen++] = ruleMasks[i];
+      }
     }
     const solution = puzzle.solutionMask;
     const deadAtSteps = new Map();
@@ -2371,7 +2418,8 @@ const HearsayCore = (function () {
     for (let attempt = 0; attempt < 120; attempt++) {
       const ctx = buildContext(rng, size);
       const rule = mode === "alt" ? pickRule(rng, makeAltRules(ctx))
-                                  : pickRule(rng, makeRules(rng, ctx));
+                                  : pickRule(rng, makeRules(rng, ctx,
+                                      rulePoolFor(seed, size)));
       const ruleMasks = enumerateRuleMasks(rule, ctx);
       if (!ruleMasks.length) continue;
       const pc = popcountsFor(size);
@@ -2391,17 +2439,10 @@ const HearsayCore = (function () {
           m => pc[m] >= 2 && pc[m] <= size - 2, rng);
       }
       if (solution === null) continue;
-      const honestPeople = [];
-      for (let i = 0; i < size; i++) if (!bit(solution, i)) honestPeople.push(i);
-      if (!honestPeople.length) continue;
-      // Prefer revealing someone the rule alone does not already
-      // settle as honest, so the reveal always adds information.
-      let orMask = 0;
-      for (let i = 0; i < ruleMasks.length && orMask !== (1 << size) - 1; i++) {
-        orMask |= ruleMasks[i];
-      }
-      const unforced = honestPeople.filter(i => bit(orMask, i) === 1);
-      const revealed = choice(rng, unforced.length ? unforced : honestPeople);
+      // The revealed person is chosen uniformly from the whole
+      // board, honest or liar, as in the original.
+      const revealed = rngInt(rng, size);
+      const revealedBit = bit(solution, revealed);
 
       // Every assignment the rule and the reveal allow. Clues
       // filter this list in place, so a single survivor is an
@@ -2409,7 +2450,9 @@ const HearsayCore = (function () {
       const assignments = new Uint32Array(ruleMasks.length);
       let assignLen = 0;
       for (let i = 0; i < ruleMasks.length; i++) {
-        if (!bit(ruleMasks[i], revealed)) assignments[assignLen++] = ruleMasks[i];
+        if (bit(ruleMasks[i], revealed) === revealedBit) {
+          assignments[assignLen++] = ruleMasks[i];
+        }
       }
 
       const factory = makeClueFactory(rng, ctx, solution);
@@ -2547,30 +2590,29 @@ const HearsayCore = (function () {
         }
         if (!candidates.length) continue;
         solution = choice(rng, candidates);
-        const honestPeople = [];
-        for (let i = 0; i < size; i++) if (!bit(solution, i)) honestPeople.push(i);
-        if (!honestPeople.length) continue;
-        // Prefer revealing someone the rule alone does not already
-        // settle as honest, so the reveal always adds information.
-        const unforced = honestPeople.filter(i => ruleMasks.some(m => bit(m, i) === 1));
-        revealed = choice(rng, unforced.length ? unforced : honestPeople);
-        assignments = ruleMasks.filter(m => bit(m, revealed) === 0);
+        // The revealed person is chosen uniformly from the
+        // whole board, honest or liar, as in the original.
+        revealed = rngInt(rng, size);
+        assignments = ruleMasks.filter(
+          m => bit(m, revealed) === bit(solution, revealed));
       } else {
-        rule = pickRule(rng, makeRules(rng, ctx));
-        // All assignments satisfying the rule, with a sane liar count.
+        rule = pickRule(rng, makeRules(rng, ctx, rulePoolFor(seed, size)));
+        // Every assignment satisfying the rule is one the clues
+        // must eliminate; the solution itself is chosen with a
+        // sane liar count.
         const ruleMasks = [];
+        const candidates = [];
         for (let m = 0; m < (1 << size); m++) {
+          if (!rule.test(m)) continue;
+          ruleMasks.push(m);
           const lc = popcount(m);
-          if (lc < 2 || lc > size - 2) continue;
-          if (rule.test(m)) ruleMasks.push(m);
+          if (lc >= 2 && lc <= size - 2) candidates.push(m);
         }
-        if (!ruleMasks.length) continue;
-        solution = choice(rng, ruleMasks);
-        const honestPeople = [];
-        for (let i = 0; i < size; i++) if (!bit(solution, i)) honestPeople.push(i);
-        if (!honestPeople.length) continue;
-        revealed = choice(rng, honestPeople);
-        assignments = ruleMasks.filter(m => bit(m, revealed) === 0);
+        if (!candidates.length) continue;
+        solution = choice(rng, candidates);
+        revealed = rngInt(rng, size);
+        assignments = ruleMasks.filter(
+          m => bit(m, revealed) === bit(solution, revealed));
       }
 
       const factory = makeClueFactory(rng, ctx, solution);
@@ -2644,7 +2686,7 @@ const HearsayCore = (function () {
     for (let k = 0; k < total; k++) {
       const m = masks ? masks[k] : k;
       if (!masks && !puzzle.rule.test(m)) continue;
-      if (bit(m, puzzle.revealed) !== 0) continue;
+      if (bit(m, puzzle.revealed) !== bit(puzzle.solutionMask, puzzle.revealed)) continue;
       let ok = true;
       for (let s = 0; s < puzzle.size; s++) {
         if (!clueHolds(puzzle.clues[s], s, m)) { ok = false; break; }
@@ -2929,7 +2971,7 @@ const HearsayCore = (function () {
     return counts;
   }
 
-  return { generate, countSolutions, findMarkers, isClueSettled, hasProvablePath, analyseProvablePath, autoSizeForDate, hashSeed,
+  return { generate, countSolutions, findMarkers, isClueSettled, hasProvablePath, analyseProvablePath, autoSizeForDate, rulePoolFor, hashSeed,
            puzzleResult, scoreboard, effectiveOf, version: 1 };
 })();
 if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
@@ -3158,14 +3200,12 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   // After finishing, See puzzle reviews the completed board
   // instead of the finish screen until Back to results.
   let viewingPuzzle = false;
-  // Front-page choices for the next puzzle played, and whether
-  // the game screen has been entered (so Continue can resume it).
+  // Front-page choices for the next puzzle played.
   let chosenMode = "standard";
   let chosenSize = "auto";
   // The puzzle Play puzzle starts: today until a date or seed is
   // chosen in Puzzle options.
   let selectedPuzzle = { type: "date", value: todayStr() };
-  let enteredGame = false;
   let player = "calvin";
   try {
     const saved = localStorage.getItem(LS_PLAYER);
@@ -3291,7 +3331,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     selectedPuzzle = { type: id.type, value: id.value };
     puzzle = HearsayCore.generate(generationSeed(id), id.size, id.mode);
     marks = new Array(puzzle.size).fill(-1);
-    marks[puzzle.revealed] = 0;
+    marks[puzzle.revealed] = (puzzle.solutionMask >>> puzzle.revealed) & 1;
     selected = puzzle.revealed;
     mistakes = 0;
     startAt = null; finalSeconds = null; finished = false; viewingPuzzle = false;
@@ -3380,7 +3420,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       btn.querySelector(".job").textContent = puzzle.jobs[i];
       btn.querySelector(".badge").textContent = badge;
       btn.setAttribute("aria-label", puzzle.names[i] + ", " + puzzle.jobs[i] + ", " + puzzle.coords[i] +
-        (i === puzzle.revealed ? ", revealed honest" :
+        (i === puzzle.revealed ? ", revealed " + (marks[i] === 1 ? "liar" : "honest") :
          marks[i] === 0 ? ", marked honest" : marks[i] === 1 ? ", marked liar" : ", unmarked") +
         (settled ? ", clue finished with" : "") +
         (markerSet.has(i) ? ", marker: can be worked out from their own statement" : ""));
@@ -3486,18 +3526,12 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       '<span class="who-name"></span><span class="sub"></span>';
     $("panel-who").querySelector(".who-name").textContent = puzzle.names[i];
     $("panel-who").querySelector(".sub").textContent = puzzle.jobs[i] + " · " + puzzle.coords[i] +
-      (i === puzzle.revealed ? " · revealed honest" : "");
-    // Only conditional clues get the discreet circled question
-    // mark at the end of the statement line; tapping it explains
-    // the if-then truth cases. No other clue type shows one.
-    const condHelp = puzzle.clues[i].kind === "conditional"
-      ? ' <button type="button" class="cond-help-btn" aria-label="Explain conditional clues" aria-haspopup="dialog">?</button>'
-      : "";
+      (i === puzzle.revealed ? " · revealed " + (marks[i] === 1 ? "liar" : "honest") : "");
     const isLiar = marks[i] === 1;
     const statementHtml = isLiar
       ? '<span class="statement-struck">\u201c' + highlight(puzzle.clues[i].text) + '\u201d</span>'
       : "\u201c" + highlight(puzzle.clues[i].text) + "\u201d";
-    $("panel-statement").innerHTML = statementHtml + condHelp;
+    $("panel-statement").innerHTML = statementHtml;
     const truth = $("truth-line");
     if (isLiar) {
       truth.className = "truth show";
@@ -3515,8 +3549,8 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     $("bar-who").innerHTML = '<span class="bar-name"></span> <span class="sub"></span>';
     $("bar-who").querySelector(".bar-name").textContent = puzzle.names[i];
     $("bar-who").querySelector(".sub").textContent = puzzle.jobs[i] + " · " + puzzle.coords[i] +
-      (i === puzzle.revealed ? " · revealed honest" : "");
-    $("bar-statement").innerHTML = statementHtml + condHelp;
+      (i === puzzle.revealed ? " · revealed " + (marks[i] === 1 ? "liar" : "honest") : "");
+    $("bar-statement").innerHTML = statementHtml;
     const barTruth = $("bar-truth");
     barTruth.className = "bar-truth" + (isLiar ? " show" : "");
     barTruth.innerHTML = isLiar ? truth.innerHTML : "";
@@ -3589,9 +3623,14 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     }
     marks[selected] = kind;
     if (!marks.every(m => m !== -1)) playSound(kind === 0 ? "honest" : "liar");
-    setMessage(kind === 0
-      ? puzzle.names[selected] + " is honest, so their statement is true."
-      : puzzle.names[selected] + " is a liar — read the Truth line below their statement.", "good", selected);
+    // Marking a liar shows only the crossed-out statement and
+    // its Truth line, with no explanatory message under it.
+    if (kind === 0) {
+      setMessage(puzzle.names[selected] +
+        " is honest, so their statement is true.", "good", selected);
+    } else {
+      setMessage("", "", selected);
+    }
     renderPanel(); renderBoard(); renderStats();
     if (marks.every(m => m !== -1)) onWin();
   }
@@ -3633,7 +3672,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
 
   // Week strip: seven tiles, Monday to Sunday, with the puzzle
   // day solid red, thick black outline and a white tick. Seed
-  // puzzles get a single red tick tile labelled Seed instead.
+  // puzzles have no week strip.
   function renderWeekStrip() {
     const strip = $("week-strip");
     const key = identity.type + ":" + identity.value;
@@ -3656,6 +3695,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       strip.appendChild(day);
     };
     if (identity.type === "date") {
+      strip.style.display = "";
       const parts = identity.value.split("-").map(Number);
       const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
       const puzzleDay = (d.getUTCDay() + 6) % 7; // Monday first
@@ -3666,8 +3706,8 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
         "Week strip: " + names[puzzleDay] + " puzzle done");
       letters.forEach((letter, i) => makeDay(letter, i === puzzleDay, ""));
     } else {
-      strip.setAttribute("aria-label", "Seed puzzle done");
-      makeDay("Seed", true, "is-seed");
+      strip.setAttribute("aria-label", "");
+      strip.style.display = "none";
     }
   }
 
@@ -3960,15 +4000,8 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     const sel = selectedIdentity();
     $("today-label").textContent = shortIdentity(sel) +
       " · " + modeShort(chosenMode) + " · " + sel.size + " people";
-    const btn = $("continue-btn");
-    if (!identity || !enteredGame) { btn.hidden = true; return; }
-    btn.hidden = false;
-    const marked = marks.filter(m => m !== -1).length;
-    $("continue-label").textContent = puzzleSummary(identity) +
-      (finished ? " · finished" : marked > 1 ? " · " + marked + " of " + puzzle.size + " marked" : "");
   }
   function showGame() {
-    enteredGame = true;
     $("front-screen").hidden = true;
     $("game-screen").hidden = false;
     document.body.classList.add("game-mode");
@@ -3983,7 +4016,6 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   }
   function showFront() {
     stopFinishPolling();
-    closeCondHelp();
     $("game-screen").hidden = true;
     $("front-screen").hidden = false;
     document.body.classList.remove("game-mode");
@@ -4016,34 +4048,6 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   });
   $("confirm-overlay").addEventListener("click", e => {
     if (e.target === $("confirm-overlay")) closeConfirm();
-  });
-
-  // Conditional-clue explanation card. The question-mark button is
-  // recreated on every renderPanel, so clicks are delegated.
-  // Tapping outside the card, the close button or Escape dismisses
-  // it; while it is open the overlay covers the board, so nothing
-  // behind it can be tapped or marked.
-  let condHelpReturnFocus = null;
-  function openCondHelp(trigger) {
-    condHelpReturnFocus = trigger || null;
-    $("cond-help-overlay").classList.add("show");
-    $("cond-help-close").focus();
-  }
-  function closeCondHelp() {
-    if (!$("cond-help-overlay").classList.contains("show")) return;
-    $("cond-help-overlay").classList.remove("show");
-    if (condHelpReturnFocus && document.contains(condHelpReturnFocus)) {
-      condHelpReturnFocus.focus();
-    }
-    condHelpReturnFocus = null;
-  }
-  document.addEventListener("click", e => {
-    const btn = e.target && e.target.closest ? e.target.closest(".cond-help-btn") : null;
-    if (btn) openCondHelp(btn);
-  });
-  $("cond-help-close").addEventListener("click", closeCondHelp);
-  $("cond-help-overlay").addEventListener("click", e => {
-    if (e.target === $("cond-help-overlay")) closeCondHelp();
   });
 
   function applyPlayer(p) {
@@ -4094,7 +4098,6 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   });
-  $("continue-btn").addEventListener("click", showGame);
   document.querySelectorAll(".to-front-btn").forEach(btn =>
     btn.addEventListener("click", showFront));
   function selectDatePuzzle() {
@@ -4149,10 +4152,6 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     if (puzzle) renderBoard();
   });
   document.addEventListener("keydown", e => {
-    if ($("cond-help-overlay").classList.contains("show")) {
-      if (e.key === "Escape") closeCondHelp();
-      return;
-    }
     if ($("confirm-overlay").classList.contains("show")) {
       if (e.key === "Escape") closeConfirm();
       return;
