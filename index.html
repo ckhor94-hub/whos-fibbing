@@ -844,7 +844,7 @@
         <li>Auto board size by weekday: Monday&ndash;Tuesday 9 people (3&times;3), Wednesday&ndash;Thursday 12 (3&times;4), Friday&ndash;Sunday 15 (3&times;5). Super hard boards you choose yourself: 18 people (3&times;6) or 20 people (4&times;5).</li>
         <li>The same date or seed, board size and mode always produce the same puzzle.</li>
         <li>The timer starts on your <strong>first tap on the board or first mark</strong>, so reading the rule first costs nothing. It stops when the puzzle is completed.</li>
-        <li>A card <strong>fades with a tick</strong> once its speaker and everyone they mention are marked, so you know what you have finished with.</li>
+        <li>A card <strong>fades with a tick</strong> once its speaker is marked and the marks already settle whether their statement is true, so you know what you have finished with. Someone the statement mentions may still be unmarked if they cannot change its truth — for example, the endpoints of a &ldquo;between&rdquo; clue once everyone between them is marked.</li>
         <li>The <strong>markers toggle</strong> (the circled exclamation mark at the top) is off unless you turn it on. When on, an amber <strong>!</strong> marks anyone whose own statement, together with the rule and what you have marked so far, settles which side they are on. It never marks anyone for you.</li>
       </ul>
     </div>
@@ -1625,6 +1625,12 @@ const HearsayCore = (function () {
           const t = rngInt(rng, n);
           const rowMask = maskOf(rowSets[r]);
           const neighMask = maskOf(neighbours[t]);
+          // The named person must sit outside the stated row:
+          // "Every liar in row 6 is Quinn's neighbor" with Quinn
+          // in row 6 would force Quinn honest, since nobody is
+          // their own neighbor. The same ban covers the speaker
+          // form ("is my neighbor") when the speaker is in the row.
+          if (rowOf(t) === r) continue;
           // The clue needs at least one liar in the row, and every
           // such liar must touch t, so t's neighbours must actually
           // reach into the row. With no overlap (t two or more rows
@@ -2648,11 +2654,97 @@ const HearsayCore = (function () {
     return count;
   }
 
+  /* Which statuses for person i are still consistent with their
+     own clue and the marks made so far, with every unmarked person
+     the clue mentions left free. A clue's test only depends on the
+     people it mentions (the extra mentions some clues carry, such
+     as the two endpoints of a between clue or the centre of a
+     neighbour count, are anchors whose own status does not change
+     the statement's truth), so enumerating the unmarked mentions
+     is exhaustive for every clue type: between, direction,
+     every/none, connected, one-of-N, counts whose scope is already
+     fully marked, and the rest. For example, "There is no honest
+     person between Ada and Gwen" with Dex, the only person between
+     them, already marked liar is true whatever Gwen is, so the
+     liar status is inconsistent and the speaker is forced honest.
+     known[i]: -1 unknown, 0 honest, 1 liar. */
+  function clueConsistentStatuses(puzzle, known, i) {
+    const clueObj = puzzle.clues[i];
+    let knownBits = 0;
+    for (let j = 0; j < puzzle.size; j++) {
+      if (known[j] === 1) knownBits |= 1 << j;
+    }
+    const free = clueObj.mentions.filter(m => m !== i && known[m] === -1);
+    const consistent = [false, false];
+    for (let status = 0; status <= 1; status++) {
+      const base = status === 1 ? knownBits | (1 << i)
+                                : knownBits & ~(1 << i);
+      for (let x = 0; x < (1 << free.length); x++) {
+        let mask = base;
+        for (let b = 0; b < free.length; b++) {
+          if ((x >> b) & 1) mask |= 1 << free[b];
+        }
+        if (clueObj.test(mask) === (status === 0)) {
+          consistent[status] = true;
+          break;
+        }
+      }
+    }
+    return consistent;
+  }
+
+  /* A marked person's clue is finished with (the faded tick) once
+     the marks already settle whether the statement is true, so it
+     can tell the player nothing new. That is wider than "everyone
+     mentioned is marked": the endpoints of a between clue, the
+     centre of a neighbour count and similar anchors may still be
+     unmarked, and a count, majority, connected group or similar
+     may already be decided by the marks inside its scope. The
+     statement's truth must be the same under every assignment of
+     the unmarked mentions, and must match the speaker's marked
+     side. */
+  function isClueSettled(puzzle, known, i) {
+    if (known[i] === -1) return false;
+    let knownMask = 0, knownBits = 0;
+    for (let j = 0; j < puzzle.size; j++) {
+      if (known[j] !== -1) {
+        knownMask |= 1 << j;
+        if (known[j] === 1) knownBits |= 1 << j;
+      }
+    }
+    if (!puzzle._settledCache) puzzle._settledCache = new Map();
+    const cacheKey = knownMask + ":" + knownBits + ":" + i;
+    if (puzzle._settledCache.has(cacheKey)) {
+      return puzzle._settledCache.get(cacheKey);
+    }
+    const clueObj = puzzle.clues[i];
+    const free = clueObj.mentions.filter(m => known[m] === -1);
+    let seen = null, settled = true;
+    // Bit-reversed order, so assignments that differ in the first
+    // mentions come early and an undecided clue exits quickly.
+    for (let k = 0; k < (1 << free.length); k++) {
+      let mask = knownBits;
+      for (let b = 0; b < free.length; b++) {
+        if ((k >> b) & 1) mask |= 1 << free[free.length - 1 - b];
+      }
+      const truth = clueObj.test(mask);
+      if (seen === null) seen = truth;
+      else if (truth !== seen) { settled = false; break; }
+    }
+    settled = settled && seen === (known[i] === 0);
+    puzzle._settledCache.set(cacheKey, settled);
+    return settled;
+  }
+
   /* Markers, as in the original: an unmarked person gets a marker
      when their own clue, together with the rule and the marks made
      so far, settles which side they are on. This is deliberately
      narrower than "forced by the unique solution" — other people's
-     clues are not used. known[i]: -1 unknown, 0 honest, 1 liar. */
+     clues are not used. The rule-based scan below is unioned with
+     the exhaustive local test above (own clue plus marks, unknowns
+     free), so a person whose opposite status already makes their
+     own clue impossible is always flagged, whatever the clue type.
+     known[i]: -1 unknown, 0 honest, 1 liar. */
   function findMarkers(puzzle, known) {
     const size = puzzle.size;
     // Marker results are cached per set of marks: selecting
@@ -2689,6 +2781,16 @@ const HearsayCore = (function () {
         }
       }
     }
+    // Exhaustive local test: exactly one status consistent with
+    // the person's own clue under the current marks always earns
+    // a marker, even where the rule scan above might miss it.
+    const markerSet = new Set(markers);
+    for (let i = 0; i < size; i++) {
+      if (known[i] !== -1 || markerSet.has(i)) continue;
+      const consistent = clueConsistentStatuses(puzzle, known, i);
+      if (consistent[0] !== consistent[1]) markerSet.add(i);
+    }
+    markers = Array.from(markerSet).sort((a, b) => a - b);
     puzzle._markerCache.set(cacheKey, markers.slice());
     return markers;
   }
@@ -2827,7 +2929,7 @@ const HearsayCore = (function () {
     return counts;
   }
 
-  return { generate, countSolutions, findMarkers, hasProvablePath, analyseProvablePath, autoSizeForDate, hashSeed,
+  return { generate, countSolutions, findMarkers, isClueSettled, hasProvablePath, analyseProvablePath, autoSizeForDate, hashSeed,
            puzzleResult, scoreboard, effectiveOf, version: 1 };
 })();
 if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
@@ -3220,8 +3322,11 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     $("stat-time").textContent = fmtTime(elapsedSeconds());
   }
   function isSettled(i) {
-    if (marks[i] === -1) return false;
-    return puzzle.clues[i].mentions.every(m => marks[m] !== -1);
+    // Faded tick once the clue is finished with: the speaker is
+    // marked and the marks already settle whether their statement
+    // is true, even if someone it mentions (such as an endpoint
+    // of a between clue) is still unmarked.
+    return HearsayCore.isClueSettled(puzzle, marks, i);
   }
   function renderBoard() {
     const board = $("board");
@@ -3265,7 +3370,8 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       if (mentioned.has(i)) btn.classList.add("mentioned");
       if (marks[i] === 0) btn.classList.add("is-honest");
       if (marks[i] === 1) btn.classList.add("is-liar");
-      if (isSettled(i)) btn.classList.add("settled");
+      const settled = isSettled(i);
+      if (settled) btn.classList.add("settled");
       const badge = marks[i] === 0 ? "Honest" : marks[i] === 1 ? "Liar" : "";
       btn.innerHTML = jobIcon(puzzle.jobs[i]) +
         '<span class="name"></span><span class="job"></span><span class="badge"></span>' +
@@ -3276,6 +3382,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       btn.setAttribute("aria-label", puzzle.names[i] + ", " + puzzle.jobs[i] + ", " + puzzle.coords[i] +
         (i === puzzle.revealed ? ", revealed honest" :
          marks[i] === 0 ? ", marked honest" : marks[i] === 1 ? ", marked liar" : ", unmarked") +
+        (settled ? ", clue finished with" : "") +
         (markerSet.has(i) ? ", marker: can be worked out from their own statement" : ""));
       btn.addEventListener("click", () => {
         playSound("select");
