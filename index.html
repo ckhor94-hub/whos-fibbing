@@ -299,8 +299,16 @@
   .score-table tbody tr.selected-player td:last-child{border-radius:0 10px 10px 0}
   .tally-defs{margin-top:10px}
   .tally-defs p{margin:3px 0}
-  .result-badge{display:inline-block;border:1px solid var(--amber);color:#8a5d00;background:#fff7e0;
-    border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:800;margin-top:6px}
+  .result-badge{display:block;border:1.5px solid var(--amber);color:#8a5d00;background:#fff7e0;
+    border-radius:12px;padding:8px 12px;font-size:.92rem;font-weight:800;margin-top:6px;line-height:1.4}
+  .done-badges .result-badge{flex:1 1 100%;margin-top:0}
+  /* Finish screen: each message on its own line, then the result
+     in its own yellow box like the scoreboard one, winner first. */
+  .win-line{display:block;line-height:1.4}
+  .win-line:first-child{font-size:1.18rem;font-weight:900}
+  .result-box{display:none;border:1.5px solid var(--amber);color:#8a5d00;background:#fff7e0;
+    border-radius:12px;padding:9px 12px;font-weight:800;line-height:1.4;margin-top:10px}
+  .result-box.show{display:block}
   .done-list{display:grid;gap:8px;margin-top:10px}
   /* Completed is a collapsible tab under Waiting
      for you, inside the scoreboard. */
@@ -471,7 +479,7 @@
     justify-self:start;min-height:36px;text-align:left}
   .alt-mode-jump:hover{color:var(--ink)}
   .seed-actions{display:flex;gap:8px;flex:2 1 320px;flex-wrap:nowrap}
-  /* Random seed, Play seed and Copy link stay on one row, so Copy
+  /* Next seed, Play seed and Copy link stay on one row, so Copy
      link sits beside Play seed at every width. This selector
      outranks the sidebar rule that gives option buttons a 40%
      basis, which wrapped Copy link onto its own row on desktop. */
@@ -733,7 +741,7 @@
             <input type="text" id="seed-input" placeholder="Type any word or phrase" autocomplete="off">
           </div>
           <div class="seed-actions">
-            <button type="button" class="btn" id="random-seed">Random seed</button>
+            <button type="button" class="btn" id="next-seed">Next seed</button>
             <button type="button" class="btn" id="play-seed">Play seed</button>
             <button type="button" class="btn" id="copy-link-btn" aria-label="Copy puzzle link" title="Copy puzzle link">Copy link</button>
           </div>
@@ -861,7 +869,7 @@
     </div>
     <p>One mismatched pair breaks the rule.</p>
   </figure>
-</div></article><article class="diagram-item"><h4>&ldquo;All four corners are the same kind.&rdquo;</h4><p>All honest or all liars; everyone else can be either.</p><div class="tf-row"><figure class="tf true" role="img" aria-label="Corners rule allowed: all four corners are liars."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell blank">·</span><span class="mini-cell liar">L</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell liar">L</span><span class="mini-cell blank">·</span><span class="mini-cell liar">L</span></div><figcaption>✓ True — all liars</figcaption></figure><figure class="tf false" role="img" aria-label="Corners rule not allowed: three corners liars, one honest."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell blank">·</span><span class="mini-cell liar">L</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell liar">L</span><span class="mini-cell blank">·</span><span class="mini-cell honest bad">H</span></div><figcaption>✕ False — one corner differs</figcaption></figure></div></article><article class="diagram-item"><h4>&ldquo;Every honest person has a liar neighbour.&rdquo;</h4><p>Neighbours include diagonals.</p><div class="tf-row"><figure class="tf true" role="img" aria-label="Honest neighbour rule allowed: centre liar touches every honest person."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div><figcaption>✓ True — every H touches the L</figcaption></figure><figure class="tf false" role="img" aria-label="Honest neighbour rule not allowed: top-left honest person has no liar neighbour."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell honest bad">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span></div><figcaption>✕ False — pink H touches no liar</figcaption></figure></div></article><article class="diagram-item"><h4>&ldquo;All the liars form one connected group, including diagonals, and there are at least two liars.&rdquo;</h4><p>No separate pockets of liars.</p><div class="tf-row"><figure class="tf true" role="img" aria-label="Connected liars allowed: three liars touch diagonally in one chain."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span></div><figcaption>✓ True — diagonal chain</figcaption></figure><figure class="tf false" role="img" aria-label="Connected liars not allowed: liars in opposite corners do not touch."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span></div><figcaption>✕ False — two separate liars</figcaption></figure></div></article><article class="diagram-item"><h4>&ldquo;Each row has at least as many liars as the row above it.&rdquo;</h4><p>The liar count never drops going down. Numbers show each row&rsquo;s count.</p><div class="tf-row"><figure class="tf true" role="img" aria-label="Rising rows allowed: row liar counts 0, 1, 1, 2 never drop."><span class="board-label">Example board 1</span><div class="rising-wrap" aria-hidden="true"><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span></div><div class="row-counts"><span>0</span><span>1</span><span>1</span><span>2</span></div></div><figcaption>✓ True — 0, 1, 1, 2</figcaption></figure><figure class="tf false" role="img" aria-label="Rising rows not allowed: count drops from 2 to 1."><span class="board-label">Example board 2</span><div class="rising-wrap" aria-hidden="true"><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span></div><div class="row-counts"><span>0</span><span>2</span><span>1</span><span>2</span></div></div><figcaption>✕ False — 2 drops to 1</figcaption></figure></div></article><article class="diagram-item"><h4>&ldquo;Exactly one job has no liars.&rdquo;</h4><p>One job is all honest; every other job has at least one liar.</p><div class="tf-row"><figure class="tf true" role="img" aria-label="One clean job allowed: coders all honest, other jobs have a liar."><span class="board-label">Example board 1</span><div class="group-board" aria-hidden="true"><div class="group-row"><span class="group-label">Coders</span><div class="mini-board" style="--cols:3"><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div></div><div class="group-row"><span class="group-label">Guards</span><div class="mini-board" style="--cols:3"><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div></div><div class="group-row"><span class="group-label">Pilots</span><div class="mini-board" style="--cols:3"><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span></div></div></div><figcaption>✓ True — 1 clean job</figcaption></figure><figure class="tf false" role="img" aria-label="One clean job not allowed: coders and guards are both all honest."><span class="board-label">Example board 2</span><div class="group-board" aria-hidden="true"><div class="group-row"><span class="group-label">Coders</span><div class="mini-board" style="--cols:3"><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div></div><div class="group-row"><span class="group-label">Guards</span><div class="mini-board" style="--cols:3"><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div></div><div class="group-row"><span class="group-label">Pilots</span><div class="mini-board" style="--cols:3"><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div></div></div><figcaption>✕ False — 2 clean jobs</figcaption></figure></div></article><article class="diagram-item"><h4>&ldquo;Everyone in the middle row is the same kind.&rdquo;</h4><p>Only on boards with a middle row: 9, 15 and 20 people.</p><div class="tf-row"><figure class="tf true" role="img" aria-label="Middle row allowed: middle row all liars."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span></div><figcaption>✓ True — middle row all liars</figcaption></figure><figure class="tf false" role="img" aria-label="Middle row not allowed: middle row has liars and an honest person."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell liar">L</span><span class="mini-cell honest bad">H</span><span class="mini-cell liar">L</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span></div><figcaption>✕ False — middle row mixed</figcaption></figure></div></article>
+</div></article><article class="diagram-item"><h4>&ldquo;All four corners are the same kind.&rdquo;</h4><p>All honest or all liars; everyone else can be either.</p><div class="tf-row"><figure class="tf true" role="img" aria-label="Corners rule allowed: all four corners are liars."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell blank">·</span><span class="mini-cell liar">L</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell liar">L</span><span class="mini-cell blank">·</span><span class="mini-cell liar">L</span></div><figcaption>✓ True — all liars</figcaption></figure><figure class="tf false" role="img" aria-label="Corners rule not allowed: three corners liars, one honest."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell blank">·</span><span class="mini-cell liar">L</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell liar">L</span><span class="mini-cell blank">·</span><span class="mini-cell honest bad">H</span></div><figcaption>✕ False — one corner differs</figcaption></figure></div></article><article class="diagram-item"><h4>&ldquo;Every honest person has a liar neighbour.&rdquo;</h4><p>Neighbours include diagonals.</p><div class="tf-row"><figure class="tf true" role="img" aria-label="Honest neighbour rule allowed: centre liar touches every honest person."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div><figcaption>✓ True — every H touches the L</figcaption></figure><figure class="tf false" role="img" aria-label="Honest neighbour rule not allowed: top-left honest person has no liar neighbour."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell honest bad">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span></div><figcaption>✕ False — pink H touches no liar</figcaption></figure></div></article><article class="diagram-item"><h4>&ldquo;All the liars form one connected group, including diagonals, and there are at least two liars.&rdquo;</h4><p>No separate pockets of liars.</p><div class="tf-row"><figure class="tf true" role="img" aria-label="Connected liars allowed: three liars touch diagonally in one chain."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span></div><figcaption>✓ True — diagonal chain</figcaption></figure><figure class="tf false" role="img" aria-label="Connected liars not allowed: liars in opposite corners do not touch."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span></div><figcaption>✕ False — two separate liars</figcaption></figure></div></article><article class="diagram-item"><h4>&ldquo;Each row has at least as many liars as the row above it.&rdquo;</h4><p>The liar count never drops going down. Numbers show each row&rsquo;s count.</p><div class="tf-row"><figure class="tf true" role="img" aria-label="Rising rows allowed: row liar counts 0, 1, 1, 2 never drop."><span class="board-label">Example board 1</span><div class="rising-wrap" aria-hidden="true"><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span></div><div class="row-counts"><span>0</span><span>1</span><span>1</span><span>2</span></div></div><figcaption>✓ True — 0, 1, 1, 2</figcaption></figure><figure class="tf false" role="img" aria-label="Rising rows not allowed: count drops from 2 to 1."><span class="board-label">Example board 2</span><div class="rising-wrap" aria-hidden="true"><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span></div><div class="row-counts"><span>0</span><span>2</span><span>1</span><span>2</span></div></div><figcaption>✕ False — 2 drops to 1</figcaption></figure></div></article><article class="diagram-item"><h4>&ldquo;Exactly one job has no liars.&rdquo;</h4><p>One job is all honest; every other job has at least one liar.</p><div class="tf-row"><figure class="tf true" role="img" aria-label="One clean job allowed: coders all honest, other jobs have a liar."><span class="board-label">Example board 1</span><div class="group-board" aria-hidden="true"><div class="group-row"><span class="group-label">Coders</span><div class="mini-board" style="--cols:3"><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div></div><div class="group-row"><span class="group-label">Guards</span><div class="mini-board" style="--cols:3"><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div></div><div class="group-row"><span class="group-label">Pilots</span><div class="mini-board" style="--cols:3"><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span></div></div></div><figcaption>✓ True — 1 clean job</figcaption></figure><figure class="tf false" role="img" aria-label="One clean job not allowed: coders and guards are both all honest."><span class="board-label">Example board 2</span><div class="group-board" aria-hidden="true"><div class="group-row"><span class="group-label">Coders</span><div class="mini-board" style="--cols:3"><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div></div><div class="group-row"><span class="group-label">Guards</span><div class="mini-board" style="--cols:3"><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div></div><div class="group-row"><span class="group-label">Pilots</span><div class="mini-board" style="--cols:3"><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span></div></div></div><figcaption>✕ False — 2 clean jobs</figcaption></figure></div></article><article class="diagram-item"><h4>&ldquo;Everyone in the middle row is the same kind.&rdquo;</h4><p>Only on boards with a middle row: 9, 15 and 20 people.</p><div class="tf-row"><figure class="tf true" role="img" aria-label="Middle row allowed: middle row all liars."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span></div><figcaption>✓ True — middle row all liars</figcaption></figure><figure class="tf false" role="img" aria-label="Middle row not allowed: middle row has liars and an honest person."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell liar">L</span><span class="mini-cell honest bad">H</span><span class="mini-cell liar">L</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span><span class="mini-cell blank">·</span></div><figcaption>✕ False — middle row mixed</figcaption></figure></div></article><article class="diagram-item"><h4>&ldquo;There are more liars than honest people.&rdquo;</h4><p>Count the whole board: liars must outnumber honest people. Equal numbers do not count as more.</p><div class="tf-row"><figure class="tf true" role="img" aria-label="More liars rule allowed: 5 liars and 4 honest people."><span class="board-label">Example board 1</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span></div><figcaption>✓ True — 5 liars, 4 honest</figcaption></figure><figure class="tf false" role="img" aria-label="More liars rule not allowed: 4 liars and 5 honest people."><span class="board-label">Example board 2</span><div class="mini-board " style="--cols:3" aria-hidden="true"><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span><span class="mini-cell liar">L</span><span class="mini-cell honest">H</span></div><figcaption>✕ False — 4 liars, 5 honest</figcaption></figure></div></article>
       </div>
     </div>
   </details>
@@ -919,6 +927,7 @@
         </div>
         <p class="message" id="message" role="status" aria-live="polite"></p>
         <div class="win" id="win-box"></div>
+        <div class="result-box" id="win-result" role="status"></div>
         <div class="finish-scoreboard" id="finish-scoreboard-panel"></div>
         <div class="win-actions" hidden><button type="button" class="btn primary to-front-btn">Back to front page</button></div>
       </section>
@@ -937,6 +946,7 @@
     <div class="finish-overlay" aria-label="Puzzle finished">
     <div class="finish-card">
     <div class="bar-win" id="bar-win"></div>
+    <div class="result-box" id="bar-win-result" role="status"></div>
     <div class="finish-scoreboard" id="finish-scoreboard"></div>
     <div class="win-actions" hidden><button type="button" class="btn primary to-front-btn">Back to front page</button></div>
     </div>
@@ -1211,7 +1221,14 @@ const HearsayCore = (function () {
         test: m => {
           const middle = m & middleMask;
           return middle === 0 || middle === middleMask;
-        } }] : [])
+        } }] : []),
+      // Mirrors the standard rule "There are more honest people
+      // than liars." The test is exactly the wording; the
+      // solution picker prefers a liar total only just over half
+      // so the board is not nearly all liars.
+      { id: "alt-more-liars", weight: 2, alt: true,
+        text: "There are more liars than honest people.",
+        test: m => popcount(m) * 2 > n }
     ];
     return rules;
   }
@@ -1228,8 +1245,8 @@ const HearsayCore = (function () {
   // A clue's key is only for dedupe/selection, never displayed. Where
   // wording has been simplified, the key keeps the old phrasing so a
   // seed still produces the identical board, solution and clues.
-  function clue(kind, alt, text, neg, mentions, testFn, key) {
-    return { kind, alt, text, neg, key: key || text,
+  function clue(kind, alt, text, neg, mentions, testFn, key, meta) {
+    return { kind, alt, text, neg, key: key || text, meta: meta || null,
              mentions: Array.from(new Set(mentions)), test: testFn,
              testNeg: m => !testFn(m) };
   }
@@ -1273,7 +1290,7 @@ const HearsayCore = (function () {
 
     // Exact-count clue over a set of people. wordingFn(target, value,
     // total) returns the canonical statement and its exact negation.
-    function countClue(kind, alt, set, speaker, mentionsExtra, wordingFn, fixedTarget) {
+    function countClue(kind, alt, set, speaker, mentionsExtra, wordingFn, fixedTarget, meta) {
       if (!set.length) return null;
       const setMask = maskOf(set);
       const target = fixedTarget || (rng() < 0.72 ? "liar" : "honest");
@@ -1298,7 +1315,8 @@ const HearsayCore = (function () {
         return c === value;
       };
       return clue(kind, alt, wording.text, wording.neg,
-                  set.concat(mentionsExtra || []), testFn);
+                  set.concat(mentionsExtra || []), testFn, null,
+                  meta ? Object.assign({}, meta, { value, groupSize: set.length }) : null);
     }
 
     // "There is exactly 1 liar in column B." / "There are exactly 3
@@ -1414,12 +1432,12 @@ const HearsayCore = (function () {
       rowCount(speaker) {
         const r = rngInt(rng, rows);
         return countClue("rowCount", false, rowSets[r], speaker, [],
-                         thereWording("in row " + (r + 1)));
+                         thereWording("in row " + (r + 1)), null, { group: "row" });
       },
       colCount(speaker) {
         const c = rngInt(rng, cols);
         return countClue("colCount", false, colSets[c], speaker, [],
-                         thereWording("in column " + colLetter(c)));
+                         thereWording("in column " + colLetter(c)), null, { group: "column" });
       },
       jobCount(speaker) {
         const j = rngInt(rng, jobList.length);
@@ -1546,6 +1564,11 @@ const HearsayCore = (function () {
           const t = rngInt(rng, n);
           const rowMask = maskOf(rowSets[r]);
           const neighMask = maskOf(neighbours[t]);
+          // The clue needs at least one liar in the row, and every
+          // such liar must touch t, so t's neighbours must actually
+          // reach into the row. With no overlap (t two or more rows
+          // away) the statement could never be true.
+          if ((rowMask & neighMask) === 0) continue;
           const testFn = m => {
             const rowLiars = m & rowMask;
             return rowLiars !== 0 && (rowLiars & ~neighMask) === 0;
@@ -1746,7 +1769,7 @@ const HearsayCore = (function () {
           if (rng() < 0.55) {
             const t = rng() < 0.65 ? speaker : rngInt(rng, n);
             set = neighbours[t];
-            subject = (t === speaker ? "my" : name(t) + "'s") + " neighbors";
+            subject = (t === speaker ? "my" : name(t) + "\u2019s") + " neighbors";
             extra = t === speaker ? [] : [t];
           } else {
             const j = rngInt(rng, jobList.length);
@@ -1807,7 +1830,7 @@ const HearsayCore = (function () {
           if (i !== t && rowOf(i) - colOf(i) === rowOf(t) - colOf(t)) set.push(i);
         }
         if (!set.length) return null;
-        const whose = t === speaker ? "my" : name(t) + "'s";
+        const whose = t === speaker ? "my" : name(t) + "\u2019s";
         return countClue("diagonalCount", true, set, speaker, [t],
           ofWording("the other people on " + whose + " down-right diagonal",
                     "All the other people on " + whose + " down-right diagonal",
@@ -1828,6 +1851,81 @@ const HearsayCore = (function () {
       ["jobComparison", 7], ["diagonalCount", 9]
     ];
 
+    /* Clue audit, applied to every candidate before it can enter
+       a pool:
+       - Impossible statements never appear: a statement that is
+         always true or always false over every assignment of the
+         people it mentions (for example "Every liar in row 1 is
+         Hugo's neighbor" when none of row 1 touches Hugo, which
+         needs a row-1 liar who is also his neighbour) is rejected
+         whatever clue type produced it.
+       - Super hard boards (18/20) also cap how many people one
+         clue can settle once its speaker is known: at most 2,
+         except that a clue settling exactly the 3 people of one
+         row on the 18-person board (3 per row) is still allowed.
+         All/none over a full row or column and exact counts
+         matching the group size are banned outright at those
+         sizes, with the same 3-person-row exception on the
+         18-person board. */
+    const auditCache = new Map();
+    function settleAllowed(forcedMask) {
+      const count = popcount(forcedMask);
+      if (count <= 2) return true;
+      if (n === 18 && count === 3) {
+        const people = [];
+        for (let i = 0; i < n; i++) if (bit(forcedMask, i)) people.push(i);
+        return people.every(i => rowOf(i) === rowOf(people[0]));
+      }
+      return false;
+    }
+    function cluePassesAudit(c, speaker) {
+      if (n >= 18 && c.meta && (c.meta.group === "row" || c.meta.group === "column") &&
+          (c.meta.value === 0 || c.meta.value === c.meta.groupSize) &&
+          !(n === 18 && c.meta.group === "row" && c.meta.groupSize === 3)) {
+        return false;
+      }
+      const speakerBit = bit(solution, speaker);
+      const cacheKey = c.key + "|" + speaker + "|" + c.mentions.join(",");
+      if (auditCache.has(cacheKey)) return auditCache.get(cacheKey);
+      const mentions = c.mentions;
+      const m = mentions.length;
+      const desired = speakerBit === 0;
+      let seenTrue = false, seenFalse = false;
+      let andMask = (1 << n) - 1, orMask = 0, settleSeen = false;
+      const total = 1 << m;
+      // Visit mention assignments in bit-reversed order so both
+      // truth values and the forced people show up early; most
+      // clues pass after a handful of assignments, and only a
+      // genuinely impossible or over-settling clue scans them all.
+      for (let k = 0; k < total; k++) {
+        let rev = 0;
+        for (let b = 0; b < m; b++) if ((k >> b) & 1) rev |= 1 << (m - 1 - b);
+        let mask = 0;
+        for (let b = 0; b < m; b++) if ((rev >> b) & 1) mask |= 1 << mentions[b];
+        const truth = c.test(mask);
+        if (truth) seenTrue = true; else seenFalse = true;
+        if (n >= 18 && truth === desired &&
+            (!mentions.includes(speaker) || bit(mask, speaker) === speakerBit)) {
+          settleSeen = true;
+          andMask &= mask; orMask |= mask;
+        }
+        if (seenTrue && seenFalse) {
+          if (n < 18) break;
+          const forced = settleSeen
+            ? (~(andMask ^ orMask)) & maskOf(mentions) & ~(1 << speaker) : 0;
+          if (settleSeen && settleAllowed(forced)) break;
+        }
+      }
+      let ok = seenTrue && seenFalse;
+      if (ok && n >= 18) {
+        const forced = settleSeen
+          ? (~(andMask ^ orMask)) & maskOf(mentions) & ~(1 << speaker) : 0;
+        ok = settleAllowed(forced);
+      }
+      auditCache.set(cacheKey, ok);
+      return ok;
+    }
+
     function candidatePool(speaker, useAlt, limit) {
       const builders = useAlt ? altBuilders : standardBuilders;
       const table = useAlt ? ALT_TABLE : STANDARD_TABLE;
@@ -1846,6 +1944,7 @@ const HearsayCore = (function () {
         if (seenText.has(c.key)) continue;
         // Truth must match the speaker on the intended solution.
         if (c.test(solution) !== (bit(solution, speaker) === 0)) continue;
+        if (!cluePassesAudit(c, speaker)) continue;
         seenText.add(c.key);
         perKind[kind] = (perKind[kind] || 0) + 1;
         pool.push(c);
@@ -1975,6 +2074,7 @@ const HearsayCore = (function () {
         break;
       case "exact-n": scan(m => pc[m] === rule.exactN); break;
       case "more-honest": scan(m => pc[m] >= 2 && pc[m] * 2 < n); break;
+      case "alt-more-liars": scan(m => pc[m] * 2 > n); break;
       case "liar-neighbour":
         scan(m => pc[m] >= 2 && (m & ~neighboursOf(m)) === 0); break;
       case "no-adjacent-liars":
@@ -2013,9 +2113,28 @@ const HearsayCore = (function () {
      what is already known, and at most two clues at a time,
      until the whole board is known. This is the chain a player
      can actually follow, so super hard puzzles without one are
-     rejected even when their solution is unique. */
-  function hasProvablePath(puzzle) {
+     rejected even when their solution is unique.
+
+     Super hard boards (18/20) must also be genuinely hard:
+       - the chain takes at least 12 deduction steps at 18
+         people and 14 steps at 20 people;
+       - no step settles more than 2 new people, except a step
+         settling exactly the 3 people of one row on the
+         18-person board (3 per row);
+       - at every point on the chain, no single clue available
+         to the player (with the rule and what is already known),
+         and not the rule alone either, settles more than that,
+         so a generous clue cannot be used out of path order to
+         settle a whole group at once. Two clues together are
+         only used as a step when no single clue settles anyone,
+         and that step is capped the same way.
+     The search backtracks over the available deductions, so a
+     puzzle is only rejected when no chain meeting those limits
+     exists within the node budget. */
+  function analyseProvablePath(puzzle) {
     const size = puzzle.size, fullMask = (1 << size) - 1;
+    const superHard = size >= 18;
+    const minSteps = size === 18 ? 12 : size === 20 ? 14 : 0;
     let ruleMasks = puzzle._ruleMasks;
     if (!ruleMasks) {
       const buf = new Uint32Array(1 << size);
@@ -2024,24 +2143,29 @@ const HearsayCore = (function () {
       ruleMasks = buf.slice(0, c);
       puzzle._ruleMasks = ruleMasks;
     }
-    // Assignments still possible under the rule and what is known.
-    const base = new Uint32Array(ruleMasks.length);
-    let baseLen = 0;
-    for (let i = 0; i < ruleMasks.length; i++) {
-      if (!bit(ruleMasks[i], puzzle.revealed)) base[baseLen++] = ruleMasks[i];
+    function settleAllowed(forcedMask) {
+      if (!superHard) return true;
+      const count = popcount(forcedMask);
+      if (count <= 2) return true;
+      if (size === 18 && count === 3) {
+        let row = -1;
+        for (let i = 0; i < size; i++) {
+          if (!bit(forcedMask, i)) continue;
+          const r = Math.floor(i / puzzle.cols);
+          if (row === -1) row = r;
+          else if (r !== row) return false;
+        }
+        return true;
+      }
+      return false;
     }
-    let knownMask = 1 << puzzle.revealed, knownBits = 0;
-    // Local clues (few mentions) are the likeliest to force
-    // someone, so try them first; the final closure is the same
-    // whatever order deductions are taken in.
-    const clueOrder = puzzle.clues.map((c, i) => i)
-      .sort((a, b) => puzzle.clues[a].mentions.length - puzzle.clues[b].mentions.length);
-    // Bits forced by the given one or two clues over the current
-    // base, as [forcedMask, valuesMask]. The base is scanned in
-    // 64 interleaved chunks so both values of every square turn
-    // up early and the scan can stop as soon as nothing can be
-    // forced, instead of walking half a sorted list.
-    function forcedBy(speakers) {
+    // Bits forced by the given zero, one or two clues over the
+    // assignments still possible, as a mask (0 when nothing is
+    // forced). The base is scanned in 64 interleaved chunks so
+    // both values of every square turn up early and the scan can
+    // stop as soon as nothing can be forced, instead of walking
+    // half a sorted list.
+    function forcedBy(speakers, knownMask, base, baseLen) {
       let andMask = fullMask, orMask = 0, any = false;
       const chunkSize = Math.max(1, Math.ceil(baseLen / 64));
       const unknown = fullMask & ~knownMask;
@@ -2056,38 +2180,122 @@ const HearsayCore = (function () {
         if (!ok) continue;
         any = true;
         andMask &= m; orMask |= m;
-        if (((andMask ^ orMask) & unknown) === unknown) return null;
+        if (((andMask ^ orMask) & unknown) === unknown) return 0;
       }
-      if (!any) return null;
-      const forced = (~(andMask ^ orMask)) & unknown;
-      return forced ? [forced, andMask & forced] : null;
+      if (!any) return 0;
+      return (~(andMask ^ orMask)) & unknown;
     }
-    function applyDeduction(deduction) {
-      knownMask |= deduction[0];
-      knownBits |= deduction[1];
-      let w = 0;
-      for (let i = 0; i < baseLen; i++) {
-        if ((base[i] & knownMask) === knownBits) base[w++] = base[i];
-      }
-      baseLen = w;
-    }
-    while (knownMask !== fullMask) {
-      let progressed = false;
-      for (const sp of clueOrder) {
-        const deduction = forcedBy([sp]);
-        if (deduction) { applyDeduction(deduction); progressed = true; break; }
-      }
-      if (progressed) continue;
-      pairLoop:
-      for (let a = 0; a < clueOrder.length; a++) {
-        for (let b = a + 1; b < clueOrder.length; b++) {
-          const deduction = forcedBy([clueOrder[a], clueOrder[b]]);
-          if (deduction) { applyDeduction(deduction); progressed = true; break pairLoop; }
+    // Local clues (few mentions) are the likeliest to force
+    // someone, so try them first.
+    const clueOrder = puzzle.clues.map((c, i) => i)
+      .sort((a, b) => puzzle.clues[a].mentions.length - puzzle.clues[b].mentions.length);
+    // Every single-clue deduction available at a state (the rule
+    // alone included), as unique forced masks, or null when one
+    // of them settles more than the super hard limit allows.
+    const deductionCache = new Map();
+    function availableDeductions(knownMask, base, baseLen) {
+      if (deductionCache.has(knownMask)) return deductionCache.get(knownMask);
+      const found = new Set();
+      const consider = speakers => {
+        const forced = forcedBy(speakers, knownMask, base, baseLen);
+        if (!forced) return true;
+        if (!settleAllowed(forced)) return false;
+        found.add(forced);
+        return true;
+      };
+      let ok = consider([]);
+      if (ok) {
+        for (const sp of clueOrder) {
+          if (!consider([sp])) { ok = false; break; }
         }
       }
-      if (!progressed) return false;
+      const result = ok ? Array.from(found) : null;
+      deductionCache.set(knownMask, result);
+      return result;
     }
-    return true;
+    // Two-clue deductions, used only when no single clue settles
+    // anyone. A pair step is capped like any other step.
+    function pairDeductions(knownMask, base, baseLen) {
+      const found = new Set();
+      for (let a = 0; a < clueOrder.length; a++) {
+        for (let b = a + 1; b < clueOrder.length; b++) {
+          const forced = forcedBy([clueOrder[a], clueOrder[b]], knownMask, base, baseLen);
+          if (forced && settleAllowed(forced)) found.add(forced);
+        }
+      }
+      return Array.from(found);
+    }
+    const startBase = new Uint32Array(ruleMasks.length);
+    let startLen = 0;
+    for (let i = 0; i < ruleMasks.length; i++) {
+      if (!bit(ruleMasks[i], puzzle.revealed)) startBase[startLen++] = ruleMasks[i];
+    }
+    const solution = puzzle.solutionMask;
+    const deadAtSteps = new Map();
+    let nodes = 0;
+    const nodeBudget = superHard ? 500 : 100000;
+    function search(knownMask, base, baseLen, steps) {
+      if (knownMask === fullMask) {
+        return steps >= minSteps ? { steps } : null;
+      }
+      if (++nodes > nodeBudget) return null;
+      const unknownCount = size - popcount(knownMask);
+      // Even settling one person per step cannot reach the
+      // minimum chain length from here.
+      if (steps + unknownCount < minSteps) return null;
+      if (deadAtSteps.has(knownMask) && steps <= deadAtSteps.get(knownMask)) return null;
+      let options;
+      if (superHard) {
+        options = availableDeductions(knownMask, base, baseLen);
+        if (options && !options.length) {
+          options = pairDeductions(knownMask, base, baseLen);
+        }
+        if (!options || !options.length) {
+          deadAtSteps.set(knownMask, Math.max(steps, deadAtSteps.get(knownMask) || 0));
+          return null;
+        }
+        // Smallest steps first: they make the longest chains.
+        options = options.slice().sort((x, y) => popcount(x) - popcount(y));
+      } else {
+        options = [];
+        for (const sp of clueOrder) {
+          const forced = forcedBy([sp], knownMask, base, baseLen);
+          if (forced) { options = [forced]; break; }
+        }
+        if (!options.length) {
+          pairLoop:
+          for (let a = 0; a < clueOrder.length; a++) {
+            for (let b = a + 1; b < clueOrder.length; b++) {
+              const forced = forcedBy([clueOrder[a], clueOrder[b]], knownMask, base, baseLen);
+              if (forced) { options = [forced]; break pairLoop; }
+            }
+          }
+        }
+        if (!options.length) return null;
+      }
+      for (const forced of options) {
+        const nextKnown = knownMask | forced;
+        const knownBits = solution & nextKnown;
+        const nextBase = new Uint32Array(baseLen);
+        let nextLen = 0;
+        for (let i = 0; i < baseLen; i++) {
+          if ((base[i] & nextKnown) === knownBits) nextBase[nextLen++] = base[i];
+        }
+        if (!nextLen) continue;
+        const result = search(nextKnown, nextBase, nextLen, steps + 1);
+        if (result) return result;
+        if (nodes > nodeBudget) return null;
+      }
+      deadAtSteps.set(knownMask, Math.max(steps, deadAtSteps.get(knownMask) || 0));
+      return null;
+    }
+    const result = search(1 << puzzle.revealed, startBase, startLen, 0);
+    return result
+      ? { ok: true, steps: result.steps, minSteps, nodes }
+      : { ok: false, steps: 0, minSteps, nodes };
+  }
+  function hasProvablePath(puzzle) {
+    return analyseProvablePath(puzzle).ok;
   }
 
   function generateLarge(seed, size, mode) {
@@ -2106,6 +2314,9 @@ const HearsayCore = (function () {
       // rule fixes, such as one liar per column.
       let solution = pickMaskWhere(ruleMasks, m => {
         const lc = pc[m];
+        if (rule.id === "alt-more-liars") {
+          return lc > size / 2 && lc <= Math.floor(size / 2) + 2;
+        }
         return lc >= size / 3 && lc <= Math.floor(size / 2);
       }, rng);
       if (solution === null) {
@@ -2170,12 +2381,18 @@ const HearsayCore = (function () {
           const eliminated = sampleCount - remaining;
           const diversity = Math.pow(0.55, kindUsed[c.kind] || 0);
           // Favour local clues: they are the ones a player can
-          // chain into forced deductions.
-          const locality = c.mentions.length <= 2 ? 1.3
+          // chain into forced deductions. Elimination counts for
+          // less than its square root, so the strongest clue in
+          // the pool does not always win and settle a whole group
+          // at once; super hard puzzles need a long chain of
+          // small deductions, not a few big ones.
+          const locality = c.mentions.length <= 2 ? 1.6
+                         : c.mentions.length <= 3 ? 1.35
                          : c.mentions.length <= 4 ? 1.15
-                         : c.mentions.length <= 7 ? 1.05 : 1;
+                         : c.mentions.length <= 6 ? 1 : 0.85;
           const selfBonus = c.mentions.includes(speaker) ? 1.08 : 1;
-          const score = eliminated * diversity * locality * selfBonus * (0.85 + rng() * 0.3);
+          const score = Math.sqrt(eliminated + 1) * diversity * locality *
+                        selfBonus * (0.85 + rng() * 0.3);
           scored.push({ c, score, isSpeakerPair });
         }
         if (!scored.length) { failed = true; break; }
@@ -2253,6 +2470,9 @@ const HearsayCore = (function () {
         if (!ruleMasks.length) continue;
         let candidates = ruleMasks.filter(m => {
           const lc = popcount(m);
+          if (rule.id === "alt-more-liars") {
+            return lc > size / 2 && lc <= Math.floor(size / 2) + 2;
+          }
           return lc >= size / 3 && lc <= Math.floor(size / 2);
         });
         if (!candidates.length) {
@@ -2485,9 +2705,21 @@ const HearsayCore = (function () {
       per[p] = { outcome: "none", label: "no clean finish yet" };
     }
     const clean = SCORE_PLAYERS.filter(p => attempts[p] && attempts[p].outcome === "clean");
-    if (!clean.length) {
+    // Everyone who has done the puzzle is named in the result,
+    // including a plain Done (finished with mistakes, so no clean
+    // time). A clean first attempt counts even if its tick was
+    // later cleared, because the result still stands.
+    const doneOnly = SCORE_PLAYERS.filter(p =>
+      !clean.includes(p) && entry && entry[p] && entry[p].done);
+    for (const p of doneOnly) per[p] = { outcome: "done", label: "Done" };
+    if (!clean.length && !doneOnly.length) {
       return { state: "unscored", winner: null, winners: [],
                text: "No clean finish yet", perPlayer: per };
+    }
+    if (!clean.length) {
+      return { state: "done", winner: null, winners: [],
+               text: doneOnly.map(p => SCORE_NAMES[p] + ": Done").join(" · "),
+               perPlayer: per };
     }
     const best = Math.min.apply(null, clean.map(p => effectiveOf(attempts[p])));
     const winners = clean.filter(p => effectiveOf(attempts[p]) === best);
@@ -2497,21 +2729,26 @@ const HearsayCore = (function () {
       } else if (clean.includes(p)) {
         per[p] = { outcome: "clean",
                    label: "clean in " + fmtClock(effectiveOf(attempts[p])) };
+      } else if (doneOnly.includes(p)) {
+        per[p] = { outcome: "done", label: "Done" };
       } else if (attempts[p]) {
         per[p] = { outcome: "none", label: "no clean finish" };
       }
     }
-    const others = clean.filter(p => !winners.includes(p));
-    const text = winners.map(p => SCORE_NAMES[p]).join(" and ") +
+    // Winner written first, then the other clean finishes, then
+    // plain Done results.
+    const others = clean.filter(p => !winners.includes(p))
+      .sort((a, b) => effectiveOf(attempts[a]) - effectiveOf(attempts[b]));
+    const parts = [winners.map(p => SCORE_NAMES[p]).join(" and ") +
       (winners.length > 1 ? " hold the win" : " holds the win") +
-      " — clean in " + fmtClock(best) +
-      (others.length
-        ? " · " + others.map(p => SCORE_NAMES[p] + " clean in " +
-            fmtClock(effectiveOf(attempts[p]))).join(" · ")
-        : "");
+      " — clean in " + fmtClock(best)];
+    for (const p of others) {
+      parts.push(SCORE_NAMES[p] + " clean in " + fmtClock(effectiveOf(attempts[p])));
+    }
+    for (const p of doneOnly) parts.push(SCORE_NAMES[p] + ": Done");
     return { state: "decided",
              winner: winners.length === 1 ? winners[0] : null,
-             winners, text, perPlayer: per };
+             winners, text: parts.join(" · "), perPlayer: per };
   }
   function scoreboard(entries) {
     const counts = {};
@@ -2529,7 +2766,7 @@ const HearsayCore = (function () {
     return counts;
   }
 
-  return { generate, countSolutions, findMarkers, hasProvablePath, autoSizeForDate, hashSeed,
+  return { generate, countSolutions, findMarkers, hasProvablePath, analyseProvablePath, autoSizeForDate, hashSeed,
            puzzleResult, scoreboard, effectiveOf, version: 1 };
 })();
 if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
@@ -2685,6 +2922,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       saveLocal();
       setSyncState("synced");
       renderProgress(); renderDoneBadges();
+      if (finished) renderFinish();
     } catch (e) {
       setSyncState("failed");
     }
@@ -2702,6 +2940,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       saveLocal();
       setSyncState("synced");
       renderProgress(); renderDoneBadges();
+      if (finished) renderFinish();
     } catch (e) {
       setSyncState("failed");
     }
@@ -2895,9 +3134,14 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     else $("seed-input").value = id.value;
     setMessage("", "");
     $("front-message").textContent = "";
+    stopFinishPolling();
     $("win-box").className = "win";
     $("win-box").textContent = "";
     $("bar-win").textContent = "";
+    for (const id of ["win-result", "bar-win-result"]) {
+      $(id).className = "result-box";
+      $(id).textContent = "";
+    }
     $("game-screen").classList.remove("is-finished");
     renderAll();
   }
@@ -2906,7 +3150,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     $("game-identity").textContent = puzzleSummary(identity);
     updateFrontLabels();
     $("rule-text").innerHTML = highlight(puzzle.rule.text);
-    renderBoard(); renderPanel(); renderStats(); renderDoneBadges(); renderProgress();
+    renderPanel(); renderBoard(); renderStats(); renderDoneBadges(); renderProgress();
   }
   function renderStats() {
     $("stat-time").textContent = fmtTime(elapsedSeconds());
@@ -2973,53 +3217,98 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
         playSound("select");
         ensureTimerStarted();
         if (i !== selected && messagePerson !== i) setMessage("", "");
-        selected = i; renderBoard(); renderPanel();
+        selected = i; renderPanel(); renderBoard();
       });
       board.appendChild(btn);
     }
     renderHalo(board);
   }
-  // Pale sage halo behind mentioned tiles: one expanded patch per
-  // tile, sized from the actual grid gaps so contiguous tiles
-  // (a whole row/column, neighbours, corners, a job scattered
-  // across the board) merge into one rounded band/patch, while
-  // each tile's own fill, border and badge stay on top. A named
-  // person inside the scope gets no extra individual border.
+  // Pale sage halo behind mentioned tiles: one patch per tile,
+  // measured from the tiles' actual rendered rectangles (so
+  // fractional grid tracks, height-capped centred cards and the
+  // address bar showing or hiding cannot offset it). A patch
+  // reaches halfway across the gap towards a mentioned
+  // neighbour, so contiguous tiles merge into one band, and
+  // exactly HALO px towards everyone else, so the outer edge is
+  // a uniform halo around the mentioned scope at every grid
+  // size instead of bulging where rows are taller than cards.
+  // Marked tiles keep their fill, border and badge on top.
   function renderHalo(board) {
     const tiles = Array.from(board.querySelectorAll(".person"));
-    const mentionedTiles = tiles.filter(t => t.classList.contains("mentioned"));
-    if (!mentionedTiles.length || !tiles.length) return;
-    let gapX = 12, gapY = 16;
-    if (tiles.length > 1 && puzzle.cols > 1) {
-      gapX = tiles[1].offsetLeft - (tiles[0].offsetLeft + tiles[0].offsetWidth);
-    }
-    if (tiles.length > puzzle.cols) {
-      const below = tiles[puzzle.cols];
-      gapY = below.offsetTop - (tiles[0].offsetTop + tiles[0].offsetHeight);
-    }
-    const padX = Math.max(4, gapX / 2 + 2);
-    const padY = Math.max(4, gapY / 2 + 2);
+    if (!tiles.length) return;
+    const mentioned = new Set(puzzle.clues[selected].mentions);
+    if (!mentioned.size) return;
+    const boardRect = board.getBoundingClientRect();
+    const rects = tiles.map(t => t.getBoundingClientRect());
+    const HALO = 6;
     const layer = document.createElement("div");
     layer.className = "halo-layer";
     layer.setAttribute("aria-hidden", "true");
-    for (const t of mentionedTiles) {
+    for (let i = 0; i < tiles.length; i++) {
+      if (!mentioned.has(i)) continue;
+      const r = Math.floor(i / puzzle.cols), c = i % puzzle.cols;
+      const rect = rects[i];
+      // Expansion on each side: halfway to a mentioned
+      // neighbour (plus 1px overlap so the band has no seam),
+      // otherwise the uniform halo thickness.
+      const expand = (neighbour, gap) =>
+        neighbour !== null && mentioned.has(neighbour)
+          ? Math.max(HALO, gap / 2 + 1) : HALO;
+      const left = expand(c > 0 ? i - 1 : null,
+        c > 0 ? rect.left - rects[i - 1].right : 0);
+      const right = expand(c < puzzle.cols - 1 ? i + 1 : null,
+        c < puzzle.cols - 1 ? rects[i + 1].left - rect.right : 0);
+      const top = expand(r > 0 ? i - puzzle.cols : null,
+        r > 0 ? rect.top - rects[i - puzzle.cols].bottom : 0);
+      const bottom = expand(r < puzzle.rows - 1 ? i + puzzle.cols : null,
+        r < puzzle.rows - 1 ? rects[i + puzzle.cols].top - rect.bottom : 0);
       const patch = document.createElement("div");
       patch.className = "halo-patch";
-      patch.style.left = (t.offsetLeft - padX) + "px";
-      patch.style.top = (t.offsetTop - padY) + "px";
-      patch.style.width = (t.offsetWidth + padX * 2) + "px";
-      patch.style.height = (t.offsetHeight + padY * 2) + "px";
-      patch.style.borderRadius = (16 + Math.max(padX, padY)) + "px";
+      patch.dataset.index = String(i);
+      patch.style.left = (rect.left - boardRect.left - left) + "px";
+      patch.style.top = (rect.top - boardRect.top - top) + "px";
+      patch.style.width = (rect.width + left + right) + "px";
+      patch.style.height = (rect.height + top + bottom) + "px";
+      // Rounded corners only on the outside of the scope: a
+      // corner between two mentioned neighbours, or along a
+      // mentioned run, stays square so bands have straight edges.
+      const radius = 18;
+      const corner = (sideA, sideB) =>
+        (mentioned.has(sideA) || mentioned.has(sideB)) ? "0" : radius + "px";
+      const tl = corner(c > 0 ? i - 1 : -1, r > 0 ? i - puzzle.cols : -1);
+      const tr = corner(c < puzzle.cols - 1 ? i + 1 : -1, r > 0 ? i - puzzle.cols : -1);
+      const br = corner(c < puzzle.cols - 1 ? i + 1 : -1, r < puzzle.rows - 1 ? i + puzzle.cols : -1);
+      const bl = corner(c > 0 ? i - 1 : -1, r < puzzle.rows - 1 ? i + puzzle.cols : -1);
+      patch.style.borderRadius = tl + " " + tr + " " + br + " " + bl;
       layer.appendChild(patch);
     }
     board.insertBefore(layer, board.firstChild);
   }
+  function refreshHalo() {
+    const board = $("board");
+    const old = board.querySelector(".halo-layer");
+    if (old) old.remove();
+    if (puzzle) renderHalo(board);
+  }
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => {
+      if (!puzzle || $("game-screen").hidden) return;
+      refreshHalo();
+    }).observe($("board"));
+  }
   let haloResizeTimer = null;
-  window.addEventListener("resize", () => {
+  function scheduleHaloRender() {
     if (!puzzle || $("game-screen").hidden) return;
     clearTimeout(haloResizeTimer);
-    haloResizeTimer = setTimeout(renderBoard, 120);
-  });
+    haloResizeTimer = setTimeout(renderBoard, 60);
+  }
+  window.addEventListener("resize", scheduleHaloRender);
+  // The phone address bar showing or hiding resizes the visual
+  // viewport (and the fixed game screen with it); re-measure the
+  // halo then too.
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", scheduleHaloRender);
+  }
   function renderPanel() {
     const i = selected;
     $("panel-who").innerHTML = jobIcon(puzzle.jobs[i]) +
@@ -3120,7 +3409,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
             PLAYER_LABEL[player] + " on this puzzle. You can keep playing to finish it for the done tick."
           : "Your first attempt at this puzzle already stands, so your Wins and Completed tallies do not change."),
         "bad", selected);
-      const card = $("board").children[selected];
+      const card = $("board").querySelectorAll(".person")[selected];
       if (card) {
         card.classList.remove("shake");
         void card.offsetWidth;
@@ -3133,7 +3422,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     setMessage(kind === 0
       ? puzzle.names[selected] + " is honest, so their statement is true."
       : puzzle.names[selected] + " is a liar — read the Truth line below their statement.", "good", selected);
-    renderBoard(); renderPanel(); renderStats();
+    renderPanel(); renderBoard(); renderStats();
     if (marks.every(m => m !== -1)) onWin();
   }
 
@@ -3142,24 +3431,76 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     finished = true;
     finalSeconds = elapsedSeconds();
     renderStats(); renderPanel();
-    const rec = recordCompletion();
-    const entry = currentEntry();
-    const result = HearsayCore.puzzleResult(entry);
-    const win = $("win-box");
-    win.className = "win show";
-    const winText = "Case closed, " + PLAYER_LABEL[player] + "! " + identityTitle(identity) +
-      " · " + puzzle.size + " people · " + modeLabel(identity.mode) + " — " +
-      fmtTime(finalSeconds) + ", " +
-      mistakes + (mistakes === 1 ? " mistake" : " mistakes") +
-      ". Ticked off for " + PLAYER_LABEL[player] + ". " +
-      result.text + "." +
-      (rec && typeof rec.bestTime === "number" ? " Best time for this puzzle: " + fmtTime(rec.bestTime) + "." : "");
-    win.textContent = winText;
-    $("bar-win").textContent = winText;
+    recordCompletion();
+    $("win-box").className = "win show";
     $("game-screen").classList.add("is-finished");
+    renderFinish();
     renderPanel();
     renderDoneBadges(); renderProgress();
     syncWrite();
+    startFinishPolling();
+  }
+
+  // Finish screen messages, each on its own line, with the
+  // result (winner first, everyone who has done it) in its own
+  // yellow box under them. Re-rendered in place whenever the
+  // shared ticks change, without touching the board or timer.
+  function renderFinish() {
+    if (!finished || !identity || !puzzle) return;
+    const lines = [
+      "Case closed, " + PLAYER_LABEL[player] + "!",
+      identityTitle(identity) + " · " + puzzle.size + " people · " +
+        modeLabel(identity.mode),
+      fmtTime(finalSeconds) + " · " +
+        mistakes + (mistakes === 1 ? " mistake" : " mistakes")
+    ];
+    for (const id of ["win-box", "bar-win"]) {
+      const box = $(id);
+      box.textContent = "";
+      for (const line of lines) {
+        const span = document.createElement("span");
+        span.className = "win-line";
+        span.textContent = line;
+        box.appendChild(span);
+      }
+    }
+    const result = HearsayCore.puzzleResult(currentEntry());
+    for (const id of ["win-result", "bar-win-result"]) {
+      const box = $(id);
+      box.textContent = result.text;
+      box.className = "result-box" + (result.state === "unscored" ? "" : " show");
+    }
+  }
+
+  // While the finish screen is open, check the shared ticks
+  // every second so the tallies and yellow result box update in
+  // place when someone else finishes. Read-only: merging the
+  // shared store never pushes local records, and the board and
+  // final time are left exactly as they are.
+  let finishPollTimer = null;
+  let finishPollInFlight = false;
+  function startFinishPolling() {
+    if (finishPollTimer || !BIN_URL) return;
+    finishPollTimer = setInterval(pollSharedTicks, 1000);
+  }
+  function stopFinishPolling() {
+    if (finishPollTimer) clearInterval(finishPollTimer);
+    finishPollTimer = null;
+  }
+  async function pollSharedTicks() {
+    if (!finished || $("game-screen").hidden || finishPollInFlight) return;
+    finishPollInFlight = true;
+    try {
+      const remote = await fetchShared();
+      mergeStores(store, remote);
+      saveLocal();
+      if (syncState === "failed") setSyncState("synced");
+      renderProgress(); renderDoneBadges(); renderFinish();
+    } catch (e) {
+      setSyncState("failed");
+    } finally {
+      finishPollInFlight = false;
+    }
   }
 
   function recordCompletion() {
@@ -3194,10 +3535,10 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     return store.puzzles[identityKey(identity)] || null;
   }
   function renderDoneBadges() {
-    // This puzzle: only the yellow summary box, and only once a
-    // clean finish decides it. No per-player pills, no best-time
-    // pill, no mention of players who have not done it, and no
-    // information repeated from the yellow box.
+    // This puzzle: only the yellow summary box, naming everyone
+    // who has done it and their result (winner first, plain Done
+    // included). No per-player pills and no grey done-names line
+    // outside the yellow box.
     const wrap = $("done-badges");
     wrap.innerHTML = "";
     const result = HearsayCore.puzzleResult(currentEntry());
@@ -3320,17 +3661,6 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
         badge.textContent = result.text;
         meta.appendChild(badge);
         div.appendChild(meta);
-      } else {
-        // No clean finish yet: name only who has done it, with
-        // no mention of anyone who has not and no repeated times.
-        const doneNames = PLAYERS.filter(p => entry[p] && entry[p].done)
-          .map(p => PLAYER_LABEL[p] + ": done \u2713");
-        if (doneNames.length) {
-          const meta = document.createElement("div");
-          meta.className = "meta";
-          meta.textContent = doneNames.join("  \u00b7  ");
-          div.appendChild(meta);
-        }
       }
       const actions = document.createElement("div");
       actions.className = "row-actions";
@@ -3412,11 +3742,13 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     // Re-render now the board is visible, so the halo patches
     // behind mentioned tiles are measured at their real size
     // (a puzzle loaded behind the front page has no layout).
-    renderBoard(); renderPanel();
+    renderPanel(); renderBoard();
+    if (finished) { renderFinish(); startFinishPolling(); }
     window.scrollTo(0, 0);
     updateFrontLabels();
   }
   function showFront() {
+    stopFinishPolling();
     closeCondHelp();
     $("game-screen").hidden = true;
     $("front-screen").hidden = false;
@@ -3563,12 +3895,10 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     showGame();
   });
   $("seed-input").addEventListener("keydown", e => { if (e.key === "Enter") $("play-seed").click(); });
-  $("random-seed").addEventListener("click", () => {
-    const wordsA = ["amber","brisk","coral","dusty","ember","fern","golden","harbour","indigo","juniper","kestrel","lunar","maple","nimbus","opal","pepper","quartz","rowan","saffron","tundra"];
-    const wordsB = ["badger","comet","dingo","emu","falcon","gecko","heron","ibis","joey","koala","lorikeet","magpie","numbat","ocelot","platypus","quokka","rosella","tawny","urchin","wombat"];
-    $("seed-input").value = wordsA[Math.floor(Math.random() * wordsA.length)] + "-" +
-                 wordsB[Math.floor(Math.random() * wordsB.length)] + "-" +
-                 Math.floor(100 + Math.random() * 900);
+  // Next seed counts up from 1: first click seed 1, then 2, 3, ...
+  let nextSeedCounter = 1;
+  $("next-seed").addEventListener("click", () => {
+    $("seed-input").value = String(nextSeedCounter++);
     selectedPuzzle = { type: "seed", value: $("seed-input").value };
     $("front-message").textContent = "";
     updateFrontLabels();
