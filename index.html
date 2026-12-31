@@ -281,8 +281,6 @@
   .message.bad{color:var(--red)}
   .message.good{color:var(--blue)}
   .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .win{background:var(--blue-bg);border:1px solid var(--blue);border-radius:14px;padding:12px 14px;margin-top:12px;line-height:1.5;display:none;font-weight:600}
-  .win.show{display:block}
   .done-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .done-badge{border:1px solid var(--line);background:#ffffff;border-radius:999px;padding:5px 13px;font-size:.85rem;font-weight:700}
   .done-badge.done{border-color:var(--blue);color:var(--blue)}
@@ -302,12 +300,11 @@
   .result-badge{display:block;border:1.5px solid var(--amber);color:#8a5d00;background:#fff7e0;
     border-radius:12px;padding:8px 12px;font-size:.92rem;font-weight:800;margin-top:6px;line-height:1.4}
   .done-badges .result-badge{flex:1 1 100%;margin-top:0}
-  /* Finish screen: each message on its own line, then the result
-     in its own yellow box like the scoreboard one, winner first. */
-  .win-line{display:block;line-height:1.4}
-  .win-line:first-child{font-size:1.18rem;font-weight:900}
+  /* Yellow result box on the finish screen: winner first, then
+     everyone who has done the puzzle, plain Done included. */
   .result-box{display:none;border:1.5px solid var(--amber);color:#8a5d00;background:#fff7e0;
-    border-radius:12px;padding:9px 12px;font-weight:800;line-height:1.4;margin-top:10px}
+    border-radius:12px;padding:9px 12px;font-weight:800;line-height:1.4;
+    margin:22px auto 0;text-align:center}
   .result-box.show{display:block}
   .done-list{display:grid;gap:8px;margin-top:10px}
   /* Completed is a collapsible tab under Waiting
@@ -368,13 +365,11 @@
     .action-bar .mark-row{margin-top:8px;gap:12px}
     .action-bar .mark-btn{min-height:48px;font-size:1.06rem}
     /* On a phone the fixed bottom bar is the statement panel, so
-       the in-flow panel below the board does not repeat it; only
-       the win box remains there. */
+       the in-flow panel below the board does not repeat it. */
     .panel-card{margin-top:10px;padding:0;border:0}
     .panel-card .panel-who,.panel-card .panel-statement,.panel-card .truth,
     .panel-card .mark-row,.panel-card .message{display:none}
     .panel-card .actions{margin-top:0}
-    .panel-card .win{margin-top:0;margin-bottom:10px}
   }
   /* In-page confirmation dialog (changing player mid-puzzle). */
   .confirm-overlay{position:fixed;inset:0;z-index:100;background:rgba(20,20,20,.45);
@@ -583,24 +578,73 @@
   .row-heads{min-height:0;padding-bottom:10px}
   .person{min-height:0;height:100%;max-height:170px;align-self:center;justify-content:center}
   .panel-card{margin:0;overflow:auto}
-  .win-actions{margin-top:12px}
-  .win-actions .btn{width:100%}
-  .finish-scoreboard{display:none;margin-top:10px}
-  .game-screen.is-finished .finish-scoreboard{display:block}
-  .finish-scoreboard .score-table th,.finish-scoreboard .score-table td{padding:5px 8px}
-  .bar-win{display:none;background:var(--blue-bg);border:1px solid var(--blue);
-    border-radius:12px;padding:9px 12px;line-height:1.45;font-weight:700}
-  .game-screen.is-finished .bar-win{display:block}
-  .game-screen.is-finished .action-bar .bar-who,
-  .game-screen.is-finished .action-bar .bar-statement,
-  .game-screen.is-finished .action-bar .bar-truth,
-  .game-screen.is-finished .action-bar .bar-message,
-  .game-screen.is-finished .action-bar .mark-row,
-  .game-screen.is-finished .panel-card .panel-who,
-  .game-screen.is-finished .panel-card .panel-statement,
-  .game-screen.is-finished .panel-card .truth,
-  .game-screen.is-finished .panel-card .mark-row,
-  .game-screen.is-finished .panel-card .message{display:none}
+  /* ---------- finish screen (original game's layout) ----------
+     Completing the puzzle replaces the board with a plain white
+     page: chevron link top-left, a large centred heading and
+     summary, the week strip, our yellow result box, a divider,
+     a 3x2 stats grid and two pill buttons, with generous empty
+     space above and below. It scrolls if a short phone viewport
+     cannot fit it all. */
+  .finish-screen{flex:1;min-height:0;overflow-y:auto;background:#ffffff;
+    padding:10px 4px calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .finish-top{max-width:880px;margin:0 auto;display:flex;align-items:center;
+    justify-content:space-between;gap:12px}
+  .finish-front-btn{display:inline-flex;align-items:center;gap:3px;min-height:44px;
+    border:0;background:none;padding:8px 6px 8px 0;font-weight:900;font-size:1rem}
+  .finish-front-btn .chev{font-size:1.55rem;line-height:1;font-weight:900}
+  .finish-front-btn:hover{text-decoration:underline;text-underline-offset:3px}
+  .finish-screen .sync-warning{max-width:880px;margin-left:auto;margin-right:auto}
+  .finish-inner{max-width:560px;margin:0 auto;text-align:center;
+    padding-top:clamp(44px,11vh,110px)}
+  .finish-heading{font-size:clamp(2.7rem,10vw,4.1rem);font-weight:900;
+    letter-spacing:-.02em;line-height:1.05}
+  .finish-heading:focus{outline:none}
+  .finish-summary{margin:18px 0 0;font-size:1.08rem;line-height:1.55;font-weight:600}
+  .finish-summary .finish-line{display:block}
+  .finish-summary .finish-identity{color:var(--grey);font-weight:700}
+  .week-strip{display:flex;justify-content:center;gap:10px;margin-top:30px}
+  .week-day{display:grid;justify-items:center;gap:6px}
+  .week-day .week-letter{font-size:.82rem;font-weight:900;color:var(--grey);line-height:1}
+  .week-tile{width:46px;height:46px;border-radius:13px;background:#f4f1e4;
+    border:1.5px solid #d9d9d9;display:grid;place-items:center;
+    color:#ffffff;font-size:1.35rem;font-weight:900;line-height:1}
+  .week-day.is-puzzle-day .week-tile{background:#ee2c3c;border:3px solid var(--ink)}
+  .week-day.is-seed .week-letter{letter-spacing:.04em}
+  .finish-divider{border:0;border-top:1px solid #e3e3e3;margin:30px 0 0}
+  .finish-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:24px 8px;margin-top:28px}
+  .finish-stat .stat-value{display:block;font-size:1.65rem;font-weight:900;
+    line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .finish-stat .stat-label{display:block;margin-top:3px;font-size:.88rem;
+    font-weight:700;color:var(--grey)}
+  .finish-actions{display:grid;justify-items:center;gap:12px;margin-top:36px}
+  .finish-copy-btn{width:min(430px,100%);min-height:58px;border-radius:999px;
+    border:1.5px solid var(--ink);background:var(--ink);color:#ffffff;
+    font-size:1.12rem;font-weight:900;padding:12px 20px}
+  .finish-see-btn{width:min(370px,100%);min-height:54px;border-radius:999px;
+    border:1.5px solid var(--ink);background:#ffffff;color:var(--ink);
+    font-size:1.08rem;font-weight:900;padding:11px 20px}
+  .finish-see-btn:hover{background:var(--soft)}
+  .finish-copy-status{margin:0;min-height:0;font-weight:700;color:var(--red);
+    line-height:1.45;overflow-wrap:anywhere}
+  .finish-copy-status:empty{display:none}
+  /* See puzzle: the completed board, muted, with a way back to
+     the results. Statements (and Truth lines) still read on tap;
+     marking stays disabled because the puzzle is finished. */
+  .see-puzzle-bar{flex:none;display:flex;align-items:center;gap:10px;
+    flex-wrap:wrap;margin-bottom:10px}
+  .see-puzzle-bar .see-note{color:var(--grey);font-weight:700;font-size:.94rem}
+  .results-btn{min-height:40px;border:1px solid var(--line);background:#ffffff;
+    border-radius:999px;padding:7px 15px;font-weight:800}
+  .results-btn:hover{border-color:var(--ink)}
+  .game-screen.is-reviewing .board{opacity:.72;filter:saturate(.55)}
+  .game-screen.is-reviewing .col-heads,
+  .game-screen.is-reviewing .row-heads{opacity:.6}
+  @media(max-width:560px){
+    .week-strip{gap:7px}
+    .week-tile{width:40px;height:40px;border-radius:11px;font-size:1.2rem}
+    .finish-stat .stat-value{font-size:1.45rem}
+  }
   @media(max-width:899px){
     .wrap{padding-bottom:40px}
     body.game-mode .wrap{padding-bottom:0}
@@ -657,7 +701,6 @@
     .board:not(.cols-4):has(>.person:nth-child(18)) .person .name{font-size:.88rem}
     .board:not(.cols-4):has(>.person:nth-child(18)) .person .job{font-size:.7rem}
     .board:not(.cols-4):has(>.person:nth-child(18)) .person .job-icon{width:20px;height:20px}
-    .bar-win{font-size:.92rem;padding:7px 10px}
   }
   .front-brand{display:flex}
   .front-player-seg{grid-row:auto;grid-column:auto}
@@ -665,20 +708,12 @@
   .front-screen .sync-indicator{grid-column:auto;grid-row:auto;margin:0}
   .game-main{grid-template-rows:minmax(0,1fr)}
   .game-screen{position:relative}
-  .finish-overlay{display:none}
-  @media(max-width:899px){
-    .game-screen.is-finished .action-bar{display:none}
-    .game-screen.is-finished .finish-overlay{display:grid;position:absolute;inset:0;z-index:60;
-      background:rgba(255,255,255,.8);place-items:center;padding:18px}
-    .finish-card{background:#ffffff;border:1px solid var(--line);border-radius:18px;
-      padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.18);width:min(420px,100%)}
-  }
   .game-player{flex:none;font-weight:900;background:var(--ink);color:#ffffff;
     border-radius:999px;padding:7px 16px;min-height:38px;display:inline-flex;align-items:center}
   .front-screen .sync-indicator{justify-self:center}
   @media(max-width:720px){.game-player{min-height:32px;padding:4px 13px;font-size:.92rem}}
   @media(max-width:899px){.game-main>section.panel-card{display:none}}
-  @media print{.controls,.actions,.mark-row,.header-actions,.action-bar,.play-header,.front-screen,.win-actions,details.disclosure{display:none}}
+  @media print{.controls,.actions,.mark-row,.header-actions,.action-bar,.play-header,.front-screen,.see-puzzle-bar,.finish-actions,.finish-front-btn,details.disclosure{display:none}}
 </style>
 </head>
 <body>
@@ -907,6 +942,11 @@
 
   <div class="rule" id="rule-banner"><div class="strip">THE RULE</div><div class="text" id="rule-text"></div></div>
 
+  <div class="see-puzzle-bar" id="see-puzzle-bar" hidden>
+    <button type="button" class="results-btn" id="back-to-results"><span aria-hidden="true">‹</span> Back to results</button>
+    <span class="see-note">Finished puzzle — tap anyone to read their statement.</span>
+  </div>
+
     <div class="game-main">
       <section aria-label="Board">
         <div class="board-frame">
@@ -926,10 +966,6 @@
           <button type="button" class="mark-btn liar" id="mark-liar">Liar</button>
         </div>
         <p class="message" id="message" role="status" aria-live="polite"></p>
-        <div class="win" id="win-box"></div>
-        <div class="result-box" id="win-result" role="status"></div>
-        <div class="finish-scoreboard" id="finish-scoreboard-panel"></div>
-        <div class="win-actions" hidden><button type="button" class="btn primary to-front-btn">Back to front page</button></div>
       </section>
     </div>
   <div class="action-bar" aria-label="Selected person">
@@ -943,14 +979,39 @@
     </div>
   </div>
 
-    <div class="finish-overlay" aria-label="Puzzle finished">
-    <div class="finish-card">
-    <div class="bar-win" id="bar-win"></div>
-    <div class="result-box" id="bar-win-result" role="status"></div>
-    <div class="finish-scoreboard" id="finish-scoreboard"></div>
-    <div class="win-actions" hidden><button type="button" class="btn primary to-front-btn">Back to front page</button></div>
+  <section class="finish-screen" id="finish-screen" aria-label="Puzzle finished" hidden>
+    <div class="finish-top">
+      <button type="button" class="finish-front-btn to-front-btn"><span class="chev" aria-hidden="true">‹</span>Front page</button>
+      <span class="sync-indicator" data-state="syncing" role="status" aria-label="Sync status: syncing"><span class="sync-dot" aria-hidden="true"></span><span class="sync-label">Syncing…</span></span>
     </div>
-  </div>
+    <div class="sync-warning" role="alert">
+      <span class="warn-text"><span class="warn-long">Could not sync — ticks are saved on this device only and may not be shared yet.</span><span class="warn-short">Could not sync — saved on this device only.</span></span>
+      <button type="button" class="btn small sync-retry-btn">Retry</button>
+    </div>
+    <div class="finish-inner">
+      <h2 class="finish-heading" id="finish-heading" tabindex="-1">Case closed</h2>
+      <p class="finish-summary">
+        <span class="finish-line" id="finish-summary-line"></span>
+        <span class="finish-line finish-identity" id="finish-identity-line"></span>
+      </p>
+      <div class="week-strip" id="week-strip" role="img" aria-label=""></div>
+      <div class="result-box" id="finish-result" role="status"></div>
+      <hr class="finish-divider">
+      <div class="finish-stats" aria-label="Your tallies and this puzzle">
+        <div class="finish-stat"><span class="stat-value" id="finish-stat-wins">0</span><span class="stat-label">Wins</span></div>
+        <div class="finish-stat"><span class="stat-value" id="finish-stat-completed">0</span><span class="stat-label">Completed</span></div>
+        <div class="finish-stat"><span class="stat-value" id="finish-stat-done">0</span><span class="stat-label">Done</span></div>
+        <div class="finish-stat"><span class="stat-value" id="finish-stat-time">0:00</span><span class="stat-label">Time</span></div>
+        <div class="finish-stat"><span class="stat-value" id="finish-stat-mistakes">0</span><span class="stat-label">Mistakes</span></div>
+        <div class="finish-stat"><span class="stat-value" id="finish-stat-player">Calvin</span><span class="stat-label">Player</span></div>
+      </div>
+      <div class="finish-actions">
+        <button type="button" class="finish-copy-btn" id="finish-copy-btn">Copy link</button>
+        <button type="button" class="finish-see-btn" id="see-puzzle-btn">See puzzle</button>
+        <p class="finish-copy-status" id="finish-copy-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
 </section>
 
   <div class="confirm-overlay" id="confirm-overlay">
@@ -2992,6 +3053,9 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   let selected = 0;
   let mistakes = 0;
   let startAt = null, finalSeconds = null, finished = false;
+  // After finishing, See puzzle reviews the completed board
+  // instead of the finish screen until Back to results.
+  let viewingPuzzle = false;
   // Front-page choices for the next puzzle played, and whether
   // the game screen has been entered (so Continue can resume it).
   let chosenMode = "standard";
@@ -3128,21 +3192,21 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     marks[puzzle.revealed] = 0;
     selected = puzzle.revealed;
     mistakes = 0;
-    startAt = null; finalSeconds = null; finished = false;
+    startAt = null; finalSeconds = null; finished = false; viewingPuzzle = false;
     setChosenMode(id.mode);
     if (id.type === "date") $("date-input").value = id.value;
     else $("seed-input").value = id.value;
     setMessage("", "");
     $("front-message").textContent = "";
     stopFinishPolling();
-    $("win-box").className = "win";
-    $("win-box").textContent = "";
-    $("bar-win").textContent = "";
-    for (const id of ["win-result", "bar-win-result"]) {
-      $(id).className = "result-box";
-      $(id).textContent = "";
-    }
-    $("game-screen").classList.remove("is-finished");
+    $("finish-result").className = "result-box";
+    $("finish-result").textContent = "";
+    $("week-strip").dataset.key = "";
+    $("week-strip").innerHTML = "";
+    $("week-strip").setAttribute("aria-label", "");
+    $("finish-copy-btn").textContent = "Copy link";
+    $("finish-copy-status").textContent = "";
+    updateGameView();
     renderAll();
   }
 
@@ -3351,7 +3415,6 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     barTruth.innerHTML = isLiar ? truth.innerHTML : "";
     $("mark-honest-bar").disabled = !canMark;
     $("mark-liar-bar").disabled = !canMark;
-    document.querySelectorAll(".win-actions").forEach(el => { el.hidden = !finished; });
   }
   // The message line describes one person (a mark result, a mistake
   // or nobody in particular. Changing the selection to a
@@ -3429,47 +3492,101 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   function onWin() {
     playSound("finish");
     finished = true;
+    viewingPuzzle = false;
     finalSeconds = elapsedSeconds();
-    renderStats(); renderPanel();
+    renderStats();
     recordCompletion();
-    $("win-box").className = "win show";
-    $("game-screen").classList.add("is-finished");
+    updateGameView();
     renderFinish();
     renderPanel();
     renderDoneBadges(); renderProgress();
+    $("finish-screen").scrollTop = 0;
+    $("finish-heading").focus({ preventScroll: true });
     syncWrite();
     startFinishPolling();
   }
 
-  // Finish screen messages, each on its own line, with the
-  // result (winner first, everyone who has done it) in its own
-  // yellow box under them. Re-rendered in place whenever the
+  // The finish screen replaces the board, like the original
+  // game. See puzzle swaps back to the muted completed board
+  // (statements and Truth lines readable, marking disabled)
+  // with Back to results returning here.
+  function updateGameView() {
+    const showFinish = finished && !viewingPuzzle;
+    const reviewing = finished && viewingPuzzle;
+    $("finish-screen").hidden = !showFinish;
+    $("see-puzzle-bar").hidden = !reviewing;
+    const screen = $("game-screen");
+    screen.classList.toggle("is-finished", finished);
+    screen.classList.toggle("is-reviewing", reviewing);
+    document.querySelector(".play-header").hidden = showFinish;
+    $("rule-banner").hidden = showFinish;
+    document.querySelector(".game-main").hidden = showFinish;
+    document.querySelector(".action-bar").hidden = showFinish;
+  }
+
+  // Week strip: seven tiles, Monday to Sunday, with the puzzle
+  // day solid red, thick black outline and a white tick. Seed
+  // puzzles get a single red tick tile labelled Seed instead.
+  function renderWeekStrip() {
+    const strip = $("week-strip");
+    const key = identity.type + ":" + identity.value;
+    if (strip.dataset.key === key) return;
+    strip.dataset.key = key;
+    strip.innerHTML = "";
+    const makeDay = (label, isPuzzleDay, extraClass) => {
+      const day = document.createElement("span");
+      day.className = "week-day" + (isPuzzleDay ? " is-puzzle-day" : "") +
+        (extraClass ? " " + extraClass : "");
+      day.setAttribute("aria-hidden", "true");
+      const letter = document.createElement("span");
+      letter.className = "week-letter";
+      letter.textContent = label;
+      const tile = document.createElement("span");
+      tile.className = "week-tile";
+      tile.textContent = isPuzzleDay ? "\u2713" : "";
+      day.appendChild(letter);
+      day.appendChild(tile);
+      strip.appendChild(day);
+    };
+    if (identity.type === "date") {
+      const parts = identity.value.split("-").map(Number);
+      const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+      const puzzleDay = (d.getUTCDay() + 6) % 7; // Monday first
+      const letters = ["M", "T", "W", "T", "F", "S", "S"];
+      const names = ["Monday", "Tuesday", "Wednesday", "Thursday",
+                     "Friday", "Saturday", "Sunday"];
+      strip.setAttribute("aria-label",
+        "Week strip: " + names[puzzleDay] + " puzzle done");
+      letters.forEach((letter, i) => makeDay(letter, i === puzzleDay, ""));
+    } else {
+      strip.setAttribute("aria-label", "Seed puzzle done");
+      makeDay("Seed", true, "is-seed");
+    }
+  }
+
+  // Finish screen, in the original game's layout: summary lines
+  // each on their own line, the week strip, then our yellow
+  // result box (winner first, everyone who has done it, plain
+  // Done included) before the divider and stats grid. The
+  // Wins/Completed/Done stats are the current player's tallies,
+  // filled by renderProgress. Re-rendered in place whenever the
   // shared ticks change, without touching the board or timer.
   function renderFinish() {
     if (!finished || !identity || !puzzle) return;
-    const lines = [
-      "Case closed, " + PLAYER_LABEL[player] + "!",
+    $("finish-summary-line").textContent =
+      "Everyone accounted for in " + fmtTime(finalSeconds) + ", with " +
+      mistakes + (mistakes === 1 ? " mistake." : " mistakes.");
+    $("finish-identity-line").textContent =
       identityTitle(identity) + " · " + puzzle.size + " people · " +
-        modeLabel(identity.mode),
-      fmtTime(finalSeconds) + " · " +
-        mistakes + (mistakes === 1 ? " mistake" : " mistakes")
-    ];
-    for (const id of ["win-box", "bar-win"]) {
-      const box = $(id);
-      box.textContent = "";
-      for (const line of lines) {
-        const span = document.createElement("span");
-        span.className = "win-line";
-        span.textContent = line;
-        box.appendChild(span);
-      }
-    }
+      modeLabel(identity.mode);
+    renderWeekStrip();
     const result = HearsayCore.puzzleResult(currentEntry());
-    for (const id of ["win-result", "bar-win-result"]) {
-      const box = $(id);
-      box.textContent = result.text;
-      box.className = "result-box" + (result.state === "unscored" ? "" : " show");
-    }
+    const box = $("finish-result");
+    box.textContent = result.text;
+    box.className = "result-box" + (result.state === "unscored" ? "" : " show");
+    $("finish-stat-time").textContent = fmtTime(finalSeconds);
+    $("finish-stat-mistakes").textContent = String(mistakes);
+    $("finish-stat-player").textContent = PLAYER_LABEL[player];
   }
 
   // While the finish screen is open, check the shared ticks
@@ -3561,9 +3678,10 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       BOARD_SIZES.includes(e.identity.size) &&
       ["standard", "alt"].includes(e.identity.mode));
     const counts = HearsayCore.scoreboard(entries);
-    // The same Wins/Completed/Done tallies sit on the front page
-    // and on the finish screen; never on the game screen itself.
-    for (const boardId of ["scoreboard", "finish-scoreboard", "finish-scoreboard-panel"]) {
+    // Wins/Completed/Done tallies sit on the front page for all
+    // three players and in the finish screen stats grid for the
+    // current player; never on the game screen itself.
+    for (const boardId of ["scoreboard"]) {
       const board = $(boardId);
       if (!board) continue;
       board.innerHTML = "";
@@ -3594,6 +3712,10 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       }
       board.appendChild(table);
     }
+    $("finish-stat-wins").textContent = String(counts[player].wins);
+    $("finish-stat-completed").textContent = String(counts[player].clean);
+    $("finish-stat-done").textContent =
+      String(entries.filter(e => e[player] && e[player].done).length);
     renderDoneList(entries);
   }
 
@@ -3680,10 +3802,9 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   }
 
   /* ---------- copy, export, import ---------- */
-  async function copyText(text, successMessage) {
+  async function copyToClipboard(text) {
     try {
       await navigator.clipboard.writeText(text);
-      setMessage(successMessage, "good");
       return true;
     } catch (e) {
       const ta = document.createElement("textarea");
@@ -3694,9 +3815,14 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       let ok = false;
       try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
       document.body.removeChild(ta);
-      setMessage(ok ? successMessage : "Copy failed — here is the text: " + text, ok ? "good" : "bad");
       return ok;
     }
+  }
+  async function copyText(text, successMessage) {
+    const ok = await copyToClipboard(text);
+    setMessage(ok ? successMessage : "Copy failed — here is the text: " + text,
+      ok ? "good" : "bad");
+    return ok;
   }
   /* ---------- controls ---------- */
   function resolvedSize(forDateStr) {
@@ -3739,11 +3865,12 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     $("front-screen").hidden = true;
     $("game-screen").hidden = false;
     document.body.classList.add("game-mode");
+    updateGameView();
     // Re-render now the board is visible, so the halo patches
     // behind mentioned tiles are measured at their real size
     // (a puzzle loaded behind the front page has no layout).
     renderPanel(); renderBoard();
-    if (finished) { renderFinish(); startFinishPolling(); }
+    if (finished) { renderFinish(); renderProgress(); startFinishPolling(); }
     window.scrollTo(0, 0);
     updateFrontLabels();
   }
@@ -3929,6 +4056,33 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     if (e.key === "l" || e.key === "L") markSelected(1);
   });
 
+  // Finish screen Copy link copies this puzzle's link, exactly
+  // like the front-page button, and reads Copied briefly.
+  let finishCopyTimer = null;
+  $("finish-copy-btn").addEventListener("click", async () => {
+    if (!identity) return;
+    const btn = $("finish-copy-btn");
+    const query = queryFor(identity);
+    const ok = await copyToClipboard(query);
+    $("finish-copy-status").textContent =
+      ok ? "" : "Copy failed — here is the link: " + query;
+    btn.textContent = ok ? "Copied" : "Copy link";
+    clearTimeout(finishCopyTimer);
+    finishCopyTimer = setTimeout(() => { btn.textContent = "Copy link"; }, 2000);
+  });
+  $("see-puzzle-btn").addEventListener("click", () => {
+    viewingPuzzle = true;
+    updateGameView();
+    // Board is visible again: re-measure the halo at real size.
+    renderPanel(); renderBoard();
+    $("back-to-results").focus({ preventScroll: true });
+  });
+  $("back-to-results").addEventListener("click", () => {
+    viewingPuzzle = false;
+    updateGameView();
+    renderFinish(); renderProgress();
+    $("see-puzzle-btn").focus({ preventScroll: true });
+  });
   $("copy-link-btn").addEventListener("click", async () => {
     const btn = $("copy-link-btn");
     const seed = $("seed-input").value.trim();
