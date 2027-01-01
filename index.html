@@ -3249,9 +3249,12 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   // Front-page choices for the next puzzle played.
   let chosenMode = "standard";
   let chosenSize = "auto";
-  // The puzzle Play puzzle starts: today until a date or seed is
-  // chosen in Puzzle options.
+  // The puzzle both play buttons start is defined by all the
+  // Puzzle options together: date, seed, board size and mode.
   let selectedPuzzle = { type: "date", value: todayStr() };
+  // True only while a pre-change seed puzzle (no date) is the
+  // selected game, until the seed or date box is changed.
+  let legacySeedSelection = false;
   let player = "calvin";
   try {
     const saved = localStorage.getItem(LS_PLAYER);
@@ -3374,10 +3377,13 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     // super hard board instead of breaking.
     if (id.size === 21) id = Object.assign({}, id, { size: 18 });
     identity = id;
-    // Keep a seed puzzle's date (null for a pre-change seed
-    // puzzle) so returning to the front page and pressing Play
-    // puzzle replays this exact game. Typing a seed, or Next
-    // seed, clears the date and means today's seed game.
+    // The front-page settings always describe one game: date,
+    // seed, board size and mode together. Loading a puzzle puts
+    // its settings in the boxes, so Play puzzle and Play seed
+    // both replay that exact game. A pre-change seed puzzle has
+    // no date; it stays selected, labelled as such, until the
+    // seed or date box is changed.
+    legacySeedSelection = id.type === "seed" && !id.date;
     selectedPuzzle = id.type === "seed"
       ? { type: "seed", value: id.value, date: id.date || null }
       : { type: id.type, value: id.value };
@@ -3389,14 +3395,15 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     startAt = null; finalSeconds = null; finished = false; viewingPuzzle = false;
     setChosenMode(id.mode);
     if (id.type === "date") {
-      // A date puzzle leaves the seed box (and its saved text)
-      // exactly as it was.
       $("date-input").value = id.value;
     } else {
       // Any seed puzzle loaded — typed, Next seed, a link, or
-      // Open puzzle — becomes the seed box's saved text.
+      // Open puzzle — becomes the seed box's saved text, and a
+      // dated seed puzzle puts its date in the date box too, so
+      // both play buttons use every setting shown.
       $("seed-input").value = id.value;
       saveSeedText(id.value);
+      if (id.date) $("date-input").value = id.date;
     }
     setMessage("", "");
     $("front-message").textContent = "";
@@ -4104,22 +4111,24 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       btn.setAttribute("aria-pressed", String(btn.dataset.size === value)));
     updateFrontLabels();
   }
+  // One game from all the settings: the date in the date box,
+  // the seed in the seed box, the board size and the mode.
+  // Play puzzle and Play seed both load exactly this. With no
+  // seed typed, the game is that date's date puzzle; clearing
+  // the seed box is how a pure date puzzle is chosen. Auto size
+  // follows the chosen date's weekday.
   function selectedIdentity() {
-    if (selectedPuzzle.type === "seed") {
-      const seed = $("seed-input").value.trim() || selectedPuzzle.value;
-      // A date carried from an opened puzzle (null for a
-      // pre-change seed puzzle) stays; a seed typed or stepped
-      // to on the front page has no date and means today.
-      const id = { type: "seed", value: seed, size: resolvedSize(null), mode: chosenMode };
-      if (seed === selectedPuzzle.value && "date" in selectedPuzzle) {
-        if (selectedPuzzle.date) id.date = selectedPuzzle.date;
-      } else {
-        id.date = todayStr();
-      }
-      return id;
+    const seed = $("seed-input").value.trim();
+    const dateValue = $("date-input").value;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(dateValue) ? dateValue : todayStr();
+    if (seed && legacySeedSelection && selectedPuzzle.type === "seed" &&
+        seed === selectedPuzzle.value) {
+      return { type: "seed", value: seed, size: resolvedSize(null), mode: chosenMode };
     }
-    const value = selectedPuzzle.value || $("date-input").value || todayStr();
-    return { type: "date", value, size: resolvedSize(value), mode: chosenMode };
+    if (seed) {
+      return { type: "seed", value: seed, date, size: resolvedSize(date), mode: chosenMode };
+    }
+    return { type: "date", value: date, size: resolvedSize(date), mode: chosenMode };
   }
   function updateFrontLabels() {
     const sel = selectedIdentity();
@@ -4228,7 +4237,9 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   function selectDatePuzzle() {
     const value = $("date-input").value;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
-    selectedPuzzle = { type: "date", value };
+    // Changing the date ends any pre-change seed selection:
+    // the date box now counts towards the seed game.
+    legacySeedSelection = false;
     updateFrontLabels();
   }
   $("date-input").addEventListener("change", selectDatePuzzle);
@@ -4237,10 +4248,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     // Save as they type (clearing the box clears the saved
     // text), so a refresh keeps the last text in the box.
     saveSeedText($("seed-input").value);
-    const seed = $("seed-input").value.trim();
-    selectedPuzzle = seed
-      ? { type: "seed", value: seed }
-      : { type: "date", value: $("date-input").value || todayStr() };
+    legacySeedSelection = false;
     updateFrontLabels();
   });
   $("play-today").addEventListener("click", () => {
@@ -4257,9 +4265,8 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       return;
     }
     saveSeedText(value);
-    // selectedIdentity carries the date: today for a seed typed
-    // or stepped to here, or the opened puzzle's own date when
-    // the box still shows that puzzle's seed untouched.
+    // Same game as Play puzzle: date, seed, size and mode from
+    // the settings shown.
     loadPuzzle(selectedIdentity());
     showGame();
   });
@@ -4282,7 +4289,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   $("next-seed").addEventListener("click", () => {
     $("seed-input").value = nextSeedValue($("seed-input").value);
     saveSeedText($("seed-input").value);
-    selectedPuzzle = { type: "seed", value: $("seed-input").value };
+    legacySeedSelection = false;
     $("front-message").textContent = "";
     updateFrontLabels();
   });
@@ -4337,10 +4344,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   });
   $("copy-link-btn").addEventListener("click", async () => {
     const btn = $("copy-link-btn");
-    const seed = $("seed-input").value.trim();
-    const target = seed && selectedPuzzle.type !== "seed"
-      ? { type: "seed", value: seed, date: todayStr(), size: resolvedSize(null), mode: chosenMode }
-      : selectedIdentity();
+    const target = selectedIdentity();
     const query = queryFor(target);
     const ok = await copyText(query,
       "Puzzle link copied: " + query +
@@ -4370,8 +4374,9 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
       initialFromLink = true;
       // No seed in the URL: the saved seed text goes back in
-      // the box for when they return to the front page, while
-      // the linked date puzzle is the one that opens.
+      // the box, so on the front page both play buttons use it
+      // together with this date; clearing the seed box chooses
+      // the pure date puzzle.
       $("seed-input").value = savedSeedText();
       const size = BOARD_SIZES.includes(sizeParam) ? sizeParam : HearsayCore.autoSizeForDate(date);
       return { type: "date", value: date, size, mode };
@@ -4385,10 +4390,13 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       // seed game, so the same undated link gives a new game on
       // a new date.
       initialFromLink = true;
-      const size = BOARD_SIZES.includes(sizeParam) ? sizeParam : HearsayCore.autoSizeForDate(todayStr());
       const on = params.get("on");
-      if (on === "legacy") return { type: "seed", value: seed, size, mode };
+      if (on === "legacy") {
+        const size = BOARD_SIZES.includes(sizeParam) ? sizeParam : HearsayCore.autoSizeForDate(todayStr());
+        return { type: "seed", value: seed, size, mode };
+      }
       const seedDate = on && /^\d{4}-\d{2}-\d{2}$/.test(on) ? on : todayStr();
+      const size = BOARD_SIZES.includes(sizeParam) ? sizeParam : HearsayCore.autoSizeForDate(seedDate);
       return { type: "seed", value: seed, date: seedDate, size, mode };
     }
     const savedSeed = savedSeedText();
