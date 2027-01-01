@@ -320,6 +320,12 @@
   .done-entry .row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
   .done-entry .remove-btn{color:var(--grey)}
   .done-entry .remove-btn:hover{border-color:var(--red);color:var(--red)}
+  .live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;
+    background:#1e9e4a;margin-right:7px;vertical-align:1px}
+  .currently-playing-link{display:block;background:var(--blue);
+    border-color:var(--blue);color:#ffffff;text-decoration:none}
+  .currently-playing-link .done-badge{border-color:#ffffff;color:var(--blue)}
+  .currently-playing-link .live-dot{background:#ffffff}
   .empty{color:var(--grey);line-height:1.5;font-weight:600}
   .example-cards{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 4px}
   .example-card{position:relative;flex:1 1 96px;max-width:150px;text-align:center;border:1.5px solid var(--line);
@@ -747,6 +753,10 @@
         <div id="scoreboard"></div>
         <h3 style="margin-top:16px;font-size:1.1rem" id="this-puzzle-heading">This puzzle</h3>
         <div class="done-badges" id="done-badges"></div>
+        <div id="currently-playing-section" hidden>
+          <h3 style="margin-top:16px;font-size:1.1rem">Currently playing</h3>
+          <div class="done-list" id="currently-playing-list"></div>
+        </div>
         <h3 style="margin-top:16px;font-size:1.1rem">Waiting for you</h3>
         <div class="done-list" id="waiting-list"></div>
         <details class="done-disclosure" id="done-section">
@@ -2999,7 +3009,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
   // carry this resetId, so old local saves, old shared data and old
   // old saves cannot bring the pre-reset scores back.
   const RESET_ID = "2026-12-29-reset";
-  function emptyStore() { return { version: 2, resetId: RESET_ID, puzzles: {} }; }
+  function emptyStore() { return { version: 2, resetId: RESET_ID, puzzles: {}, presence: {} }; }
   function isCurrentStore(data) {
     return !!data && typeof data === "object" && data.resetId === RESET_ID &&
       !!data.puzzles && typeof data.puzzles === "object";
@@ -3010,7 +3020,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       if (!raw) return emptyStore();
       const parsed = JSON.parse(raw);
       if (isCurrentStore(parsed)) {
-        return { version: 2, resetId: RESET_ID, puzzles: parsed.puzzles };
+        return { version: 2, resetId: RESET_ID, puzzles: parsed.puzzles, presence: {} };
       }
       // Old-format local records are from before the reset: drop them.
     } catch (e) { /* fall through */ }
@@ -3093,6 +3103,17 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       }
       target.puzzles[key] = existing;
     }
+    if (source.presence && typeof source.presence === "object") {
+      if (!target.presence || typeof target.presence !== "object") target.presence = {};
+      for (const p of PLAYERS) {
+        const incoming = source.presence[p];
+        if (!incoming || typeof incoming !== "object") continue;
+        const ours = target.presence[p];
+        if (!ours || String(incoming.lastSeen || "") > String(ours.lastSeen || "")) {
+          target.presence[p] = incoming;
+        }
+      }
+    }
     return target;
   }
 
@@ -3140,7 +3161,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       mergeStores(store, remote);
       saveLocal();
       setSyncState("synced");
-      renderProgress(); renderDoneBadges();
+      renderProgress(); renderDoneBadges(); renderCurrentlyPlaying();
       if (finished) renderFinish();
     } catch (e) {
       setSyncState("failed");
@@ -3158,7 +3179,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
       await putShared(store);
       saveLocal();
       setSyncState("synced");
-      renderProgress(); renderDoneBadges();
+      renderProgress(); renderDoneBadges(); renderCurrentlyPlaying();
       if (finished) renderFinish();
     } catch (e) {
       setSyncState("failed");
@@ -4071,6 +4092,197 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     }
   }
 
+  /* ---------- currently playing (live presence) ---------- */
+  // While a player's game screen is open and visible, their
+  // phone sends a heartbeat to the shared bin every few
+  // seconds naming the puzzle on screen. The Currently
+  // playing section above Waiting for you lists the other
+  // players whose heartbeat is fresh; each entry is a link
+  // straight into that exact game. Leaving the game screen,
+  // finishing, hiding the tab or closing the page stops the
+  // heartbeat, so a partway puzzle that was closed drops off
+  // within seconds instead of lingering.
+  const PRESENCE_HEARTBEAT_MS = 8000;
+  const PRESENCE_FRESH_MS = 20000;
+  const PRESENCE_POLL_MS = 4000;
+  const presenceSession = Math.random().toString(36).slice(2) +
+    Date.now().toString(36);
+  let presenceInFlight = false;
+  let presenceLastWriteAt = 0;
+  let presencePollInFlight = false;
+  let presenceLastPollAt = 0;
+  let presenceWasPlaying = false;
+  let currentlyPlayingSig = null;
+
+  function presenceIsPlaying() {
+    return !!identity && !finished &&
+      !$("game-screen").hidden &&
+      document.visibilityState === "visible";
+  }
+  function validPresenceIdentity(id) {
+    return !!id && (id.type === "date" || id.type === "seed") &&
+      typeof id.value === "string" && id.value.length > 0 &&
+      BOARD_SIZES.includes(id.size) &&
+      (id.mode === "standard" || id.mode === "alt") &&
+      (id.date === undefined || id.date === null ||
+        /^\d{4}-\d{2}-\d{2}$/.test(id.date));
+  }
+  function prunePresence() {
+    if (!store.presence || typeof store.presence !== "object") store.presence = {};
+    const cutoff = Date.now() - 120000;
+    for (const p of PLAYERS) {
+      const entry = store.presence[p];
+      if (entry && (Date.parse(entry.lastSeen || "") || 0) < cutoff) {
+        delete store.presence[p];
+      }
+    }
+  }
+  async function presenceWrite(clearing) {
+    if (!BIN_URL || presenceInFlight) return;
+    presenceInFlight = true;
+    presenceLastWriteAt = Date.now();
+    try {
+      const remote = await fetchShared();
+      mergeStores(store, remote);
+      prunePresence();
+      const now = new Date().toISOString();
+      if (clearing) {
+        const ours = store.presence[player];
+        // Only clear our own tab's heartbeat; the same player
+        // on another device keeps playing.
+        if (!ours || ours.session === presenceSession) {
+          store.presence[player] = { session: presenceSession,
+            cleared: true, lastSeen: now };
+        }
+      } else if (presenceIsPlaying()) {
+        const ours = store.presence[player];
+        const samePuzzle = ours && !ours.cleared &&
+          ours.session === presenceSession &&
+          validPresenceIdentity(ours.identity) &&
+          identityKey(ours.identity) === identityKey(identity);
+        store.presence[player] = {
+          session: presenceSession,
+          identity: Object.assign({}, identity),
+          startedAt: samePuzzle && ours.startedAt ? ours.startedAt : now,
+          lastSeen: now
+        };
+      }
+      await putShared(store);
+      renderCurrentlyPlaying();
+    } catch (e) {
+      // Presence is best-effort: a failed heartbeat simply
+      // lets the entry expire, and the sync indicator is left
+      // to the real tick syncing.
+    } finally {
+      presenceInFlight = false;
+    }
+  }
+  async function presencePoll() {
+    if (!BIN_URL || presencePollInFlight) return;
+    presencePollInFlight = true;
+    presenceLastPollAt = Date.now();
+    try {
+      const remote = await fetchShared();
+      mergeStores(store, remote);
+      renderProgress(); renderDoneBadges(); renderCurrentlyPlaying();
+    } catch (e) { /* keep showing the last known state */ }
+    finally { presencePollInFlight = false; }
+  }
+  function renderCurrentlyPlaying() {
+    const section = $("currently-playing-section");
+    const list = $("currently-playing-list");
+    if (!section || !list) return;
+    const now = Date.now();
+    const playing = PLAYERS.filter(p => {
+      if (p === player) return false;
+      const entry = store.presence && store.presence[p];
+      return entry && !entry.cleared &&
+        validPresenceIdentity(entry.identity) &&
+        now - (Date.parse(entry.lastSeen || "") || 0) < PRESENCE_FRESH_MS;
+    });
+    // The section only appears while someone else is actually
+    // playing; otherwise Waiting for you stands alone.
+    section.hidden = playing.length === 0;
+    // Rebuild only when who is playing what actually changes,
+    // so the one-second expiry check never replaces a link
+    // under someone's finger.
+    const sig = player + "|" + playing.map(p =>
+      p + ":" + identityKey(store.presence[p].identity)).join("|");
+    if (sig === currentlyPlayingSig) return;
+    currentlyPlayingSig = sig;
+    list.innerHTML = "";
+    for (const p of playing) {
+      const id = store.presence[p].identity;
+      const link = document.createElement("a");
+      link.className = "done-entry currently-playing-link";
+      link.href = queryFor(id);
+      const top = document.createElement("div");
+      top.className = "top";
+      const title = document.createElement("span");
+      title.className = "title";
+      const dot = document.createElement("span");
+      dot.className = "live-dot";
+      dot.setAttribute("aria-hidden", "true");
+      title.appendChild(dot);
+      title.appendChild(document.createTextNode(
+        PLAYER_LABEL[p] + " is playing " + identityTitle(id)));
+      const tag = document.createElement("span");
+      tag.className = "done-badge";
+      tag.textContent = id.size + " people · " + modeLabel(id.mode);
+      top.appendChild(title); top.appendChild(tag);
+      link.appendChild(top);
+      link.setAttribute("aria-label", "Jump into the game " +
+        PLAYER_LABEL[p] + " is playing: " + identityTitle(id) +
+        ", " + id.size + " people, " + modeLabel(id.mode));
+      link.addEventListener("click", event => {
+        event.preventDefault();
+        setChosenSize(String(id.size));
+        loadPuzzle(Object.assign({}, id));
+        showGame();
+      });
+      list.appendChild(link);
+    }
+  }
+  // One light timer drives heartbeats, front-page polling and
+  // expiry re-rendering.
+  setInterval(() => {
+    const playing = presenceIsPlaying();
+    if (playing && (!presenceWasPlaying ||
+        Date.now() - presenceLastWriteAt >= PRESENCE_HEARTBEAT_MS)) {
+      presenceWrite(false);
+    } else if (!playing && presenceWasPlaying) {
+      presenceWrite(true);
+    }
+    presenceWasPlaying = playing;
+    if (!$("front-screen").hidden &&
+        document.visibilityState === "visible" &&
+        Date.now() - presenceLastPollAt >= PRESENCE_POLL_MS) {
+      presencePoll();
+    } else if (!$("front-screen").hidden) {
+      renderCurrentlyPlaying();
+    }
+  }, 1000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      presenceLastPollAt = 0;
+      if (presenceIsPlaying()) presenceWrite(false);
+    } else if (presenceWasPlaying) {
+      // Locking the phone or switching apps takes the player
+      // off the list straight away; timers are throttled in a
+      // hidden tab, so clear here rather than waiting for one.
+      presenceWasPlaying = false;
+      presenceWrite(true);
+    }
+  });
+  window.addEventListener("pagehide", () => {
+    // Best effort only: if the clear does not land, the entry
+    // expires on its own within PRESENCE_FRESH_MS.
+    if (presenceWasPlaying) {
+      presenceWasPlaying = false;
+      presenceWrite(true);
+    }
+  });
+
   /* ---------- copy, export, import ---------- */
   async function copyToClipboard(text) {
     try {
@@ -4155,6 +4367,8 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     document.body.classList.remove("game-mode");
     window.scrollTo(0, 0);
     updateFrontLabels();
+    presenceLastPollAt = 0;
+    renderCurrentlyPlaying();
   }
   let confirmOnOk = null;
   let confirmReturnFocus = null;
@@ -4193,7 +4407,7 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     // Switching player re-splits Waiting for you and Completed
     // for the new current player.
     if (puzzle) renderDoneBadges();
-    renderProgress();
+    renderProgress(); renderCurrentlyPlaying();
   }
   function setPlayer(p) {
     if (p === player) { applyPlayer(p); return; }
