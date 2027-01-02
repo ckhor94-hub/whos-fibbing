@@ -4196,9 +4196,16 @@ if (typeof window !== "undefined") window.HearsayCore = HearsayCore;
     const playing = PLAYERS.filter(p => {
       if (p === player) return false;
       const entry = store.presence && store.presence[p];
-      return entry && !entry.cleared &&
-        validPresenceIdentity(entry.identity) &&
-        now - (Date.parse(entry.lastSeen || "") || 0) < PRESENCE_FRESH_MS;
+      if (!entry || entry.cleared ||
+          !validPresenceIdentity(entry.identity) ||
+          now - (Date.parse(entry.lastSeen || "") || 0) >= PRESENCE_FRESH_MS) {
+        return false;
+      }
+      // Only show a game the current player has not completed
+      // yet; once they have done that puzzle, someone else
+      // playing it is no longer a jump-in invitation.
+      const record = store.puzzles[identityKey(entry.identity)];
+      return !(record && record[player] && record[player].done);
     });
     // The section only appears while someone else is actually
     // playing; otherwise Waiting for you stands alone.
